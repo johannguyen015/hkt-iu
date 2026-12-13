@@ -42,13 +42,15 @@ from .common import setCount
 from .portfolio import _rawJson, layoutFromPoses
 
 STRATEGY_NAME = "strip"
-STRATEGY_VERSION = "008"  # bump when the results of this strategy change
+STRATEGY_VERSION = "009"  # bump when the results of this strategy change
 
 HALF_GAP_MM = GAP / 2 + 3e-4  # prebuffer: outlines grown by this, sparrow separation 0
 SEPARATION_MM = GAP + 5e-4  # sparrow's minimum distance between items: a little more than the 1 mm gap
 CIRCLE_SIDES = 64
 MIN_TRY_S = 5
 B_MAX_S = 60.0  # greedy B start: at most this long
+BIG_ITEMS = 6000  # n_max * pieces per set above this: one sparrow pack may overrun the whole run
+BIG_B_FRAC = 0.25  # greedy start share on such files (stage 8: gen_pants_00024 fell to 44 sets)
 
 
 def _shape(piece):
@@ -259,6 +261,8 @@ def solve(
     units = makeUnits(problem, pairs, prebuffer)
     fill_s = fill_frac * (deadline - t0)  # kept for the final "one more set in the holes" step
     pack_deadline = deadline - fill_s
+    if problem.n_max * sum(t.quantity for t in problem.types) > BIG_ITEMS:  # sparrow may not finish one pack:
+        b_frac = max(b_frac, BIG_B_FRAC)  # give the greedy start (kept when every pack fails) more time
     best = getStrategy("greedy_b").solve(problem, t0 + min(b_frac * (deadline - t0), B_MAX_S))
     best_n = setCount(best)
     if tile_frac > 0:  # tile start: blocks of k sets repeated along L win on files with many sets

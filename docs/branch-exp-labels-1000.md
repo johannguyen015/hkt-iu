@@ -96,3 +96,9 @@ Máy đang chạy dùng code lúc khởi động, nên phải khởi động l�
 - Stage 8 = dò thông số g24 trên `configs/tune600.txt` (val200 + 50 file đầu mỗi họ sinh). Mỗi cấu hình h01–h08 đổi đúng một tuỳ chọn của g24: tries 2 / tries 5 / b_frac 0,02 / start_ratio 0,9 / sp_expl_frac 0,6 / sp_expl_frac 0,9 / không prebuffer / góc 45° cho mảnh nhỏ. g24 lấy lại kết quả stage 7 trên cùng file.
 - Stage 9 = p01 (`par_strip` s001) trên `tune600`: chạy song song backup greedy_b (1 luồng, engine NFP/BLF) và strip g24 trên các luồng còn lại; luật chia luồng: < 4 luồng chạy strip thường; 4–7: backup + cấu hình 1; 8–11: + cấu hình 2; ≥ 12: + cấu hình 3 (8 → 1+4+3, 12 → 1+4+4+3). Slot hàng đợi có 4 luồng nên stage 9 đo chế độ 1 + 3 so với g24 dùng cả 4 luồng.
 - Stage 9 thêm m01 = g24 + `start_model`: model n (`ml/start_n.py`, file `ml/models/start_n.joblib`, HistGradientBoosting trên 13 đặc trưng bộ) đoán n đầu tiên thay cho 0,8 × n_max. Nhãn = kết quả g24 stage 7 trên 3369 file (bỏ 600 file tune600). Kiểm chéo 5 phần: sai số 2,61 bộ so với 4,63 bộ của 0,8 × n_max; đúng 65%, đoán quá 18,5%.
+
+## Stage 8–9 kết quả và stage 10 (13/12)
+- So với g24 trên tune600 (tổng chênh số bộ): h06 (sp_expl_frac 0,9) +39, h03 (b_frac 0,02) +25, h05 +19; h08 −13, h04 −27, h07 −111, h01 −338. h02, m01, p01 sụp ở gen_pants_00024 (n_max 2461: lần xếp sparrow đầu bị bỏ vì quá giờ, chỉ còn lời giải greedy khởi đầu). Bỏ file đó: m01 +39, p01 +290.
+- p01 (s001) lố giờ ở 44 lượt (tối đa 166 s): cha đợi con tới hết hạn rồi mới kiểm tra lại, và `with` chờ tiến trình con dừng.
+- Sửa: strip s009: file có n_max × số mảnh > 6000 cho greedy khởi đầu ≥ 25% thời gian (pants_00024: 44 → 373 bộ). par_strip s002: thu kết quả trước hạn trừ giờ checker (tối đa 15% thời gian), giết tiến trình con khi xong, dùng tuỳ chọn g25 (concave_00090: 109 s; pants_00024: 94 s, 652 bộ).
+- Stage 10 trên tune600: g25, g25m (g25 + model n), p02.

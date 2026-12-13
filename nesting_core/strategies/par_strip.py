@@ -26,12 +26,13 @@ from .portfolio import _rawJson, layoutFromPoses
 from .strip import CHECK_S_PER_PIECE, _valid
 
 STRATEGY_NAME = "par_strip"
-STRATEGY_VERSION = "001"  # bump when the results of this strategy change
+STRATEGY_VERSION = "002"  # bump when the results of this strategy change
 
-G24 = {"angle_step": 90, "tries": 3, "prebuffer": True}
-DEFAULT_CONFIGS = [G24, {**G24, "seed": 1000, "sp_expl_frac": 0.6}, {**G24, "seed": 2000, "tries": 2}]
+G25 = {"angle_step": 90, "tries": 3, "prebuffer": True, "b_frac": 0.02, "sp_expl_frac": 0.9}  # stage 8: best options
+DEFAULT_CONFIGS = [G25, {**G25, "seed": 1000, "sp_expl_frac": 0.6}, {**G25, "seed": 2000, "start_model": True}]
 MIN_THREADS = 4  # below this: no parallel run
 THREADS_PER_EXTRA = 4  # one more strip config for every 4 threads above 4
+MAX_CHECK_SHARE = 0.15  # at most this share of the time is kept for the final check
 SPAWN_MARGIN_S = 4.0  # child start-up (imports) + sending results back; the final check is added per file
 
 
@@ -61,6 +62,15 @@ def _runChild(raw, kind, options, threads, seconds):
     return _poses(getStrategy("strip").solve(problem, deadline, **options))
 
 
+def _stopPool(pool):
+    """Stop the children now: a late sparrow thread must not keep the run past its time."""
+    processes = list(getattr(pool, "_processes", {}).values())
+    pool.shutdown(wait=False, cancel_futures=True)
+    for proc in processes:
+        if proc.is_alive():
+            proc.kill()
+
+
 def solve(problem, deadline, configs=None, threads=None):
     from . import getStrategy
 
@@ -70,25 +80,35 @@ def solve(problem, deadline, configs=None, threads=None):
     if not plan:
         return getStrategy("strip").solve(problem, deadline, **configs[0])
     raw = _rawJson(problem)
-    check_s = 1.5 * CHECK_S_PER_PIECE * problem.n_max * sum(t.quantity for t in problem.types)
+    # time kept for the parent's final check; n_max sets is an upper bound, so cap it (huge files: n_max * pieces
+    # is far more than what fits, and strip children already check their own result)
+    check_s = min(1.5 * CHECK_S_PER_PIECE * problem.n_max * sum(t.quantity for t in problem.types),
+                  MAX_CHECK_SHARE * (deadline - time.perf_counter()))
     seconds = max(1.0, deadline - time.perf_counter() - SPAWN_MARGIN_S - check_s)
     tasks = [("backup", {}, plan[0])] + [("strip", configs[i], plan[i + 1]) for i in range(len(plan) - 1)]
+    collect_end = deadline - check_s - 1.0  # results after this are dropped, so the run ends in time
     results = []
     ctx = mp.get_context("spawn")
-    with ProcessPoolExecutor(max_workers=len(tasks), mp_context=ctx) as pool:
+    pool = ProcessPoolExecutor(max_workers=len(tasks), mp_context=ctx)
+    try:
         futures = [pool.submit(_runChild, raw, kind, opts, n_threads, seconds) for kind, opts, n_threads in tasks]
         for (kind, _, n_threads), future in zip(tasks, futures, strict=True):
             try:
-                poses = future.result(timeout=max(0.1, deadline - time.perf_counter()))
-            except Exception as exc:  # noqa: BLE001 (a failed child only loses its own result)
+                poses = future.result(timeout=max(0.1, collect_end - time.perf_counter()))
+            except Exception as exc:  # noqa: BLE001 (a failed or late child only loses its own result)
                 print(f"par_strip: {kind} ({n_threads} threads) failed: {exc!r}", flush=True)
                 continue
             layout = layoutFromPoses(problem, poses)
             print(f"par_strip: {kind} ({n_threads} threads) n={setCount(layout)}", flush=True)
             results.append((setCount(layout), kind == "backup", layout))
-    # check the most sets first (strip before backup on a tie); stop at the first valid one
+    finally:
+        _stopPool(pool)
+    # strip children only return layouts that passed the checker; check again only while time is left
     best = Layout(problem)
     for _, _, layout in sorted(results, key=lambda r: (-r[0], r[1])):
+        if time.perf_counter() + check_s > deadline:
+            best = layout
+            break
         if _valid(problem, layout, raw)[0]:
             best = layout
             break
