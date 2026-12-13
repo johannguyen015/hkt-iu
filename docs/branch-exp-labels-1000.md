@@ -107,3 +107,4 @@ Máy đang chạy dùng code lúc khởi động, nên phải khởi động l�
 - So g24 trên tune600: g25 +200 (64/10), g25m −84 (bỏ gen_pants_00024: +200), p02 −737 (bỏ pants_00024: +308). 0 lỗi checker, tối đa 108 s.
 - Chốt **g25** làm cấu hình chính. Bỏ model n (không thêm gì so với g25).
 - par_strip s003: file có n_max × mảnh > 6000 chạy strip g25 thường trên mọi luồng (không tách backup). Stage 11 = p03 trên tune600.
+- Stage 12 (họ yếu): `configs/weak150.txt` = 150 file circles/concave/huge của tune600 (đã có g25 từ stage 10 làm mốc). Biến thể g25: w01 góc 45°, w02 ghép cặp (`pairs`), w03 góc 30°, w04 tile làm điểm xuất phát, w05 góc 45° + tries 2, w06 bỏ prebuffer. Mục tiêu: luật theo đặc trưng (có hình tròn / độ lõm cao / mảnh to) chọn tuỳ chọn cho từng họ.
