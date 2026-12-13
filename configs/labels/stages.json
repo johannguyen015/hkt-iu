@@ -100,7 +100,8 @@
   {
    "files": "configs/tune600.txt",
    "only": [
-    "p01"
+    "p01",
+    "m01"
    ]
   }
  ]
