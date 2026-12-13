@@ -111,6 +111,12 @@
     "g25m",
     "p02"
    ]
+  },
+  {
+   "files": "configs/tune600.txt",
+   "only": [
+    "p03"
+   ]
   }
  ]
 }

@@ -102,3 +102,8 @@ Máy đang chạy dùng code lúc khởi động, nên phải khởi động l�
 - p01 (s001) lố giờ ở 44 lượt (tối đa 166 s): cha đợi con tới hết hạn rồi mới kiểm tra lại, và `with` chờ tiến trình con dừng.
 - Sửa: strip s009: file có n_max × số mảnh > 6000 cho greedy khởi đầu ≥ 25% thời gian (pants_00024: 44 → 373 bộ). par_strip s002: thu kết quả trước hạn trừ giờ checker (tối đa 15% thời gian), giết tiến trình con khi xong, dùng tuỳ chọn g25 (concave_00090: 109 s; pants_00024: 94 s, 652 bộ).
 - Stage 10 trên tune600: g25, g25m (g25 + model n), p02.
+
+## Stage 10 kết quả và stage 11 (13/12)
+- So g24 trên tune600: g25 +200 (64/10), g25m −84 (bỏ gen_pants_00024: +200), p02 −737 (bỏ pants_00024: +308). 0 lỗi checker, tối đa 108 s.
+- Chốt **g25** làm cấu hình chính. Bỏ model n (không thêm gì so với g25).
+- par_strip s003: file có n_max × mảnh > 6000 chạy strip g25 thường trên mọi luồng (không tách backup). Stage 11 = p03 trên tune600.

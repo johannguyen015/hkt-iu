@@ -1,5 +1,5 @@
 {
- "note": "40 configs with n/n_max >= 0.8 on configs/hard9.txt (one per distinct config; old code versions rerun with the current code). Order = tie-break order. Every stage runs them with stages.json time_limit. f* = copies of c* run with run_s = 110 s (contest budget) for the strategy model (strategy_runs.csv). g24 = f24 on strip s008 (deadline fix); g24t = g24 + tile start (tile_frac 0.35). h01-h08 = g24 with one option changed (stage 8 tuning on configs/tune600.txt = val200 + 50 files per generated family; g24 baseline reused from stage 7). p01 = par_strip s001 (backup greedy_b 1 thread + strip g24 on the other threads; in a 4-thread queue slot: 1 + 3). m01 = g24 + start_model (model n, ml/start_n.py, trained on stage 7 g24 results without the tune600 files). Stage 10: g25 = g24 + b_frac 0.02 + sp_expl_frac 0.9 (best two of stage 8), strip s009 (greedy start gets 25% of the time when n_max*pieces > 6000); g25m = g25 + start_model; p02 = par_strip s002 (stops children on time, caps the final check time, g25 options).",
+ "note": "40 configs with n/n_max >= 0.8 on configs/hard9.txt (one per distinct config; old code versions rerun with the current code). Order = tie-break order. Every stage runs them with stages.json time_limit. f* = copies of c* run with run_s = 110 s (contest budget) for the strategy model (strategy_runs.csv). g24 = f24 on strip s008 (deadline fix); g24t = g24 + tile start (tile_frac 0.35). h01-h08 = g24 with one option changed (stage 8 tuning on configs/tune600.txt = val200 + 50 files per generated family; g24 baseline reused from stage 7). p01 = par_strip s001 (backup greedy_b 1 thread + strip g24 on the other threads; in a 4-thread queue slot: 1 + 3). m01 = g24 + start_model (model n, ml/start_n.py, trained on stage 7 g24 results without the tune600 files). Stage 10: g25 = g24 + b_frac 0.02 + sp_expl_frac 0.9 (best two of stage 8), strip s009 (greedy start gets 25% of the time when n_max*pieces > 6000); g25m = g25 + start_model; p02 = par_strip s002 (stops children on time, caps the final check time, g25 options). Stage 11: p03 = par_strip s003 (huge files run plain g25 on all threads).",
  "configs": [
   {
    "id": "c01",
@@ -1032,6 +1032,15 @@
   {
    "id": "p02",
    "tag": "par_strip_s002",
+   "strategy": "par_strip",
+   "options": {},
+   "time_limit": 1200,
+   "needs_cli": false,
+   "run_s": 110
+  },
+  {
+   "id": "p03",
+   "tag": "par_strip_s003",
    "strategy": "par_strip",
    "options": {},
    "time_limit": 1200,

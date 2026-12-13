@@ -1,7 +1,8 @@
 """Parallel strip: a backup run and 1-3 strip configs at the same time, split by the machine's threads.
 
 Rule (user decision 13/12), threads = cpuCount() (logical CPUs, or env NESTING_CPUS):
-    < 4 threads   plain strip (config 1) in this process, no parallel run
+    < 4 threads   plain strip (config 1) in this process, no parallel run (also for huge files:
+                  n_max * pieces > strip.BIG_ITEMS)
     4-7 threads   backup (greedy_b, our NFP/BLF engine, 1 thread) + strip config 1 on the rest
     8-11 threads  backup + config 1 + config 2
     >= 12 threads backup + config 1 + config 2 + config 3
@@ -23,10 +24,10 @@ from ..constants import cpuCount
 from ..engine import Layout
 from .common import setCount
 from .portfolio import _rawJson, layoutFromPoses
-from .strip import CHECK_S_PER_PIECE, _valid
+from .strip import BIG_ITEMS, CHECK_S_PER_PIECE, _valid
 
 STRATEGY_NAME = "par_strip"
-STRATEGY_VERSION = "002"  # bump when the results of this strategy change
+STRATEGY_VERSION = "003"  # bump when the results of this strategy change
 
 G25 = {"angle_step": 90, "tries": 3, "prebuffer": True, "b_frac": 0.02, "sp_expl_frac": 0.9}  # stage 8: best options
 DEFAULT_CONFIGS = [G25, {**G25, "seed": 1000, "sp_expl_frac": 0.6}, {**G25, "seed": 2000, "start_model": True}]
@@ -77,7 +78,8 @@ def solve(problem, deadline, configs=None, threads=None):
     configs = configs or DEFAULT_CONFIGS
     threads = threads or cpuCount()
     plan = planThreads(threads, len(configs))
-    if not plan:
+    if not plan or problem.n_max * sum(t.quantity for t in problem.types) > BIG_ITEMS:
+        # small machine, or a huge file: one sparrow pack needs every thread (stage 10: gen_pants_00024 923 vs 1968)
         return getStrategy("strip").solve(problem, deadline, **configs[0])
     raw = _rawJson(problem)
     # time kept for the parent's final check; n_max sets is an upper bound, so cap it (huge files: n_max * pieces
