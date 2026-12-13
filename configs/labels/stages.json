@@ -96,6 +96,12 @@
     "h07",
     "h08"
    ]
+  },
+  {
+   "files": "configs/tune600.txt",
+   "only": [
+    "p01"
+   ]
   }
  ]
 }

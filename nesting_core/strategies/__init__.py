@@ -13,6 +13,7 @@ STRATEGY_MODULES = {
     "ai_select": "ai_select",
     "best_of": "best_of",
     "strip": "strip",
+    "par_strip": "par_strip",
     "chain": "chain",
     "split": "split",
     "tile": "tile",

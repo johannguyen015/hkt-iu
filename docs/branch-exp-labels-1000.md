@@ -94,3 +94,4 @@ Máy đang chạy dùng code lúc khởi động, nên phải khởi động l�
 
 - Stage 7 (g24 / g24t × `configs/all4000.txt`): g24 train 18262 bộ (0,8114), sinh 97986 (0,7190), 0 lỗi; g24t 18178 / 98057, 1 lỗi → không bật tile-start.
 - Stage 8 = dò thông số g24 trên `configs/tune600.txt` (val200 + 50 file đầu mỗi họ sinh). Mỗi cấu hình h01–h08 đổi đúng một tuỳ chọn của g24: tries 2 / tries 5 / b_frac 0,02 / start_ratio 0,9 / sp_expl_frac 0,6 / sp_expl_frac 0,9 / không prebuffer / góc 45° cho mảnh nhỏ. g24 lấy lại kết quả stage 7 trên cùng file.
+- Stage 9 = p01 (`par_strip` s001) trên `tune600`: chạy song song backup greedy_b (1 luồng, engine NFP/BLF) và strip g24 trên các luồng còn lại; luật chia luồng: < 4 luồng chạy strip thường; 4–7: backup + cấu hình 1; 8–11: + cấu hình 2; ≥ 12: + cấu hình 3 (8 → 1+4+3, 12 → 1+4+4+3). Slot hàng đợi có 4 luồng nên stage 9 đo chế độ 1 + 3 so với g24 dùng cả 4 luồng.
