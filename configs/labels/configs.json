@@ -1,5 +1,5 @@
 {
- "note": "40 configs with n/n_max >= 0.8 on configs/hard9.txt (one per distinct config; old code versions rerun with the current code). Order = tie-break order. Every stage runs them with stages.json time_limit. f* = copies of c* run with run_s = 110 s (contest budget) for the strategy model (strategy_runs.csv). g24 = f24 on strip s008 (deadline fix); g24t = g24 + tile start (tile_frac 0.35).",
+ "note": "40 configs with n/n_max >= 0.8 on configs/hard9.txt (one per distinct config; old code versions rerun with the current code). Order = tie-break order. Every stage runs them with stages.json time_limit. f* = copies of c* run with run_s = 110 s (contest budget) for the strategy model (strategy_runs.csv). g24 = f24 on strip s008 (deadline fix); g24t = g24 + tile start (tile_frac 0.35). h01-h08 = g24 with one option changed (stage 8 tuning on configs/tune600.txt = val200 + 50 files per generated family; g24 baseline reused from stage 7).",
  "configs": [
   {
    "id": "c01",
@@ -860,6 +860,116 @@
     "tries": 3,
     "prebuffer": true,
     "tile_frac": 0.35
+   },
+   "time_limit": 1200,
+   "needs_cli": false,
+   "run_s": 110
+  },
+  {
+   "id": "h01",
+   "tag": "g24_tries2",
+   "strategy": "strip",
+   "options": {
+    "angle_step": 90,
+    "tries": 2,
+    "prebuffer": true
+   },
+   "time_limit": 1200,
+   "needs_cli": false,
+   "run_s": 110
+  },
+  {
+   "id": "h02",
+   "tag": "g24_tries5",
+   "strategy": "strip",
+   "options": {
+    "angle_step": 90,
+    "tries": 5,
+    "prebuffer": true
+   },
+   "time_limit": 1200,
+   "needs_cli": false,
+   "run_s": 110
+  },
+  {
+   "id": "h03",
+   "tag": "g24_bfrac002",
+   "strategy": "strip",
+   "options": {
+    "angle_step": 90,
+    "tries": 3,
+    "prebuffer": true,
+    "b_frac": 0.02
+   },
+   "time_limit": 1200,
+   "needs_cli": false,
+   "run_s": 110
+  },
+  {
+   "id": "h04",
+   "tag": "g24_start09",
+   "strategy": "strip",
+   "options": {
+    "angle_step": 90,
+    "tries": 3,
+    "prebuffer": true,
+    "start_ratio": 0.9
+   },
+   "time_limit": 1200,
+   "needs_cli": false,
+   "run_s": 110
+  },
+  {
+   "id": "h05",
+   "tag": "g24_expl06",
+   "strategy": "strip",
+   "options": {
+    "angle_step": 90,
+    "tries": 3,
+    "prebuffer": true,
+    "sp_expl_frac": 0.6
+   },
+   "time_limit": 1200,
+   "needs_cli": false,
+   "run_s": 110
+  },
+  {
+   "id": "h06",
+   "tag": "g24_expl09",
+   "strategy": "strip",
+   "options": {
+    "angle_step": 90,
+    "tries": 3,
+    "prebuffer": true,
+    "sp_expl_frac": 0.9
+   },
+   "time_limit": 1200,
+   "needs_cli": false,
+   "run_s": 110
+  },
+  {
+   "id": "h07",
+   "tag": "g24_noprebuf",
+   "strategy": "strip",
+   "options": {
+    "angle_step": 90,
+    "tries": 3,
+    "prebuffer": false
+   },
+   "time_limit": 1200,
+   "needs_cli": false,
+   "run_s": 110
+  },
+  {
+   "id": "h08",
+   "tag": "g24_small45",
+   "strategy": "strip",
+   "options": {
+    "angle_step": 90,
+    "tries": 3,
+    "prebuffer": true,
+    "sp_small_step": 45,
+    "sp_small_frac": 0.1
    },
    "time_limit": 1200,
    "needs_cli": false,

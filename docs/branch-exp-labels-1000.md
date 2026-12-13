@@ -89,3 +89,8 @@ Từ commit này, mỗi kết quả hợp lệ ghi luôn sơ đồ (poses, nén 
 Gom lại mọi sơ đồ, không cần máy đã chạy: `uv run python scripts/label_poses.py --out data/labels/poses [--configs c24]`.
 Kết quả chạy trước thay đổi này chỉ có n; sơ đồ của chúng nằm ở `<out>/<máy>/solutions/` trên từng máy.
 Máy đang chạy dùng code lúc khởi động, nên phải khởi động lại để có tính năng này.
+
+## Stage 7 và stage 8 (13/12)
+
+- Stage 7 (g24 / g24t × `configs/all4000.txt`): g24 train 18262 bộ (0,8114), sinh 97986 (0,7190), 0 lỗi; g24t 18178 / 98057, 1 lỗi → không bật tile-start.
+- Stage 8 = dò thông số g24 trên `configs/tune600.txt` (val200 + 50 file đầu mỗi họ sinh). Mỗi cấu hình h01–h08 đổi đúng một tuỳ chọn của g24: tries 2 / tries 5 / b_frac 0,02 / start_ratio 0,9 / sp_expl_frac 0,6 / sp_expl_frac 0,9 / không prebuffer / góc 45° cho mảnh nhỏ. g24 lấy lại kết quả stage 7 trên cùng file.
