@@ -45,6 +45,12 @@ uv run python -m nesting_core.bench data/raw/train --strategy greedy_b --files c
 
 # App
 uv run streamlit run app/streamlit_app.py
+
+# CLI chung: chọn chiến lược, engine, tuỳ chọn
+uv run python -m nesting_core list
+uv run python -m nesting_core run data/raw/train/set_000000.json -o out.json --strategy strip --opt prebuffer=true
+uv run python -m nesting_core optimize data/raw/train/set_000000.json --target order --optimizer sa --time 60
+uv run python -m nesting_core gen --count 3000 --out data/gen --seed 0
 ```
 
 Chiến lược (`nesting_core/strategies/`, mỗi file có `STRATEGY_NAME`, `STRATEGY_VERSION`):
@@ -67,9 +73,11 @@ Benchmark trên GitHub Actions: workflow **Benchmark** (`bench.yml`, chọn chi�
 ```
 hakathon-iu/
 ├── nesting_core/          # Lõi solver (thư viện Python)
-│   ├── engine/            # Đặt mảnh: bottom-left fill, no-fit polygon, sparrow (sparrow.py)
-│   ├── strategies/        # Chiến lược xếp: tham lam, lát gạch, kết hợp
-│   └── optimize/          # Tối ưu thứ tự và góc xoay: GA, SA
+│   ├── engine/            # Đặt mảnh: nfp.py, blf.py, bitmap.py, sparrow.py
+│   ├── strategies/        # strip, par_strip, chain, split, tile, rows, layered, greedy_b, tiling_a, hybrid, ...
+│   ├── optimize/          # GA, SA; run.py = lệnh `optimize`
+│   ├── registry.py        # Engine mỗi chiến lược hỗ trợ
+│   └── __main__.py        # CLI: list, run, solve, bench, gen, optimize
 ├── app/                   # App demo (Streamlit): streamlit_app.py, render.py (SVG, DXF)
 ├── data/
 │   ├── raw/               # Dữ liệu train của BTC (không commit)
@@ -77,11 +85,13 @@ hakathon-iu/
 │   └── best_solutions/    # Lời giải tốt nhất cho từng bộ
 ├── configs/               # final_config.json, danh sách file eval50 / val200 / gen_files
 ├── results/               # Kết quả benchmark (bench_results.csv + CSV chi tiết)
-├── scripts/               # Script tiện ích: benchmark, hàng đợi nhãn, ...
-├── tools/                 # Sinh đề (gen_instances), sinh dữ liệu, chọn tập file, dò Optuna; data/features.py
+├── infra/                 # Hàng đợi nhãn (tag) và bảng tổ hợp: label_*, combo_queue, run_combos, ...
+├── scripts/               # Script tiện ích: benchmark, race, báo cáo, ...
+├── tools/                 # Sinh đề, sinh dữ liệu, chọn tập file, Optuna, gom kết quả từ tag; data/features.py
 ├── tests/                 # Test (pytest)
 ├── docs/
-│   └── convention/        # Quy ước đặt tên và quy trình làm việc
+│   ├── convention/        # Quy ước đặt tên và quy trình làm việc
+│   └── ket-qua-theo-tag.md  # Cú pháp tag kết quả, cách gom
 ├── .github/               # Template issue và PR
 ├── pyproject.toml         # Khai báo dự án, thư viện, cấu hình ruff và pytest
 └── uv.lock                # Phiên bản cố định của thư viện (uv)

@@ -41,3 +41,9 @@ Xem `docs/split-notes.md` (Q1–Q5).
 - `--group ml` → `--group tools` trong `bench.yml`, `generate.yml`, `scripts/label_remote.sh`, docstring `tune.py`; README, docstring app.
 - `constants.toml`: xóa `[ml.rl]` và các khóa model (`angle_bin_deg`, `learned_weight`, `learned_top_k`); giữ `[ml] time_penalty` (`tune.py` đọc).
 - Không file code nào import thư viện đã gỡ; ruff sạch.
+
+## Phase 2 (14/12)
+
+- `infra/`: `label_queue`, `label_collect`, `label_drain`, `label_poses`, `label_remote.sh`, `combo_queue`, `run_combos`, `list_combos`, `summarize_combos` (chuyển từ `scripts/`). Chỉ sửa import / đường dẫn (`bench.yml`, `sys.path`, docstring, `docs/ma-to-hop.md`); thêm `infra` vào danh sách `git status` của `bench.py`, `engine_smoke.py` để cờ `+dirty` vẫn tính các file đã chuyển.
+- Kiểm tra: import tĩnh 0 lỗi; `--help` của 11 script chạy được; ruff sạch. Không chạy pytest. `bench.yml` chưa chạy thử trên GitHub.
+- `docs/ket-qua-theo-tag.md`, `tools/collect_tag_results.py`, README cây thư mục mới.

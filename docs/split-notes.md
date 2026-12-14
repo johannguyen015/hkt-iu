@@ -62,3 +62,14 @@ GA/SA (`nesting_core/optimize/`) cần một `ClusterProblem` / `OrderProblem` d
 - Q3: `nesting_core/engine/sparrow.py` nhận nguyên văn `_shape`, `makeUnits`, `packSets`, `HALF_GAP_MM`, `SEPARATION_MM`, `CIRCLE_SIDES` (từ `strip.py`) và `_instance`, `_bounds`, `_width`, `_run`, `WIDTH_PAD_MM` (từ `chain.py`); `strip`, `chain` import lại. Không sửa thân hàm (AST giống hệt).
 - Q4: lệnh mới `python -m nesting_core optimize` (`nesting_core/optimize/run.py`), target `order` (OrderProblem như greedy_b) hoặc `cluster` (ClusterProblem như tiling_a). GA/SA/fitness không đổi; lệnh không làm các bước sau tối ưu của chiến lược.
 - Còn lại: phụ thuộc `joblib`, `scikit-learn`, nhóm `ml`/`rl` trong `pyproject.toml` và mục `[ml.rl]` của `constants.toml` không còn code dùng; chưa gỡ (đổi `uv.lock`) — chờ xác nhận.
+
+## Q6. `exp/engine-compare` có code core mới hơn nền (CHỜ QUYẾT ĐỊNH, phát hiện ở Phase 2)
+
+Nhánh `origin/exp/engine-compare` (`9914175b8a`, 14/12) tách từ `exp/labels-1000` và khác nền ở code core:
+
+- thêm chiến lược `nesting_core/strategies/engine_strip.py` (và test);
+- `split.py`: s001 → **s002** (đường lùi dùng cùng engine với `inner`) → **hai phiên bản của cùng đoạn code**;
+- `scripts/label_queue.py`, `label_remote.sh`, `pick_subsets.py`, `bench.yml` sửa thêm (các file này ở nhánh reorg đã chuyển sang `infra/`, `tools/`);
+- thêm stage 14–17, config `b*`, `n*`, `s*`, file `configs/cmp*.txt`.
+
+Nhánh reorg **chưa lấy code nào** của nhánh này (chỉ đọc `configs/` để suy stage của tag). Cần quyết: gộp vào `reorg/cli` hay không.
