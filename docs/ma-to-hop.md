@@ -23,7 +23,7 @@ không trộn với a x l y s. Dùng cho bảng chính 154 mã (cuối file).
 Ví dụ: `NHmPrSbxT` = NFP, ôm sát bật, bitmap tắt, ghép cặp bật, đa phân giải tắt, SA, B + xoay 180°, thời gian chuẩn.
 
 Chạy: `uv run python -m nesting_core.solve in.json -o out.json --code NHmPrSbxT`,
-`uv run python -m nesting_core.bench data/raw/train --code NHmPrSbxT --workers 4`.
+`uv run python -m nesting_core.bench data/raw --code NHmPrSbxT --workers 4`.
 
 ## Cách dựng lời giải từ mã
 

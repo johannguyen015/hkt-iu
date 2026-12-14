@@ -67,7 +67,7 @@ không làm nhanh hơn**; Colab thường cho 2 nhân nên chỉ nhận mã 1–
 ## 3. Máy local
 
 ```bash
-uv run python scripts/race.py run ../hakathon-iu/data/raw/train --runner local-vi --slots 8
+uv run python scripts/race.py run data/raw --runner local-vi --slots 8
 ```
 
 Dừng bằng Ctrl+C lúc nào cũng được (đẩy dòng đã có, trả phần việc dở). Log: `results/race_logs/<máy>/`,

@@ -48,8 +48,8 @@ jobs:
       - name: Get training data
         run: |
           git clone --depth 1 https://github.com/miqua2308/ITHackathon.git /tmp/dataset
-          mkdir -p data/raw/train
-          cp -r /tmp/dataset/train/. data/raw/train/
+          mkdir -p data/raw
+          cp -r /tmp/dataset/train/. data/raw/
       - name: Generate shard ${{ matrix.shard }}
         env:
           FILES: ${{ inputs.files }}
@@ -57,7 +57,7 @@ jobs:
           LONG_TIME: ${{ inputs.long_time }}
           SHARD: ${{ matrix.shard }}/${{ inputs.shards }}
         run: |
-          uv run python tools/generate_data.py data/raw/train --files "configs/$FILES.txt" \
+          uv run python tools/generate_data.py data/raw --files "configs/$FILES.txt" \
             --arm-time "$ARM_TIME" --long-time "$LONG_TIME" --workers "$(nproc)" --shard "$SHARD" --out "gen/part_${{ matrix.shard }}"
       - uses: actions/upload-artifact@v4
         with:

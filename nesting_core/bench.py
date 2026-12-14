@@ -1,6 +1,6 @@
 """Benchmark one strategy (+ options) on many input files and write a CSV (brief 08, section 3).
 
-    uv run python -m nesting_core.bench data/raw/train --strategy greedy_b --limit 50 --time 100 \
+    uv run python -m nesting_core.bench data/raw --strategy greedy_b --limit 50 --time 100 \
         --opt scorer=hug --csv results/bench/greedy_b.csv
 
 Every row records engine_version, strategy, strategy_version, git_commit, the options and
@@ -9,9 +9,9 @@ results/bench/greedy_b.csv -> results/bench/greedy_b_e003_s005.csv (unless --no-
 
 Combinations of the table (docs/ma-to-hop.md):
 
-    uv run python -m nesting_core.bench data/raw/train --code NhmprXboT --workers 4      # one combination
-    uv run python -m nesting_core.bench data/raw/train --codes my_codes.txt --workers 4    # many, one after another
-    uv run python -m nesting_core.bench data/raw/train --switches                        # [switches] of constants.toml
+    uv run python -m nesting_core.bench data/raw --code NhmprXboT --workers 4      # one combination
+    uv run python -m nesting_core.bench data/raw --codes my_codes.txt --workers 4    # many, one after another
+    uv run python -m nesting_core.bench data/raw --switches                        # [switches] of constants.toml
 
 Combination runs write results/combos/<code>_e<engine>_s<strategy>.csv, one row as soon as each file
 is done; a run that is stopped and started again skips the files already in the CSV.

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    input_dir = Path(argv[0]) if argv else ROOT / "data" / "raw" / "train"
+    input_dir = Path(argv[0]) if argv else ROOT / "data" / "raw"
     output_csv = Path(argv[1]) if len(argv) > 1 else ROOT / "data" / "processed" / "pieces.csv"
     output_csv.parent.mkdir(parents=True, exist_ok=True)
     start = time.perf_counter()

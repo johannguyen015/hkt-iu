@@ -220,7 +220,7 @@ def main(argv=None):
     parser.add_argument("--count", type=int, default=3000)
     parser.add_argument("--out", default="data/gen")
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--train", default=str(ROOT / "data" / "raw" / "train"))
+    parser.add_argument("--train", default=str(ROOT / "data" / "raw"))
     args = parser.parse_args(argv)
     out = ROOT / args.out
     out.mkdir(parents=True, exist_ok=True)

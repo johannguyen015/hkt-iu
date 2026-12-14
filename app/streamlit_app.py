@@ -24,7 +24,7 @@ from nesting_core.output import _formatNumbers  # noqa: E402
 from nesting_core.preprocess import loadProblem  # noqa: E402
 from nesting_core.strategies import STRATEGY_MODULES, getStrategy  # noqa: E402
 
-TRAIN_DIR = ROOT / "data" / "raw" / "train"
+TRAIN_DIR = ROOT / "data" / "raw"
 RESULTS_CSV = ROOT / "results" / "bench_results.csv"
 MODES = {
     "Nhanh (tham lam B)": ("greedy_b", {}),

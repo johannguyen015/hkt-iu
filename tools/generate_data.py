@@ -1,6 +1,6 @@
 """Training data for the models (brief 06): run several solver "arms" per file and record the results.
 
-    uv run python tools/generate_data.py data/raw/train --files configs/gen_files.txt --arm-time 30 \
+    uv run python tools/generate_data.py data/raw --files configs/gen_files.txt --arm-time 30 \
         --out data/processed/gen --workers 4 [--shard i/n]
 
 Arms (each with its own time budget):

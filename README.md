@@ -32,13 +32,13 @@ Chiến lược `chain` (và `split` với phần trong mặc định là `chain
 
 ```bash
 # Giải một đề theo cấu hình mặc định (nhóm [switches] trong constants.toml)
-uv run python -m nesting_core solve data/raw/train/set_000000.json -o output.json
+uv run python -m nesting_core solve data/raw/set_000000.json -o output.json
 
 # Chọn chiến lược, engine, tùy chọn
-uv run python -m nesting_core run data/raw/train/set_000000.json -o output.json --strategy strip --opt prebuffer=true --time 100
+uv run python -m nesting_core run data/raw/set_000000.json -o output.json --strategy strip --opt prebuffer=true --time 100
 
 # Kiểm tra lời giải bằng checker nội bộ
-uv run python -m nesting_core.check data/raw/train/set_000000.json output.json
+uv run python -m nesting_core.check data/raw/set_000000.json output.json
 
 # App demo
 uv run streamlit run app/streamlit_app.py
@@ -74,13 +74,13 @@ uv run python -m nesting_core run input.json -o out.json --strategy greedy_b --e
 
 ```bash
 # Một tổ hợp của bảng tổ hợp theo mã 9 chữ cái (docs/ma-to-hop.md)
-uv run python -m nesting_core solve data/raw/train/set_000000.json -o output.json --code NHmPrSbxT
+uv run python -m nesting_core solve data/raw/set_000000.json -o output.json --code NHmPrSbxT
 
 # Nhiều file theo mã tổ hợp: ghi results/combos/<mã>_e<engine>_s<chiến lược>.csv, bị ngắt thì chạy tiếp được
-uv run python -m nesting_core bench data/raw/train --files configs/eval50.txt --code NHmPrSbxT --workers 4
+uv run python -m nesting_core bench data/raw --files configs/eval50.txt --code NHmPrSbxT --workers 4
 
 # Nhiều file theo một chiến lược
-uv run python -m nesting_core bench data/raw/train --strategy greedy_b --files configs/eval50.txt --time 100 --workers 4 --opt restarts=true --csv results/bench/greedy_b.csv
+uv run python -m nesting_core bench data/raw --strategy greedy_b --files configs/eval50.txt --time 100 --workers 4 --opt restarts=true --csv results/bench/greedy_b.csv
 ```
 
 ### `optimize`
@@ -142,14 +142,14 @@ Engine version hiện tại: `003`. Đổi hành vi xếp thì tăng version tư
 
 ```bash
 # Sinh dữ liệu: chạy nhiều "arm" cho mỗi file
-uv run --group tools python tools/generate_data.py data/raw/train --files configs/gen_files.txt --arm-time 30 --out data/processed/gen --workers 4
+uv run --group tools python tools/generate_data.py data/raw --files configs/gen_files.txt --arm-time 30 --out data/processed/gen --workers 4
 
 # Bảng đặc trưng mảnh, chọn tập file đại diện
 uv run --group tools python tools/build_features.py
-uv run --group tools python tools/pick_subsets.py data/raw/train --sizes 20 100 500
+uv run --group tools python tools/pick_subsets.py data/raw --sizes 20 100 500
 
 # Dò tham số bằng Optuna
-uv run --group tools python -m tools.optuna.tune data/raw/train --files configs/eval50.txt --limit 10 --trials 30 --time 40 --target hybrid
+uv run --group tools python -m tools.optuna.tune data/raw --files configs/eval50.txt --limit 10 --trials 30 --time 40 --target hybrid
 
 # Gom kết quả đợt chạy lấy nhãn từ git tag ra JSON
 git fetch --tags
@@ -163,7 +163,7 @@ uv run python tools/collect_tag_results.py --repo . --out ../results_all
 Hàng đợi nhãn dùng git tag làm khóa, nên không đơn vị (cấu hình, file) nào bị chạy hai lần:
 
 ```bash
-uv run python infra/label_queue.py work --machine <tên máy duy nhất> --data data/raw/train --out results/labels
+uv run python infra/label_queue.py work --machine <tên máy duy nhất> --data data/raw --out results/labels
 uv run python infra/label_queue.py status
 ```
 
@@ -203,7 +203,7 @@ back-to-name/
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `data/raw/train/` | 1000 file train của cuộc thi (`set_000000.json` → `set_000999.json`), lấy từ [miqua2308/ITHackathon](https://github.com/miqua2308/ITHackathon) |
+| `data/raw/` | 1000 file train của cuộc thi (`set_000000.json` → `set_000999.json`), lấy từ [miqua2308/ITHackathon](https://github.com/miqua2308/ITHackathon) |
 | `data/gen/` | 3000 đề tự sinh (`gen --count 3000 --seed 0`) và `index.csv` ghi họ đề, số mảnh |
 | `data/label_results/` | Bảng kết quả eval và hard9 |
 | `data/processed/`, `results/` | Sinh ra khi chạy, không commit |

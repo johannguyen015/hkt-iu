@@ -524,7 +524,7 @@ def main():
     sub = parser.add_subparsers(dest="cmd", required=True)
     w = sub.add_parser("work")
     w.add_argument("--machine", required=True, help="unique name of this machine, e.g. kaggle_a_03")
-    w.add_argument("--data", default=str(ROOT / "data" / "raw" / "train"))
+    w.add_argument("--data", default=str(ROOT / "data" / "raw"))
     w.add_argument("--out", default=str(ROOT / "results" / "labels"))
     w.add_argument("--max-hours", type=float, default=1e6)
     w.add_argument("--slots", type=int, default=0, help="0 = cores / 4")

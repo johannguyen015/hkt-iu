@@ -3,7 +3,7 @@
 Not the real strategy B (that lives in nesting_core/strategies); this only proves the
 engine gives valid layouts and measures its speed.
 
-    uv run python scripts/engine_smoke.py data/raw/train --limit 5 --engine nfp --csv data/processed/run.csv
+    uv run python scripts/engine_smoke.py data/raw --limit 5 --engine nfp --csv data/processed/run.csv
 
 Every CSV row records the engine version (nesting_core.engine.ENGINE_VERSION), the strategy
 name and version (here the naive greedy below), the git commit ("-dirty" if solver code had

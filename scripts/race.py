@@ -1,7 +1,7 @@
 """Race of the combination codes (successive halving) on many machines, no work done twice.
 
     uv run python scripts/race.py init                                   # once, by one person
-    uv run python scripts/race.py run data/raw/train --runner local-vi --slots 8
+    uv run python scripts/race.py run data/raw --runner local-vi --slots 8
     uv run python scripts/race.py status                                 # progress + current ranking
 
 How it works (docs/chay-to-hop.md):

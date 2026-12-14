@@ -15,7 +15,7 @@ from nesting_core import check
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "tests" / "demo_cases"
-TRAIN_FILE = ROOT / "data" / "raw" / "train" / "set_000000.json"
+TRAIN_FILE = ROOT / "data" / "raw" / "set_000000.json"
 
 RECT = [[0, 0], [100, 0], [100, 50], [0, 50]]
 L_SHAPE = [[0, 0], [300, 0], [300, 100], [100, 100], [100, 300], [0, 300]]

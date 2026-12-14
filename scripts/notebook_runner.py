@@ -48,7 +48,7 @@ def main(argv=None):
         run([sys.executable, "-m", "pip", "install", "-q", "uv"])
     uv = shutil.which("uv") or "uv"
     run([uv, "sync", "--frozen"], cwd=ROOT)
-    train = ROOT / "data" / "raw" / "train"
+    train = ROOT / "data" / "raw"
     if not train.exists():
         tmp = ROOT.parent / "dataset_tmp"
         if not tmp.exists():
@@ -59,7 +59,7 @@ def main(argv=None):
     deadline = time.time() + args.hours * 3600
     # restart the runner if it stops early (crash); exit code 0 = time over or no work left
     while deadline - time.time() > 600:
-        cmd = [uv, "run", "python", "scripts/race.py", "run", "data/raw/train", "--runner", args.runner]
+        cmd = [uv, "run", "python", "scripts/race.py", "run", "data/raw", "--runner", args.runner]
         cmd += ["--slots", str(args.slots), "--stop-after", str(int(deadline - time.time()))]
         print("+", " ".join(cmd), flush=True)
         if subprocess.run(cmd, cwd=ROOT, env=env).returncode == 0:

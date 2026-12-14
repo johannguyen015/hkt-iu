@@ -1,6 +1,6 @@
 """Split the gap between two nested subsets into steps that stay representative (KS greedy).
 
-    uv run python tools/nest_subsets.py data/raw/train --small configs/eval20.txt --big configs/eval100.txt \
+    uv run python tools/nest_subsets.py data/raw --small configs/eval20.txt --big configs/eval100.txt \
         --sizes 40 60 80
 
 Starts from the small set and adds, one file at a time, the file of the big set that keeps the worst KS distance

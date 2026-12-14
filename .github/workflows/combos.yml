@@ -45,8 +45,8 @@ jobs:
       - name: Get training data
         run: |
           git clone --depth 1 https://github.com/miqua2308/ITHackathon.git /tmp/dataset
-          mkdir -p data/raw/train
-          cp -r /tmp/dataset/train/. data/raw/train/
+          mkdir -p data/raw
+          cp -r /tmp/dataset/train/. data/raw/
       - name: Runner ${{ matrix.job }}
         run: |
           RUNNER="gh-${{ vars.COMBO_ACCOUNT }}-$(printf '%02d' ${{ matrix.job }})"
@@ -55,7 +55,7 @@ jobs:
           while true; do
             LEFT=$(( ROUND_SECONDS - ($(date +%s) - START) ))
             if [ "$LEFT" -lt 600 ]; then break; fi
-            if uv run python scripts/race.py run data/raw/train --runner "$RUNNER" --slots "$(nproc)" --stop-after "$LEFT"; then
+            if uv run python scripts/race.py run data/raw --runner "$RUNNER" --slots "$(nproc)" --stop-after "$LEFT"; then
               break
             fi
             echo "runner stopped early, restarting in 30 s"
