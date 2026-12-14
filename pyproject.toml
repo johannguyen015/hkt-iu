@@ -5,10 +5,8 @@ description = "IT Hackathon 2026 - xếp sơ đồ cắt vải (fabric nesting)"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "joblib>=1.6.0",
     "numpy>=2.0",
     "pyclipper>=1.4.0",
-    "scikit-learn>=1.9.1",
     "shapely>=2.0",
     "spyrrow>=0.10",
 ]
@@ -29,15 +27,10 @@ dev = [
     "pytest>=8",
     "ruff>=0.8",
 ]
-ml = [
-    "gymnasium>=1.4.0",
+tools = [
     "optuna>=5.1.0",
     "pandas>=3.1.2",
     "pyarrow>=26.0.1",
-    "scikit-learn>=1.9.1",
-]
-rl = [
-    "sb3-contrib>=2.9.2",
 ]
 
 [tool.pytest.ini_options]

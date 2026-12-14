@@ -1,6 +1,6 @@
 """Streamlit app: run the nesting solver, view the cutting plan, check it, compare configs.
 
-uv sync --group app --group ml
+uv sync --group app
 uv run streamlit run app/streamlit_app.py
 """
 

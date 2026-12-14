@@ -334,25 +334,8 @@ candidate_top_k = 6
 # [ml] Tham số dò Optuna. Dùng ở: tools/optuna/tune.py.
 # -------------------------------------------------------------------------------------
 [ml]
-# Độ rộng một lớp góc của model góc (độ).
-angle_bin_deg = 15.0
 # Optuna: phạt mỗi giây chạy (đơn vị n), chỉ để phá hoà.
 time_penalty = 0.001
-# Model chấm vị trí: hệ số thưởng theo xác suất model.
-learned_weight = 50.0
-# Model chấm vị trí: số ứng viên trái nhất được chấm.
-learned_top_k = 6
-
-# [ml.rl] Không còn dùng (đã gỡ ml/rl).
-[ml.rl]
-# Số góc rời rạc (k * 360 / n_angles độ).
-n_angles = 8
-# Số loại mảnh tối đa mỗi bộ (giới hạn BTC).
-max_types = 30
-# Cạnh ảnh raster quan sát (ô).
-raster = 16
-# Phạt mỗi bước làm hộp bao phình to.
-grow_penalty = 0.02
 
 
 # -------------------------------------------------------------------------------------

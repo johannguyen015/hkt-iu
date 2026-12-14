@@ -52,7 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv sync --frozen --group ml
+      - run: uv sync --frozen --group tools
       - name: Get training data
         run: git clone --depth 1 https://github.com/miqua2308/ITHackathon.git /tmp/dataset
       - name: Build sparrow CLI

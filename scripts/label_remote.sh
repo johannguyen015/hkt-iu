@@ -21,5 +21,5 @@ if [ ! -x sparrow/target/release/sparrow ]; then
 fi
 export SPARROW_BIN="$WORK/sparrow/target/release/sparrow"
 cd repo
-uv sync -q --frozen --group ml
+uv sync -q --frozen --group tools
 uv run python scripts/label_queue.py work --machine "$MACHINE" --data "$WORK/ds/train" --out "$OUT" --max-hours "$HOURS"

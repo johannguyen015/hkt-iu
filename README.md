@@ -19,9 +19,8 @@ Cần [uv](https://docs.astral.sh/uv/) và Python 3.12.
 
 ```bash
 uv sync                          # solver + test
-uv sync --group ml               # thêm scikit-learn, optuna, gymnasium (train model, Optuna, RL env)
-uv sync --group rl               # thêm sb3-contrib/torch (train RL, chạy trên server)
-uv sync --group app --group ml   # app Streamlit
+uv sync --group tools            # thêm optuna, pandas, pyarrow (tools/: sinh dữ liệu, dò Optuna)
+uv sync --group app              # app Streamlit
 ```
 
 ## Chạy nhanh
