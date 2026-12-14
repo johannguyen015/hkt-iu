@@ -9,7 +9,7 @@ SPARROW_REF=6186a79ecc33ba74a4b559b74eb68910c830e073
 WORK="${LABEL_WORK:-$HOME/labelrun}"
 mkdir -p "$WORK" "$OUT"
 cd "$WORK"
-if [ -d repo ]; then git -C repo pull -q; else git clone -q --depth 1 -b "$BRANCH" https://github.com/tuongvii2327/back-to-name.git repo; fi
+if [ -d repo ]; then git -C repo pull -q; else git clone -q --depth 1 -b "$BRANCH" https://github.com/tuongvii2327/hkt-iu.git repo; fi
 [ -d ds ] || git clone -q --depth 1 https://github.com/miqua2308/ITHackathon.git ds
 command -v uv >/dev/null || { curl -LsSf https://astral.sh/uv/install.sh | sh; }
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"

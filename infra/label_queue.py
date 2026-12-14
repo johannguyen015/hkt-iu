@@ -39,7 +39,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-REPO = os.environ.get("LABEL_REPO", "tuongvii2327/back-to-name")
+REPO = os.environ.get("LABEL_REPO", "tuongvii2327/hkt-iu")
 CORES_PER_SLOT = 4
 STALE_S = 3600.0  # a claim this much older than the time limit, with no result, is from a dead machine
 MARGIN_S = 300.0  # a unit starts only when it can end this long before the machine stops
