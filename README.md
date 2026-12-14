@@ -1,6 +1,6 @@
 # hakathon-iu
 
-Solver xếp sơ đồ cắt vải cho IT Hackathon 2026: xếp nhiều bộ mảnh rập (đa giác, hình tròn) nhất lên tấm vải 6000 × 1500 mm, khe cắt 1 mm giữa các mảnh, tối thiểu diện tích vải thừa (WA). Repo gồm checker nội bộ, engine xếp hình, chiến lược + tối ưu, phần AI hỗ trợ và app demo.
+Solver xếp sơ đồ cắt vải cho IT Hackathon 2026: xếp nhiều bộ mảnh rập (đa giác, hình tròn) nhất lên tấm vải 6000 × 1500 mm, khe cắt 1 mm giữa các mảnh, tối thiểu diện tích vải thừa (WA). Repo gồm checker nội bộ, engine xếp hình, chiến lược + tối ưu và app demo.
 
 ## Mục lục
 
@@ -56,7 +56,6 @@ Chiến lược (`nesting_core/strategies/`, mỗi file có `STRATEGY_NAME`, `ST
 | `tiling_a` | A – lát gạch một cluster | `rot180`, `stagger`, `turn90`, `optimizer=sa\|ga` |
 | `hybrid` | Lai: lát gạch rồi lấp đuôi và mép trên bằng B | như `tiling_a` + `backoff` |
 | `portfolio` | Chạy song song B và một cluster tối ưu dùng chung cho A + lai, lấy n lớn nhất | `b_options`, `cluster_options`, `workers`, `weights` |
-| `ai_select` | Model 2 chọn chiến lược, Model 1 chọn thứ tự | `ai_angles`, `use_model2` |
 
 Cấu hình nộp: `configs/final_config.json`. Kết quả benchmark: `results/bench_results.csv` (mỗi lần chạy một dòng) và
 CSV chi tiết trong `results/bench/` (tên có hậu tố `_e<engine>_s<chiến lược>`).
@@ -72,11 +71,7 @@ hakathon-iu/
 │   ├── engine/            # Đặt mảnh: bottom-left fill, no-fit polygon
 │   ├── strategies/        # Chiến lược xếp: tham lam, lát gạch, kết hợp
 │   └── optimize/          # Tối ưu thứ tự và góc xoay: GA, SA
-├── ml/                    # Phần AI hỗ trợ solver
-│   ├── model1_order_angle/  # Model gợi ý thứ tự mảnh và góc xoay
-│   ├── model2_strategy/     # Model chọn chiến lược theo từng bộ test
-│   ├── optuna/              # Dò siêu tham số
-│   └── rl/                  # Nhánh thử nghiệm học tăng cường
+├── ml/                    # Đặc trưng bộ test (features.py) và dò siêu tham số (optuna/); chờ sắp xếp lại
 ├── app/                   # App demo (Streamlit): streamlit_app.py, render.py (SVG, DXF)
 ├── data/
 │   ├── raw/               # Dữ liệu train của BTC (không commit)

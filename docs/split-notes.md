@@ -2,7 +2,7 @@
 
 Các điểm **chưa làm vì sẽ đổi logic**, hoặc cần người dùng quyết. Chưa điểm nào được tự quyết.
 
-## Q1. Gỡ `ml/start_n.py` và `ml/models/start_n.joblib` (CHỜ QUYẾT ĐỊNH, chưa xóa)
+## Q1. Gỡ `ml/start_n.py` và `ml/models/start_n.joblib` — ĐÃ CHỐT 14/12: cách B (đã làm)
 
 Người dùng đã xác nhận xóa hai file này, nhưng xóa thì đổi hành vi code đang dùng:
 
@@ -40,7 +40,7 @@ Cần quyết nếu muốn đổi tên/chuyển thêm (mỗi lần chuyển sẽ
 
 GA/SA (`nesting_core/optimize/`) cần một `ClusterProblem` / `OrderProblem` do chiến lược dựng, nên không có lệnh chạy độc lập có nghĩa. CLI cho chọn qua `--optimizer none|sa|ga|ga_sa` với `greedy_b`, `tiling_a`, `hybrid`; chiến lược khác báo lỗi. Nếu muốn lệnh `optimize` riêng (chạy GA/SA trên một file, in fitness) thì cần viết hàm mới — xin xác nhận.
 
-## Q5. Văn bản về AI còn lại (không phải logic)
+## Q5. Văn bản về AI còn lại — ĐÃ CHỐT 14/12: xóa hết chữ AI trong app và README (đã làm)
 
 - `app/streamlit_app.py`: đã bỏ chế độ "Có AI gợi ý"; dòng `st.info` vẫn nói "mô hình AI tạo ra". Sửa câu chữ khi Q1/Q2 chốt.
 - `README.md` còn dòng `ai_select` trong bảng chiến lược: để Phase 2 (cập nhật README).
@@ -50,3 +50,8 @@ GA/SA (`nesting_core/optimize/`) cần một `ClusterProblem` / `OrderProblem` d
 
 - Không có file copy riêng cho `prebuffer`: nó đã là tham số của `strip` (`prebuffer=False`).
 - Không có hai phiên bản khác nhau của cùng đoạn code core trong nền.
+
+## Đã làm theo quyết định 14/12
+
+- Q1: xóa `ml/start_n.py`, `ml/models/start_n.joblib`; bỏ tham số `start_model` khỏi `strip.solve` (mặc định cũ là `False` nên hành vi `strip` không đổi, giữ s009); config thứ 3 của `par_strip` thành `{**G25, "seed": 2000}` → `par_strip` **s004**. Kết quả `m01`, `g25m` (và p02/p03 so với code mới) bị bỏ. `configs/labels/configs.json` vẫn còn `m01`, `g25m` (lịch sử hàng đợi; chạy lại sẽ lỗi).
+- Q5: `app/streamlit_app.py` bỏ chữ "mô hình AI"; `README.md` bỏ dòng `ai_select`, câu "phần AI hỗ trợ", mô tả model trong cây thư mục.

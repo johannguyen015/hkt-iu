@@ -9,7 +9,6 @@ that length is <= L. It starts from the n of a short greedy B run and tries n + 
 Options:
     b_frac       share of the time for the greedy B start (also the fallback result)
     start_ratio  first guess n = start_ratio * n_max; then n moves by n * L / length reached
-    start_model  first guess from model n (ml/start_n.py, ml/models/start_n.joblib) instead of start_ratio
     tries        attempts that share the time; the last one gets all the time left, and a failed n
                  that is still the next one is tried again with a new seed
     angles       None = free rotation; or a list of allowed angles in degrees
@@ -249,7 +248,6 @@ def solve(
     seed=0,
     tile_frac=0.0,
     tile_ks="4;6;8",
-    start_model=False,
     **sparrow_kw,
 ):
     """Guess n, pack, and move n by what the strip length says: n_next ~ n * L / length.
@@ -280,10 +278,6 @@ def solve(
     limit = problem.W if transpose else problem.L
     failed = problem.n_max + 1  # smallest n that did not fit yet
     guess = math.floor(start_ratio * problem.n_max)
-    if start_model:  # model n (ml/start_n.py): predicted sets of a 110 s run; falls back to start_ratio
-        from ml.start_n import predictStartN
-
-        guess = predictStartN(problem) or guess
     n = max(best_n + 1, guess)
     k = 0
     while best_n < problem.n_max:

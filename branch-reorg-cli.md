@@ -18,6 +18,12 @@
 - Khóa `STRATEGY_ENGINES` trùng `STRATEGY_MODULES`; `greedy_b`, `tiling_a`, `hybrid` có tham số `engine` (mặc định `nfp`) và `optimizer`.
 - `uv run ruff check` các file đổi: sạch.
 
+## Đợt 2 (14/12, theo quyết định người dùng)
+
+- Gỡ `start_n` (xóa file + tham số `start_model` của `strip`); `par_strip` đổi config mặc định thứ 3 → `STRATEGY_VERSION` 003 → **004**. `strip` giữ 009 (mặc định cũ không dùng model).
+- Xóa chữ AI trong app và README.
+- So AST: 683 mục giống nền; khác thêm `strip.solve` (bỏ đúng nhánh `if start_model`), khối module của `strip`, `par_strip`.
+
 ## Chờ quyết định
 
 Xem `docs/split-notes.md` (Q1–Q5).

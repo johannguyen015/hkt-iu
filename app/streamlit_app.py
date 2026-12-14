@@ -36,7 +36,7 @@ FABRIC_PRICE_PER_M2 = section("app")["fabric_price_per_m2"]  # VND, only for the
 st.set_page_config(page_title="Xếp sơ đồ cắt vải", layout="wide")
 st.title("Xếp sơ đồ cắt vải")
 st.info(
-    "ℹ️ Sơ đồ do thuật toán và mô hình AI tạo ra (nội dung do AI tạo). Người dùng kiểm tra và có thể bỏ bớt bộ "
+    "ℹ️ Sơ đồ do thuật toán tạo ra. Người dùng kiểm tra và có thể bỏ bớt bộ "
     "trước khi xuất; mọi kết quả đều qua bộ kiểm tra hình học trước khi tải về."
 )
 
@@ -162,7 +162,7 @@ with tab_run:
             d2.download_button("Tải DXF cho xưởng", layoutDxf(data, solution), "layout.dxf", "application/dxf")
 
 with tab_compare:
-    st.write("Chạy hai cấu hình trên cùng một đề (ví dụ: không AI và có AI, A và B, bật / tắt một ý 💡).")
+    st.write("Chạy hai cấu hình trên cùng một đề (ví dụ: A và B, bật / tắt một ý 💡).")
     src = st.selectbox("File đề", ["(không)"] + sorted(p.name for p in TRAIN_DIR.glob("set_*.json"))[:200], key="cmp_file")
     cols = st.columns(2)
     configs = []

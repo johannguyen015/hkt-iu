@@ -27,10 +27,10 @@ from .portfolio import _rawJson, layoutFromPoses
 from .strip import BIG_ITEMS, CHECK_S_PER_PIECE, _valid
 
 STRATEGY_NAME = "par_strip"
-STRATEGY_VERSION = "003"  # bump when the results of this strategy change
+STRATEGY_VERSION = "004"  # bump when the results of this strategy change
 
 G25 = {"angle_step": 90, "tries": 3, "prebuffer": True, "b_frac": 0.02, "sp_expl_frac": 0.9}  # stage 8: best options
-DEFAULT_CONFIGS = [G25, {**G25, "seed": 1000, "sp_expl_frac": 0.6}, {**G25, "seed": 2000, "start_model": True}]
+DEFAULT_CONFIGS = [G25, {**G25, "seed": 1000, "sp_expl_frac": 0.6}, {**G25, "seed": 2000}]
 MIN_THREADS = 4  # below this: no parallel run
 THREADS_PER_EXTRA = 4  # one more strip config for every 4 threads above 4
 MAX_CHECK_SHARE = 0.15  # at most this share of the time is kept for the final check
