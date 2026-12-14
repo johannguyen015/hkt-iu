@@ -1,7 +1,7 @@
-# On branch exp/labels-1000 this file is the label run (GitHub only dispatches workflows whose file name exists on main).
+# This file is the label run (GitHub only dispatches workflows whose file name exists on main).
 # Every job is one machine of the shared queue (infra/label_queue.py): it claims (config, file) units through
 # GitHub tags, so no unit runs twice. A round lasts up to 5.4 h; the next round starts itself until all stages end.
-#   gh workflow run bench.yml -R <owner>/back-to-name --ref exp/labels-1000 -f group=gh_main -f machines=20
+#   gh workflow run bench.yml -R <owner>/back-to-name --ref main -f group=gh_main -f machines=20
 # In a fork (2nd/3rd account): add secret LABEL_TOKEN (fine-grained token, contents write on
 # tuongvii2327/back-to-name) and use group=gh_b / gh_c, machines=5.
 name: Benchmark

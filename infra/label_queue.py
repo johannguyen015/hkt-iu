@@ -46,7 +46,7 @@ MARGIN_S = 300.0  # a unit starts only when it can end this long before the mach
 WAIT_S = 120.0
 
 
-BRANCH = os.environ.get("LABEL_BRANCH", "exp/labels-1000")
+BRANCH = os.environ.get("LABEL_BRANCH", "main")
 
 
 def _setupFile(rel):

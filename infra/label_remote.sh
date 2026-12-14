@@ -4,7 +4,7 @@
 # The machine name must be unique (e.g. kaggle_a_03_s2 = account a, notebook 3, session 2).
 set -euo pipefail
 MACHINE="$1"; OUT="$2"; HOURS="${3:-11.5}"
-BRANCH="${LABEL_BRANCH:-exp/labels-1000}"
+BRANCH="${LABEL_BRANCH:-main}"
 SPARROW_REF=6186a79ecc33ba74a4b559b74eb68910c830e073
 WORK="${LABEL_WORK:-$HOME/labelrun}"
 mkdir -p "$WORK" "$OUT"
