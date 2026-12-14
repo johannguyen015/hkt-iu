@@ -1,6 +1,6 @@
 """Drain machines of the label queue: let each slot finish the unit it runs now, then stop it.
 
-    uv run python scripts/label_drain.py --kill local_00 local_01 --watch cs_main cs_main2
+    uv run python infra/label_drain.py --kill local_00 local_01 --watch cs_main cs_main2
 
 --kill (machines on this computer): when a slot's unit has its result, the slot process tree is killed and any
 unit it already claimed after that is released (its claim tag deleted), so another machine takes it.

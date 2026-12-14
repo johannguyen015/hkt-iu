@@ -2,11 +2,11 @@
 
 Shared queue (every machine of the team, results in the `results` branch, docs/chay-to-hop.md):
 
-    uv run python scripts/run_combos.py data/raw/train --queue --runner local-1 --sync-dir ../results_repo
+    uv run python infra/run_combos.py data/raw/train --queue --runner local-1 --sync-dir ../results_repo
 
 Fixed list of codes, results in results/combos/ only:
 
-    uv run python scripts/run_combos.py data/raw/train --codes my_codes.txt --slots 12
+    uv run python infra/run_combos.py data/raw/train --codes my_codes.txt --slots 12
 
 Every code is one `nesting_core.bench --code <code> --workers 1` process (files in sequence, so the
 time a strategy gets does not depend on how many files run beside it). A code that starts its own
@@ -28,6 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "infra"))
 
 from nesting_core.combo import configFromSwitches, pathName, switchesFromCode  # noqa: E402
 

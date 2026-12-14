@@ -37,7 +37,7 @@ def codeVersion():
             ["git", "rev-parse", "--short", "HEAD"], cwd=root, capture_output=True, text=True, check=True
         ).stdout.strip()
         dirty = subprocess.run(
-            ["git", "status", "--porcelain", "--", "nesting_core", "scripts", "pyproject.toml"],
+            ["git", "status", "--porcelain", "--", "nesting_core", "scripts", "infra", "pyproject.toml"],
             cwd=root,
             capture_output=True,
             text=True,

@@ -1,6 +1,6 @@
 """Merge label results of every machine: progress, duplicate check, best n per file.
 
-    uv run python scripts/label_collect.py results/labels other_folder ... [--out results/labels_best.csv]
+    uv run python infra/label_collect.py results/labels other_folder ... [--out results/labels_best.csv]
 
 Prints done units per config; a unit found on two machines is reported (the queue makes it impossible).
 Writes one row per file: best n, the configs reaching it, and n of every config (for strategy-choice labels).

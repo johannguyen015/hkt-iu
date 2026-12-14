@@ -1,6 +1,6 @@
 """Rebuild the label layouts from the result tags (no API call, no machine needed).
 
-    uv run python scripts/label_poses.py [--out data/labels/poses] [--configs c24 c33]
+    uv run python infra/label_poses.py [--out data/labels/poses] [--configs c24 c33]
 
 Fetches the ld/* tags with git into results/.tag_cache, reads the poses_gz field of each tag message and writes
 <out>/<config>/<file stem>_n<n>.json = {"file", "config", "n", "n_max", "poses": [[type, set, angle, [x, y]], ...]}.

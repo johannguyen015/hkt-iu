@@ -2,7 +2,7 @@
 
 Mỗi tổ hợp trong bảng tổ hợp (engine × tối ưu × chiến lược, không AI, không lấp khe cuối) có một mã
 **9 chữ cái tiếng Anh, phân biệt hoa / thường**. Mã đổi được qua lại với nhóm `[switches]` của
-`constants.toml` (`nesting_core/combo.py`). File này sinh bằng `uv run python scripts/list_combos.py`.
+`constants.toml` (`nesting_core/combo.py`). File này sinh bằng `uv run python infra/list_combos.py`.
 
 ## Quy tắc mã
 

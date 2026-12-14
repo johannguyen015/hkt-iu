@@ -1,8 +1,8 @@
 """Label run as a shared queue on GitHub tags: no (config, file) unit is ever run by two machines or twice.
 
-    uv run python scripts/label_queue.py work --machine kaggle_a_03 --data <train dir> --out <folder> \
+    uv run python infra/label_queue.py work --machine kaggle_a_03 --data <train dir> --out <folder> \
         [--max-hours 11.5] [--slots 0]
-    uv run python scripts/label_queue.py status
+    uv run python infra/label_queue.py status
 
 Stages (configs/labels/stages.json): stage 1 runs all configs of configs/labels/configs.json on eval20, then the
 best ones go on to eval100, eval500 and the 1000 files (successive halving). The files are nested, so a unit
@@ -19,7 +19,7 @@ LABEL_TOKEN (or GITHUB_TOKEN) with contents write on REPO.
 Every slot runs with NESTING_CPUS = 4, so a result does not depend on which machine ran it.
 Rows go to <out>/<machine>/slot<j>/<config>_e<engine>_s<strategy>.csv, valid solutions with poses to
 <out>/<machine>/solutions/<config>/; the poses of a valid result also go, gzip + base64, into the ld tag message
-(field poses_gz), so `scripts/label_poses.py` can rebuild every layout from the tags alone.
+(field poses_gz), so `infra/label_poses.py` can rebuild every layout from the tags alone.
 """
 
 import argparse

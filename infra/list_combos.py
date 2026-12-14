@@ -1,10 +1,10 @@
 """List the combination table (docs/ma-to-hop.md) and split the distinct runs into job files.
 
-    uv run python scripts/list_combos.py                                  # rewrite docs/ma-to-hop.md
-    uv run python scripts/list_combos.py --jobs jobs/kaggle --groups 30 --engines N
-    uv run python scripts/list_combos.py --jobs jobs/gh --groups 20 --skip-file jobs/kaggle/all.txt
+    uv run python infra/list_combos.py                                  # rewrite docs/ma-to-hop.md
+    uv run python infra/list_combos.py --jobs jobs/kaggle --groups 30 --engines N
+    uv run python infra/list_combos.py --jobs jobs/gh --groups 20 --skip-file jobs/kaggle/all.txt
 
-Job files hold one code per line (for `scripts/run_combos.py --codes`). Codes are spread so every group
+Job files hold one code per line (for `infra/run_combos.py --codes`). Codes are spread so every group
 gets about the same estimated CPU time (longest first, always into the lightest group).
 """
 
@@ -55,7 +55,7 @@ def writeDoc(codes, same):
         "",
         "Mỗi tổ hợp trong bảng tổ hợp (engine × tối ưu × chiến lược, không AI, không lấp khe cuối) có một mã",
         "**9 chữ cái tiếng Anh, phân biệt hoa / thường**. Mã đổi được qua lại với nhóm `[switches]` của",
-        "`constants.toml` (`nesting_core/combo.py`). File này sinh bằng `uv run python scripts/list_combos.py`.",
+        "`constants.toml` (`nesting_core/combo.py`). File này sinh bằng `uv run python infra/list_combos.py`.",
         "",
         "## Quy tắc mã",
         "",
@@ -136,7 +136,7 @@ def writeDoc(codes, same):
 
 def writeJobs(codes, folder, groups):
     """Greedy balance on core-seconds: heaviest codes first, each into the group with the least load."""
-    sys.path.insert(0, str(ROOT / "scripts"))
+    sys.path.insert(0, str(ROOT / "infra"))
     from run_combos import slotsFor
 
     def cost(code):  # core-seconds per file

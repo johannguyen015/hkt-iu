@@ -1,7 +1,7 @@
 """Totals of every combination run: one row per code with n, n_max and WA summed over its files.
 
-    uv run python scripts/summarize_combos.py                      # results/combos -> results/combos_summary.csv
-    uv run python scripts/summarize_combos.py --dir all_results --expect 1000
+    uv run python infra/summarize_combos.py                      # results/combos -> results/combos_summary.csv
+    uv run python infra/summarize_combos.py --dir all_results --expect 1000
 
 Put the results/combos folders of every machine together first (file names carry code + versions,
 so they do not collide). A code with fewer than --expect files is marked incomplete.
