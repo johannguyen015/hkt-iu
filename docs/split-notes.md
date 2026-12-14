@@ -63,13 +63,6 @@ GA/SA (`nesting_core/optimize/`) cần một `ClusterProblem` / `OrderProblem` d
 - Q4: lệnh mới `python -m nesting_core optimize` (`nesting_core/optimize/run.py`), target `order` (OrderProblem như greedy_b) hoặc `cluster` (ClusterProblem như tiling_a). GA/SA/fitness không đổi; lệnh không làm các bước sau tối ưu của chiến lược.
 - Còn lại: phụ thuộc `joblib`, `scikit-learn`, nhóm `ml`/`rl` trong `pyproject.toml` và mục `[ml.rl]` của `constants.toml` không còn code dùng; chưa gỡ (đổi `uv.lock`) — chờ xác nhận.
 
-## Q6. `exp/engine-compare` có code core mới hơn nền (CHỜ QUYẾT ĐỊNH, phát hiện ở Phase 2)
+## Q6. `exp/engine-compare` — ĐÃ CHỐT 14/12: không lấy gì
 
-Nhánh `origin/exp/engine-compare` (`9914175b8a`, 14/12) tách từ `exp/labels-1000` và khác nền ở code core:
-
-- thêm chiến lược `nesting_core/strategies/engine_strip.py` (và test);
-- `split.py`: s001 → **s002** (đường lùi dùng cùng engine với `inner`) → **hai phiên bản của cùng đoạn code**;
-- `scripts/label_queue.py`, `label_remote.sh`, `pick_subsets.py`, `bench.yml` sửa thêm (các file này ở nhánh reorg đã chuyển sang `infra/`, `tools/`);
-- thêm stage 14–17, config `b*`, `n*`, `s*`, file `configs/cmp*.txt`.
-
-Nhánh reorg **chưa lấy code nào** của nhánh này (chỉ đọc `configs/` để suy stage của tag). Cần quyết: gộp vào `reorg/cli` hay không.
+Người dùng quyết: không import code, test hay kết quả test nào từ nhánh `exp/engine-compare`. `tools/collect_tag_results.py` chỉ đọc cấu hình của nhánh này và bỏ qua tag của config không có ở đây (`b*`, `n*`, `s*`). Nhánh đó chưa được gộp: xóa nó thì mất `engine_strip`, `split` s002 và stage 14–17.

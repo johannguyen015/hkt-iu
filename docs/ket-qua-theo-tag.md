@@ -57,15 +57,14 @@ Tag **không ghi stage**. Suy từ `configs/labels/stages.json` và config id:
 
 1. Stage là phần tử thứ k trong `stages` (k bắt đầu từ 1), gồm tập file `files` và danh sách config `only`.
 2. Kết quả `(config, file)` thuộc stage đầu tiên có config đó trong `only` và có file đó trong tập file (một đơn vị đã xong không chạy lại).
-3. Stage `best_of_groups` không có `only`: các config là mỗi phần tử của nhóm cộng `suffix` (ví dụ `s01L`).
-4. Ngoại lệ lấy từ lịch sử git: stage `eval60` đã bỏ khỏi `stages.json` (commit `e036387ba0`); `c41`–`c44` từng nằm trong stage 1 (thêm ở `2da794e6be`, bỏ ở `99318ea79d`).
+3. Ngoại lệ lấy từ lịch sử git: stage `eval60` đã bỏ khỏi `stages.json` (commit `e036387ba0`); `c41`–`c44` từng nằm trong stage 1 (thêm ở `2da794e6be`, bỏ ở `99318ea79d`).
 
-`stages.json` mới nhất (có stage 14–17, config `b*`, `n*`, `s*`) hiện nằm ở nhánh `exp/engine-compare`.
+Tag của config không có trong `configs.json` của nhánh này (kết quả của nhánh khác) bị bỏ qua.
 
 ## Gom toàn bộ kết quả ra JSON
 
 ```bash
-uv run python tools/collect_tag_results.py --repo . --config-ref origin/exp/engine-compare --out ../results_all
+uv run python tools/collect_tag_results.py --repo . --out ../results_all
 ```
 
 Kết quả: `results_all/<stage>/<config>/<file>.json` (một file cho mỗi tag `ld/*`; bản trùng đơn vị có đuôi `__2`) và `results_all/<stage>/README.md`. Script không xóa file cũ.

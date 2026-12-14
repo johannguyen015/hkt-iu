@@ -2,12 +2,12 @@
 
     git fetch --tags                                  # once, so the local repo holds every ld/* and lq/* tag
     uv run python tools/collect_tag_results.py [--repo <git dir with the tags>] [--out <folder>]
-        [--config-ref origin/exp/engine-compare]      # read configs, stages and file lists from that git ref
 
 Reads tags with `git for-each-ref` only (no GitHub API call). Tag syntax: docs/ket-qua-theo-tag.md.
 Writes <out>/<stage>/<config>/<file>.json (one per ld tag) and <out>/<stage>/README.md.
 The stage is not stored in a tag: it is inferred from configs/labels/stages.json and the config id
 (first stage that lists the config and whose file list holds the file). Nothing is ever deleted.
+Tags of a config that is not in this branch's configs.json (runs of other branches) are skipped.
 """
 
 import argparse
@@ -38,24 +38,19 @@ def readTags(repo, prefix):
     return [tuple(line.split("\t", 1)) for line in out.splitlines() if "\t" in line]
 
 
-def readText(ref, rel):
-    """A config file from a git ref of this repo, or from the working tree when ref is None."""
-    if ref:
-        return git(ROOT, "show", f"{ref}:{rel}")
+def readText(rel):
     return (ROOT / rel).read_text(encoding="utf-8")
 
 
-def loadStages(ref):
-    data = json.loads(readText(ref, "configs/labels/stages.json"))
-    stages = []
-    for k, s in enumerate(data["stages"], 1):
-        # a best_of_groups stage runs the winner of each group, with the suffix (s01 -> s01L)
-        only = s.get("only") or [c + s.get("suffix", "") for group in s.get("best_of_groups", []) for c in group]
-        stages.append({"name": f"stage{k:02d}_{Path(s['files']).stem}", "files": s["files"],
-                       "only": only + DROPPED_CONFIGS.get(k, [])})
+def loadStages():
+    data = json.loads(readText("configs/labels/stages.json"))
+    stages = [
+        {"name": f"stage{k:02d}_{Path(s['files']).stem}", "files": s["files"], "only": s["only"] + DROPPED_CONFIGS.get(k, [])}
+        for k, s in enumerate(data["stages"], 1)
+    ]
     stages.insert(REMOVED_STAGE["after"], dict(REMOVED_STAGE))
     for s in stages:
-        s["stems"] = [Path(n).stem for n in readText(ref, s["files"]).split()]
+        s["stems"] = [Path(n).stem for n in readText(s["files"]).split()]
         s["stem_set"] = set(s["stems"])
     return stages, data["time_limit"]
 
@@ -66,10 +61,7 @@ def engineOf(strategy, options):
         return "sparrow (khởi đầu greedy_b)"
     if inner in SPARROW_STRATEGIES:
         return "sparrow"
-    for source in (options, options.get("b_options", {})):
-        if source.get("engine") or source.get("i_engine"):
-            return source.get("engine") or source.get("i_engine")
-    return "nfp"
+    return options.get("engine", "nfp")
 
 
 def findStage(stages, config, stem):
@@ -97,19 +89,24 @@ class Versions:
         return found.group(1) if found else None
 
 
-def collect(repo, out, ref=None):
-    configs = {c["id"]: c for c in json.loads(readText(ref, "configs/labels/configs.json"))["configs"]}
-    stages, queue_limit = loadStages(ref)
+def collect(repo, out):
+    configs = {c["id"]: c for c in json.loads(readText("configs/labels/configs.json"))["configs"]}
+    stages, queue_limit = loadStages()
     versions = Versions(ROOT)
     claims = {}
     for name, message in readTags(repo, "lq"):
         _, config, stem, attempt = name.split("/")
+        if config not in configs:
+            continue
         claims.setdefault((config, stem), []).append({"attempt": int(attempt[1:]), "message": message})
     records = defaultdict(list)  # (stage, config) -> records
     seen = defaultdict(int)  # (stage, config, stem) -> records written
-    total = 0
+    total = skipped = 0
     for name, message in readTags(repo, "ld"):
         _, config, stem, rest = name.split("/")
+        if config not in configs:
+            skipped += 1
+            continue
         n, n_max, valid, secs, machine = rest.split("-", 4)
         info = json.loads(message) if message.startswith("{") else {}
         stage = findStage(stages, config, stem)
@@ -147,7 +144,8 @@ def collect(repo, out, ref=None):
             orphans[findStage(stages, config, stem)].append(f"{config}/{stem}")
     for s in [*stages, {"name": UNKNOWN_STAGE, "files": None, "only": [], "stems": []}]:
         writeReadme(out, s, records, configs, queue_limit, orphans.get(s["name"], []))
-    print(f"ld tags: {total}; lq units: {len(claims)}; claimed without result: {sum(map(len, orphans.values()))}")
+    print(f"ld tags: {total}; lq units: {len(claims)}; claimed without result: {sum(map(len, orphans.values()))}; "
+          f"skipped (config not on this branch): {skipped}")
 
 
 def span(values):
@@ -214,9 +212,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", type=Path, default=ROOT, help="git dir that holds the tags")
     parser.add_argument("--out", type=Path, default=ROOT.parent / "results_all")
-    parser.add_argument("--config-ref", default=None, help="git ref to read configs/ from")
     args = parser.parse_args(argv)
-    collect(args.repo, args.out, args.config_ref)
+    collect(args.repo, args.out)
 
 
 if __name__ == "__main__":
