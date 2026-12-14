@@ -3,7 +3,7 @@
     uv run python scripts/gen_report.py [--configs f24,f14,f04]
 
 Per family and config: files done, mean ratio n / n_max, invalid runs, runs over 115 s, and how often f24 loses
-to the best other config (with the sets lost). Needs data/gen/index.csv (scripts/gen_instances.py, seed 0).
+to the best other config (with the sets lost). Needs data/gen/index.csv (tools/gen_instances.py, seed 0).
 """
 
 import argparse

@@ -326,7 +326,7 @@ def unpackPoses(text):
     return json.loads(gzip.decompress(base64.b64decode(text)))
 
 
-GEN_COUNT, GEN_SEED = 3000, 0  # generated files gen_<family>_<i>.json (scripts/gen_instances.py)
+GEN_COUNT, GEN_SEED = 3000, 0  # generated files gen_<family>_<i>.json (tools/gen_instances.py)
 
 
 def inputPath(args, name):

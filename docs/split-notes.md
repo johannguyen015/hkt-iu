@@ -18,7 +18,7 @@ Các cách:
 | B. Gỡ `start_n` + tham số `start_model`; config thứ 3 của `par_strip` bỏ `start_model` | `par_strip` đổi hành vi → bump `STRATEGY_VERSION` của `par_strip` (s003 → s004). Bỏ kết quả `m01`, `g25m`; kết quả p02/p03 không còn khớp code. |
 | C. Gỡ `start_n`, giữ tham số nhưng `start_model=True` thành lỗi rõ ràng | Như B nhưng `par_strip` mặc định sẽ báo lỗi, phải sửa config. Không khuyến nghị. |
 
-## Q2. Phần còn lại của `ml/` (CHỜ QUYẾT ĐỊNH)
+## Q2. Phần còn lại của `ml/` — ĐÃ CHỐT, đã làm (xem "đợt 3"; nội dung dưới là phân tích lúc đầu)
 
 `ml/features.py`, `ml/predict.py`, `ml/model1_order_angle/`, `ml/model2_strategy/`, `ml/model_pairs/`, `ml/model_position/`, `ml/rl/`, `ml/optuna/`, `ml/split.py`, `tests/test_ml.py`, phụ thuộc `joblib` trong `pyproject.toml`.
 
@@ -26,7 +26,7 @@ Các cách:
 - Nhưng `ml.features` vẫn được dùng bởi `scripts/generate_data.py`, `scripts/pick_subsets.py`, `scripts/build_features.py` (chọn tập file, sinh dữ liệu train). `ml/optuna/tune.py` là tinh chỉnh tham số, không phải model.
 - Xóa toàn bộ `ml/` thì các script trên hỏng. Cần quyết: giữ nguyên / xóa phần model + rl, giữ `features` và `optuna` / xóa hết kèm các script.
 
-## Q3. Bố cục thư mục: giữ nguyên, không di chuyển file
+## Q3. Bố cục thư mục — ĐÃ CHỐT, đã làm (xem "đợt 3": sparrow chuyển nguyên văn, không sửa thân hàm)
 
 Nền `exp/labels-1000` đã tách sẵn: `nesting_core/engine/` (nfp, blf, bitmap, layout, scoring, shapes), `nesting_core/strategies/` (mỗi chiến lược một file), `nesting_core/optimize/` (ga, sa). Nhánh này **không di chuyển hàm nào**, chỉ thêm `registry.py` (engine hỗ trợ) và `__main__.py` (CLI). Nhờ vậy 693/698 hàm và khối module giống hệt nền (so AST).
 
@@ -36,7 +36,7 @@ Cần quyết nếu muốn đổi tên/chuyển thêm (mỗi lần chuyển sẽ
 - `sparrow` không phải module engine riêng: nó là thư viện `spyrrow` được gọi trực tiếp trong `strip`, `chain`, `rows`, `tile`, `par_strip`. Tách thành `engine/sparrow.py` phải gom các hàm `_run`/`packSets` của nhiều chiến lược → đổi thân hàm. Chưa làm.
 - `bitmap` và `multires` là tùy chọn của `Layout` (engine nfp/blf), không phải engine riêng. Dùng qua `--opt bitmap=true`.
 
-## Q4. GA/SA qua CLI
+## Q4. GA/SA qua CLI — ĐÃ CHỐT: thêm lệnh `optimize` (đã làm)
 
 GA/SA (`nesting_core/optimize/`) cần một `ClusterProblem` / `OrderProblem` do chiến lược dựng, nên không có lệnh chạy độc lập có nghĩa. CLI cho chọn qua `--optimizer none|sa|ga|ga_sa` với `greedy_b`, `tiling_a`, `hybrid`; chiến lược khác báo lỗi. Nếu muốn lệnh `optimize` riêng (chạy GA/SA trên một file, in fitness) thì cần viết hàm mới — xin xác nhận.
 

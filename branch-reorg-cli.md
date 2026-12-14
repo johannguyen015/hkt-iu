@@ -33,7 +33,7 @@
 
 ## Chờ quyết định
 
-Xem `docs/split-notes.md` (Q1–Q5).
+Q1–Q6 đã chốt (`docs/split-notes.md`). Còn chờ: đưa vào `main` + push, xóa branch / thư mục, chạy `pytest`.
 
 ## Đợt 4 (14/12): gỡ phụ thuộc AI
 
