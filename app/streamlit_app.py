@@ -28,7 +28,6 @@ TRAIN_DIR = ROOT / "data" / "raw" / "train"
 RESULTS_CSV = ROOT / "results" / "bench_results.csv"
 MODES = {
     "Nhanh (tham lam B)": ("greedy_b", {}),
-    "Có AI gợi ý (Model 1 + 2)": ("ai_select", {}),
     "Tối ưu (song song A / B / lai)": ("portfolio", {}),
     "Tuỳ chỉnh": None,
 }

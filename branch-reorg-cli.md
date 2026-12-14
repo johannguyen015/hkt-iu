@@ -1,0 +1,23 @@
+# Nhánh `reorg/cli`
+
+- Tạo: 14/12/2026 từ `origin/exp/labels-1000` (`24d3abe6f7`). Chỉ ở local, **chưa push**.
+- Worktree: `HakathonIU/wt_reorg-cli/`.
+- Mục đích: chuẩn bị `main` mới, gọn theo CLI, **giữ nguyên logic** solver. `ENGINE_VERSION` (003) và mọi `STRATEGY_VERSION` không đổi.
+
+## Đã làm (Phase 1)
+
+1. **Gỡ AI (một phần):** xóa chiến lược `nesting_core/strategies/ai_select.py` (chỉ nó gọi `ml.predict`), bỏ khỏi `STRATEGY_MODULES` và khỏi chế độ "Có AI gợi ý" của app Streamlit. Không config nhãn nào dùng `ai_select`.
+   - **Chưa xóa** `ml/start_n.py`, `ml/models/start_n.joblib`: `par_strip` mặc định dùng `start_model=True` → xóa sẽ đổi hành vi. Chờ quyết định (`docs/split-notes.md` Q1).
+2. **`nesting_core/registry.py`:** mỗi chiến lược khai báo engine hỗ trợ (`nfp`, `blf`, `sparrow`, `auto`); `buildConfig` báo lỗi với tổ hợp không hợp lệ. Engine mặc định = engine cũ của chiến lược, và khi dùng mặc định thì không ghi thêm option → config giống hệt trước.
+3. **CLI `python -m nesting_core`:** `list`, `run --strategy --engine --opt k=v --optimizer --time`, và chuyển tiếp nguyên tham số cho `solve`, `bench`, `gen` (generator `scripts/gen_instances.py`).
+
+## Đã kiểm tra (tĩnh, không chạy pytest)
+
+- So AST từng hàm và phần cấp module với nền: 698 mục nền, **693 giống hệt**; khác: `strategies/__init__.py` (bỏ 1 dòng `ai_select`), `app/streamlit_app.py` (bỏ 1 dòng chế độ AI), 3 mục của `ai_select.py` bị xóa. Thêm mới: `__main__.py`, `registry.py`.
+- Kiểm tra import tĩnh (`nesting_core`, `app`, `scripts`, `tests`, `ml`): 0 lỗi.
+- Khóa `STRATEGY_ENGINES` trùng `STRATEGY_MODULES`; `greedy_b`, `tiling_a`, `hybrid` có tham số `engine` (mặc định `nfp`) và `optimizer`.
+- `uv run ruff check` các file đổi: sạch.
+
+## Chờ quyết định
+
+Xem `docs/split-notes.md` (Q1–Q5).

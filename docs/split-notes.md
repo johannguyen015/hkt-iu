@@ -1,0 +1,52 @@
+# Ghi chú tách kiến trúc (nhánh `reorg/cli`, 14/12/2026)
+
+Các điểm **chưa làm vì sẽ đổi logic**, hoặc cần người dùng quyết. Chưa điểm nào được tự quyết.
+
+## Q1. Gỡ `ml/start_n.py` và `ml/models/start_n.joblib` (CHỜ QUYẾT ĐỊNH, chưa xóa)
+
+Người dùng đã xác nhận xóa hai file này, nhưng xóa thì đổi hành vi code đang dùng:
+
+- `nesting_core/strategies/strip.py`: tham số `start_model` (mặc định `False`) gọi `ml.start_n.predictStartN`.
+- `nesting_core/strategies/par_strip.py`: `DEFAULT_CONFIGS` có config thứ 3 là `{**G25, "seed": 2000, "start_model": True}`. Nghĩa là **`par_strip` mặc định (p02, p03) đang dùng model AI** trên luồng thứ 3. Xóa file thì luồng này lỗi import.
+- `configs/labels/configs.json`: config `m01` và `g25m` bật `start_model`.
+
+Các cách:
+
+| Cách | Hệ quả |
+|---|---|
+| A. Giữ `start_n` (chỉ gỡ `ai_select`) | Không đổi logic nào. AI vẫn còn trong `par_strip`. |
+| B. Gỡ `start_n` + tham số `start_model`; config thứ 3 của `par_strip` bỏ `start_model` | `par_strip` đổi hành vi → bump `STRATEGY_VERSION` của `par_strip` (s003 → s004). Bỏ kết quả `m01`, `g25m`; kết quả p02/p03 không còn khớp code. |
+| C. Gỡ `start_n`, giữ tham số nhưng `start_model=True` thành lỗi rõ ràng | Như B nhưng `par_strip` mặc định sẽ báo lỗi, phải sửa config. Không khuyến nghị. |
+
+## Q2. Phần còn lại của `ml/` (CHỜ QUYẾT ĐỊNH)
+
+`ml/features.py`, `ml/predict.py`, `ml/model1_order_angle/`, `ml/model2_strategy/`, `ml/model_pairs/`, `ml/model_position/`, `ml/rl/`, `ml/optuna/`, `ml/split.py`, `tests/test_ml.py`, phụ thuộc `joblib` trong `pyproject.toml`.
+
+- Sau khi gỡ `ai_select`, **không còn chiến lược nào gọi `ml.predict`**.
+- Nhưng `ml.features` vẫn được dùng bởi `scripts/generate_data.py`, `scripts/pick_subsets.py`, `scripts/build_features.py` (chọn tập file, sinh dữ liệu train). `ml/optuna/tune.py` là tinh chỉnh tham số, không phải model.
+- Xóa toàn bộ `ml/` thì các script trên hỏng. Cần quyết: giữ nguyên / xóa phần model + rl, giữ `features` và `optuna` / xóa hết kèm các script.
+
+## Q3. Bố cục thư mục: giữ nguyên, không di chuyển file
+
+Nền `exp/labels-1000` đã tách sẵn: `nesting_core/engine/` (nfp, blf, bitmap, layout, scoring, shapes), `nesting_core/strategies/` (mỗi chiến lược một file), `nesting_core/optimize/` (ga, sa). Nhánh này **không di chuyển hàm nào**, chỉ thêm `registry.py` (engine hỗ trợ) và `__main__.py` (CLI). Nhờ vậy 693/698 hàm và khối module giống hệt nền (so AST).
+
+Cần quyết nếu muốn đổi tên/chuyển thêm (mỗi lần chuyển sẽ phải sửa import trong code, test, workflow và script hàng đợi):
+
+- Đưa `scripts/gen_instances.py` (generator) vào package, ví dụ `nesting_core/gen/`. Hiện gọi được qua `python -m nesting_core gen ...`.
+- `sparrow` không phải module engine riêng: nó là thư viện `spyrrow` được gọi trực tiếp trong `strip`, `chain`, `rows`, `tile`, `par_strip`. Tách thành `engine/sparrow.py` phải gom các hàm `_run`/`packSets` của nhiều chiến lược → đổi thân hàm. Chưa làm.
+- `bitmap` và `multires` là tùy chọn của `Layout` (engine nfp/blf), không phải engine riêng. Dùng qua `--opt bitmap=true`.
+
+## Q4. GA/SA qua CLI
+
+GA/SA (`nesting_core/optimize/`) cần một `ClusterProblem` / `OrderProblem` do chiến lược dựng, nên không có lệnh chạy độc lập có nghĩa. CLI cho chọn qua `--optimizer none|sa|ga|ga_sa` với `greedy_b`, `tiling_a`, `hybrid`; chiến lược khác báo lỗi. Nếu muốn lệnh `optimize` riêng (chạy GA/SA trên một file, in fitness) thì cần viết hàm mới — xin xác nhận.
+
+## Q5. Văn bản về AI còn lại (không phải logic)
+
+- `app/streamlit_app.py`: đã bỏ chế độ "Có AI gợi ý"; dòng `st.info` vẫn nói "mô hình AI tạo ra". Sửa câu chữ khi Q1/Q2 chốt.
+- `README.md` còn dòng `ai_select` trong bảng chiến lược: để Phase 2 (cập nhật README).
+- `constants.toml` mục `[ml.rl]`: theo Q2.
+
+## Không phát hiện
+
+- Không có file copy riêng cho `prebuffer`: nó đã là tham số của `strip` (`prebuffer=False`).
+- Không có hai phiên bản khác nhau của cùng đoạn code core trong nền.
