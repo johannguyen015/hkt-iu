@@ -34,3 +34,10 @@
 ## Chờ quyết định
 
 Xem `docs/split-notes.md` (Q1–Q5).
+
+## Đợt 4 (14/12): gỡ phụ thuộc AI
+
+- `pyproject.toml`: bỏ `joblib`, `scikit-learn`; nhóm `ml` → `tools` (optuna, pandas, pyarrow); xóa nhóm `rl`. `uv lock` cập nhật `uv.lock` (bỏ scikit-learn, scipy, torch, stable-baselines3, gymnasium…).
+- `--group ml` → `--group tools` trong `bench.yml`, `generate.yml`, `scripts/label_remote.sh`, docstring `tune.py`; README, docstring app.
+- `constants.toml`: xóa `[ml.rl]` và các khóa model (`angle_bin_deg`, `learned_weight`, `learned_top_k`); giữ `[ml] time_penalty` (`tune.py` đọc).
+- Không file code nào import thư viện đã gỡ; ruff sạch.
