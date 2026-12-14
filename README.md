@@ -1,4 +1,4 @@
-# back-to-name
+# hkt-iu
 
 Solver xếp sơ đồ cắt vải cho IT Hackathon 2026: xếp nhiều bộ mảnh rập (đa giác, hình tròn) nhất lên tấm vải 6000 × 1500 mm, khe cắt 1 mm giữa các mảnh, tối thiểu diện tích vải thừa (WA). Repo gồm checker nội bộ, engine xếp hình, các chiến lược, bộ tối ưu GA / SA, công cụ chạy thí nghiệm trên nhiều máy và app demo.
 
@@ -180,7 +180,7 @@ GitHub Actions (`.github/workflows/`):
 ## Cấu trúc thư mục
 
 ```
-back-to-name/
+hkt-iu/
 ├── nesting_core/          # Lõi solver
 │   ├── engine/            # nfp.py, blf.py, bitmap.py, sparrow.py, layout.py, scoring.py, shapes.py
 │   ├── strategies/        # Mỗi file một chiến lược
