@@ -1,6 +1,6 @@
 """Training data for the models (brief 06): run several solver "arms" per file and record the results.
 
-    uv run python scripts/generate_data.py data/raw/train --files configs/gen_files.txt --arm-time 30 \
+    uv run python tools/generate_data.py data/raw/train --files configs/gen_files.txt --arm-time 30 \
         --out data/processed/gen --workers 4 [--shard i/n]
 
 Arms (each with its own time budget):
@@ -27,7 +27,6 @@ sys.path.insert(0, str(ROOT))
 
 import numpy as np  # noqa: E402
 
-from ml.features import FEATURE_VERSION, PIECE_FEATURES, candidateFeatures, pieceRows, setFeatures  # noqa: E402
 from nesting_core.bench import gitCommit, listFiles  # noqa: E402
 from nesting_core.checker import check  # noqa: E402
 from nesting_core.constants import section  # noqa: E402
@@ -35,6 +34,7 @@ from nesting_core.engine import ENGINE_VERSION  # noqa: E402
 from nesting_core.output import _formatNumbers  # noqa: E402
 from nesting_core.preprocess import loadProblem  # noqa: E402
 from nesting_core.strategies import getStrategy  # noqa: E402
+from tools.data.features import FEATURE_VERSION, PIECE_FEATURES, candidateFeatures, pieceRows, setFeatures  # noqa: E402
 
 ORDER_KEYS = ("area", "mrr_w", "perimeter", "max_radius")
 ARMS = {f"b_{k}": ("greedy_b", {"order_key": k}) for k in ORDER_KEYS}
@@ -89,7 +89,7 @@ def pairRows(problem, layout, file_name, rng):
     pos = set()
     for a, b in itertools.combinations(first, 2):
         if a.true_poly.distance(b.true_poly) <= PAIR_TOUCH_MM:
-            if a.type_index > b.type_index:  # same key order as ml.predict.pairScores (type a <= type b)
+            if a.type_index > b.type_index:  # type a <= type b
                 a, b = b, a
             pos.add((a.type_index, b.type_index, round((b.theta_deg - a.theta_deg) % 360.0 / 15.0) % 24))
     types = sorted({p.type_index for p in first})

@@ -24,6 +24,13 @@
 - Xóa chữ AI trong app và README.
 - So AST: 683 mục giống nền; khác thêm `strip.solve` (bỏ đúng nhánh `if start_model`), khối module của `strip`, `par_strip`.
 
+## Đợt 3 (14/12)
+
+- `tools/`: generator `gen_instances.py`, `generate_data.py`, `build_features.py`, `pick_subsets.py`, `nest_subsets.py`, `optuna/`, `data/features.py`. Xóa phần còn lại của `ml/`.
+- `nesting_core/engine/sparrow.py`: hàm sparrow chuyển nguyên văn từ `strip`, `chain`.
+- `nesting_core/optimize/run.py` + `python -m nesting_core optimize`: GA/SA chạy riêng.
+- So AST (theo hàm, kể cả hàm đã chuyển chỗ): 603 hàm nền → 504 giữ chỗ cũ, 49 chuyển chỗ giống hệt; khác chỉ `strip.solve` (bỏ `start_model`, đợt 2) và `label_queue.ensureGenerated` (đường dẫn generator); còn lại là hàm AI đã xóa. Import tĩnh 0 lỗi, ruff sạch.
+
 ## Chờ quyết định
 
 Xem `docs/split-notes.md` (Q1–Q5).

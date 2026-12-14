@@ -55,3 +55,10 @@ GA/SA (`nesting_core/optimize/`) cần một `ClusterProblem` / `OrderProblem` d
 
 - Q1: xóa `ml/start_n.py`, `ml/models/start_n.joblib`; bỏ tham số `start_model` khỏi `strip.solve` (mặc định cũ là `False` nên hành vi `strip` không đổi, giữ s009); config thứ 3 của `par_strip` thành `{**G25, "seed": 2000}` → `par_strip` **s004**. Kết quả `m01`, `g25m` (và p02/p03 so với code mới) bị bỏ. `configs/labels/configs.json` vẫn còn `m01`, `g25m` (lịch sử hàng đợi; chạy lại sẽ lỗi).
 - Q5: `app/streamlit_app.py` bỏ chữ "mô hình AI"; `README.md` bỏ dòng `ai_select`, câu "phần AI hỗ trợ", mô tả model trong cây thư mục.
+
+## Đã làm theo quyết định 14/12 (đợt 3)
+
+- Q2: chuyển `scripts/generate_data.py`, `build_features.py`, `pick_subsets.py`, `gen_instances.py`, `nest_subsets.py` (đi kèm `pick_subsets`, import trực tiếp nó) → `tools/`; `ml/optuna/` → `tools/optuna/`; `ml/features.py` → `tools/data/features.py`. Xóa phần còn lại của `ml/` (model1, model2, model_pairs, model_position, predict, rl, split) và `tests/test_ml.py`; test đặc trưng giữ lại ở `tests/test_features.py`. Chỉ đổi import và đường dẫn: `scripts/label_queue.py::ensureGenerated` (đường dẫn `tools/gen_instances.py`), `.github/workflows/generate.yml`, dòng hướng dẫn trong docstring, chú thích `constants.toml`.
+- Q3: `nesting_core/engine/sparrow.py` nhận nguyên văn `_shape`, `makeUnits`, `packSets`, `HALF_GAP_MM`, `SEPARATION_MM`, `CIRCLE_SIDES` (từ `strip.py`) và `_instance`, `_bounds`, `_width`, `_run`, `WIDTH_PAD_MM` (từ `chain.py`); `strip`, `chain` import lại. Không sửa thân hàm (AST giống hệt).
+- Q4: lệnh mới `python -m nesting_core optimize` (`nesting_core/optimize/run.py`), target `order` (OrderProblem như greedy_b) hoặc `cluster` (ClusterProblem như tiling_a). GA/SA/fitness không đổi; lệnh không làm các bước sau tối ưu của chiến lược.
+- Còn lại: phụ thuộc `joblib`, `scikit-learn`, nhóm `ml`/`rl` trong `pyproject.toml` và mục `[ml.rl]` của `constants.toml` không còn code dùng; chưa gỡ (đổi `uv.lock`) — chờ xác nhận.

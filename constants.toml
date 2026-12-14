@@ -321,7 +321,7 @@ cluster_box_weight = 0.4
 
 
 # -------------------------------------------------------------------------------------
-# [data] Sinh dữ liệu train. Dùng ở: scripts/generate_data.py.
+# [data] Sinh dữ liệu train. Dùng ở: tools/generate_data.py.
 # -------------------------------------------------------------------------------------
 [data]
 # Hai mảnh gần nhau dưới khoảng này trong lời giải tốt nhất coi là cặp ghép tốt (mm).
@@ -331,7 +331,7 @@ candidate_top_k = 6
 
 
 # -------------------------------------------------------------------------------------
-# [ml] Model AI. Dùng ở: ml/predict.py, ml/optuna/tune.py.
+# [ml] Tham số dò Optuna. Dùng ở: tools/optuna/tune.py.
 # -------------------------------------------------------------------------------------
 [ml]
 # Độ rộng một lớp góc của model góc (độ).
@@ -343,7 +343,7 @@ learned_weight = 50.0
 # Model chấm vị trí: số ứng viên trái nhất được chấm.
 learned_top_k = 6
 
-# [ml.rl] Môi trường RL. Dùng ở: ml/rl/env.py.
+# [ml.rl] Không còn dùng (đã gỡ ml/rl).
 [ml.rl]
 # Số góc rời rạc (k * 360 / n_angles độ).
 n_angles = 8

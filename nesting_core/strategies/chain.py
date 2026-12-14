@@ -29,52 +29,22 @@ import math
 import os
 import random
 import subprocess
-import tempfile
 import time
 from pathlib import Path
 
-from shapely import affinity
 from shapely.geometry import Polygon
 
-from ..constants import cpuCount
+from ..engine.sparrow import SEPARATION_MM, WIDTH_PAD_MM, _bounds, _instance, _run, _width, makeUnits  # noqa: F401
 from .common import setCount
 from .portfolio import _rawJson, layoutFromPoses
-from .strip import SEPARATION_MM, _valid, makeUnits, truncate
+from .strip import _valid, truncate
 
 STRATEGY_NAME = "chain"
 STRATEGY_VERSION = "003"  # bump when the results of this strategy change
 
 SHELF_GAP_MM = 3.0  # spacing of the pieces put in the free column (more than the 1 mm gap)
-WIDTH_PAD_MM = 5.0  # warm-start strip width above our own extent (sparrow may inflate outlines a little)
 KICK_MIN_GAIN_MM = 2.0  # a squeeze that gains less than this counts as stuck
 TOO_LONG = 1.06  # a layout longer than this times L drops one set instead of squeezing again
-
-
-def _instance(problem, units, n, angle_step):
-    items = []
-    for k, (outline, count, _) in enumerate(units):
-        rotation = {"mode": "stepped", "step": float(angle_step)} if angle_step else {"mode": "continuous"}
-        items.append(
-            {
-                "id": k,
-                "orientation": {"rotation": rotation},
-                "shape": {"type": "simple_polygon", "data": outline},
-                "demand": count * n,
-            }
-        )
-    return {"name": "sets", "min_item_separation": SEPARATION_MM, "items": items, "strip_height": float(problem.W)}
-
-
-def _bounds(outline, rotation, translation):
-    poly = affinity.rotate(Polygon(outline), rotation, origin=(0, 0))
-    minx, miny, maxx, maxy = poly.bounds
-    return minx + translation[0], miny + translation[1], maxx + translation[0], maxy + translation[1]
-
-
-def _width(units, placed):
-    return max(
-        _bounds(units[p["item_id"]][0], p["transformation"]["rotation"], p["transformation"]["translation"])[2] for p in placed
-    )
 
 
 def _addColumn(problem, units, placed, n_sets=0, extra_ids=()):
@@ -128,36 +98,6 @@ def _dropSet(units, placed, counts):
             left[k] -= 1
             drop.add(i)
     return [p for i, p in enumerate(placed) if i not in drop]
-
-
-def _run(binary, instance, units, placed, seconds, seed):
-    """Run the sparrow CLI (warm start when placed is given); returns (width, placed items of its result)."""
-    with tempfile.TemporaryDirectory() as tmp:
-        data = instance
-        if placed is not None:
-            data = dict(  # sparrow's ExtSPOutput: the instance fields flattened next to "solution"
-                instance,
-                solution={
-                    "strip_width": _width(units, placed) + WIDTH_PAD_MM,
-                    "layout": {"container_id": 0, "placed_items": placed, "density": 0.0},
-                    "density": 0.0,
-                    "run_time_sec": 0,
-                },
-            )
-        path = Path(tmp) / "input.json"
-        path.write_text(json.dumps(data), encoding="utf-8")
-        cmd = [binary, "-i", str(path), "-t", str(max(int(seconds), 1)), "-s", str(seed), "--workers", str(cpuCount())]
-        done = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True, timeout=seconds + 120)
-        if done.returncode != 0:
-            log = (
-                (Path(tmp) / "output" / "log.txt").read_text(encoding="utf-8", errors="replace")
-                if (Path(tmp) / "output" / "log.txt").exists()
-                else ""
-            )
-            raise ValueError(f"sparrow exit {done.returncode}: {(done.stderr or '')[-600:]} {log[-600:]}")
-        out = json.loads((Path(tmp) / "output" / "final_sets.json").read_text(encoding="utf-8"))
-    sol = out["solution"]
-    return float(sol["strip_width"]), sol["layout"]["placed_items"]
 
 
 def _poses(units, placed):

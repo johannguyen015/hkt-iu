@@ -1,6 +1,6 @@
 """Build the piece feature table for all train files.
 
-Usage: uv run python scripts/build_features.py [input_dir] [output_csv]
+Usage: uv run python tools/build_features.py [input_dir] [output_csv]
 """
 
 import csv

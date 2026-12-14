@@ -342,7 +342,7 @@ def ensureGenerated(train_dir):
     if index.is_file() and len(index.read_text().splitlines()) == GEN_COUNT + 1:
         return
     print(f"generating {GEN_COUNT} gen_* files (seed {GEN_SEED})", flush=True)
-    cmd = [sys.executable, str(ROOT / "scripts" / "gen_instances.py"), "--count", str(GEN_COUNT)]
+    cmd = [sys.executable, str(ROOT / "tools" / "gen_instances.py"), "--count", str(GEN_COUNT)]
     subprocess.run([*cmd, "--seed", str(GEN_SEED), "--out", "data/gen", "--train", str(train_dir)], check=True)
 
 

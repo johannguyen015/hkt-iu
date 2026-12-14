@@ -1,8 +1,8 @@
 """Pick nested file subsets (eval20 in eval100 in eval500) whose feature distribution is closest to all files.
 
-    uv run python scripts/pick_subsets.py <train dir> [--sizes 20 100 500]
+    uv run python tools/pick_subsets.py <train dir> [--sizes 20 100 500]
 
-Features: ml.features.setFeatures of every file (13 set-level features). Closeness = largest Kolmogorov-Smirnov
+Features: tools.data.features.setFeatures of every file (13 set-level features). Closeness = largest Kolmogorov-Smirnov
 distance over the features between the subset and all files. The smallest subset is built greedily from many
 random starts (the best is kept); each larger one adds files greedily to the one before, so results of a small
 subset are reused by the next stage. Writes configs/eval<size>.txt and prints the KS of each feature.
@@ -14,8 +14,8 @@ from pathlib import Path
 
 import numpy as np
 
-from ml.features import setFeatures
 from nesting_core.preprocess import loadProblem
+from tools.data.features import setFeatures
 
 ROOT = Path(__file__).resolve().parents[1]
 

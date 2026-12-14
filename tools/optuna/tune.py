@@ -1,6 +1,6 @@
 """Optuna parameter search (brief 07, section 4).
 
-    uv run --group ml python -m ml.optuna.tune data/raw/train --files configs/eval50.txt --limit 10 \
+    uv run --group ml python -m tools.optuna.tune data/raw/train --files configs/eval50.txt --limit 10 \
         --trials 30 --time 40 --target hybrid
 
 Each trial runs the target strategy on the files with sampled options and scores the mean n

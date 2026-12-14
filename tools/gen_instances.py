@@ -1,6 +1,6 @@
 """Generate diverse test files inside the contest limits (brief 06, plan 2026-12-12).
 
-    uv run python scripts/gen_instances.py --count 3000 --out data/gen --seed 0
+    uv run python tools/gen_instances.py --count 3000 --out data/gen --seed 0
 
 Limits kept (contest text, section 6): L = 6000, W = 1500, <= 30 types, <= 40 pieces per set, 3-256 vertices,
 counter-clockwise simple polygons, <= 6 decimals, integer radius >= 1, every piece fits the width at any angle

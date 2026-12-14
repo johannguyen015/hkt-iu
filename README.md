@@ -68,10 +68,9 @@ Benchmark trên GitHub Actions: workflow **Benchmark** (`bench.yml`, chọn chi�
 ```
 hakathon-iu/
 ├── nesting_core/          # Lõi solver (thư viện Python)
-│   ├── engine/            # Đặt mảnh: bottom-left fill, no-fit polygon
+│   ├── engine/            # Đặt mảnh: bottom-left fill, no-fit polygon, sparrow (sparrow.py)
 │   ├── strategies/        # Chiến lược xếp: tham lam, lát gạch, kết hợp
 │   └── optimize/          # Tối ưu thứ tự và góc xoay: GA, SA
-├── ml/                    # Đặc trưng bộ test (features.py) và dò siêu tham số (optuna/); chờ sắp xếp lại
 ├── app/                   # App demo (Streamlit): streamlit_app.py, render.py (SVG, DXF)
 ├── data/
 │   ├── raw/               # Dữ liệu train của BTC (không commit)
@@ -79,7 +78,8 @@ hakathon-iu/
 │   └── best_solutions/    # Lời giải tốt nhất cho từng bộ
 ├── configs/               # final_config.json, danh sách file eval50 / val200 / gen_files
 ├── results/               # Kết quả benchmark (bench_results.csv + CSV chi tiết)
-├── scripts/               # Script tiện ích: benchmark, sinh dữ liệu, ...
+├── scripts/               # Script tiện ích: benchmark, hàng đợi nhãn, ...
+├── tools/                 # Sinh đề (gen_instances), sinh dữ liệu, chọn tập file, dò Optuna; data/features.py
 ├── tests/                 # Test (pytest)
 ├── docs/
 │   └── convention/        # Quy ước đặt tên và quy trình làm việc

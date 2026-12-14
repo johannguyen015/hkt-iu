@@ -31,11 +31,9 @@ import math
 import threading
 import time
 
-from shapely.geometry import Polygon
-
-from ..checker import GAP, check
-from ..constants import cpuCount
+from ..checker import check
 from ..engine import Layout
+from ..engine.sparrow import CIRCLE_SIDES, HALF_GAP_MM, SEPARATION_MM, _shape, makeUnits, packSets  # noqa: F401
 from ..output import _formatNumbers
 from .common import setCount
 from .portfolio import _rawJson, layoutFromPoses
@@ -43,126 +41,10 @@ from .portfolio import _rawJson, layoutFromPoses
 STRATEGY_NAME = "strip"
 STRATEGY_VERSION = "009"  # bump when the results of this strategy change
 
-HALF_GAP_MM = GAP / 2 + 3e-4  # prebuffer: outlines grown by this, sparrow separation 0
-SEPARATION_MM = GAP + 5e-4  # sparrow's minimum distance between items: a little more than the 1 mm gap
-CIRCLE_SIDES = 64
 MIN_TRY_S = 5
 B_MAX_S = 60.0  # greedy B start: at most this long
 BIG_ITEMS = 6000  # n_max * pieces per set above this: one sparrow pack may overrun the whole run
 BIG_B_FRAC = 0.25  # greedy start share on such files (stage 8: gen_pants_00024 fell to 44 sets)
-
-
-def _shape(piece):
-    """Item outline around the reference point G (so a placement maps to Layout.add(theta, center))."""
-    if piece.kind == "circle":
-        r = piece.radius / math.cos(math.pi / CIRCLE_SIDES)  # polygon around the true circle
-        return [
-            (r * math.cos(2 * math.pi * k / CIRCLE_SIDES), r * math.sin(2 * math.pi * k / CIRCLE_SIDES))
-            for k in range(CIRCLE_SIDES)
-        ]
-    return [(float(x), float(y)) for x, y in list(piece.poly.exterior.coords)[:-1]]
-
-
-def makeUnits(problem, pairs=False, prebuffer=False):
-    """Items given to sparrow, per set: [(outline, count per set, members)], members = [(type, d_theta, offset)].
-    pairs=True: the pre-joined pairs of nesting_core.pairing (near-convex super pieces) become one item each;
-    their outline is the pair's collision hull shrunk back by the offset distance (it still holds both pieces)."""
-    units = []
-    left = [t.quantity for t in problem.types]
-    if pairs:
-        from ..pairing import findPairs, planPairs
-        from ..preprocess import OFFSET_DISTANCE
-
-        chosen, left = planPairs(problem, findPairs(problem))
-        counts = {}
-        for pair in chosen:
-            counts[id(pair)] = (pair, counts.get(id(pair), (pair, 0))[1] + 1)
-        for pair, count in counts.values():
-            outline = pair.hull.buffer(-OFFSET_DISTANCE, join_style="mitre")
-            if outline.geom_type != "Polygon" or not outline.contains(pair.true_poly.buffer(-1e-6)):
-                outline = pair.hull
-            outline = outline.simplify(0.05)
-            members = [(pair.type_a, 0.0, (0.0, 0.0)), (pair.type_b, pair.theta_b_deg, tuple(pair.offset_b))]
-            units.append(([(float(x), float(y)) for x, y in list(outline.exterior.coords)[:-1]], count, members))
-    for t, piece in enumerate(problem.types):
-        if left[t]:
-            units.append((_shape(piece), left[t], [(t, 0.0, (0.0, 0.0))]))
-    if prebuffer:  # grow every outline by half the gap: then sparrow needs no separation at all
-        from shapely.geometry import Polygon
-
-        grown = []
-        for outline, count, members in units:
-            poly = Polygon(outline).buffer(HALF_GAP_MM, join_style="mitre", mitre_limit=2.0)
-            grown.append(([(float(x), float(y)) for x, y in list(poly.exterior.coords)[:-1]], count, members))
-        units = grown
-    return units
-
-
-def packSets(
-    problem,
-    n,
-    seconds,
-    seed=0,
-    angles=None,
-    workers=None,
-    angle_step=None,
-    transpose=False,
-    early_stop=False,
-    units=None,
-    prebuffer=False,
-    sparrow=None,
-):
-    """(strip length sparrow reached, poses [(type, 0, theta, center)]) for all pieces of n sets.
-    transpose: the strip is L high and grows along W; the layout is turned -90 deg back onto the fabric
-    (a rotation, never a mirror). The returned length is then compared with W instead of L."""
-    import spyrrow
-
-    units = units or makeUnits(problem)
-    items = []
-    tuned = dict(sparrow or {})
-    small_step = tuned.pop("small_step", None)  # finer angles for the small pieces (area below small_frac of the largest)
-    small_frac = float(tuned.pop("small_frac", 0.3))
-    largest = max(Polygon(o).area for o, _, _ in units)
-    for k, (outline, count, _) in enumerate(units):
-        step = angle_step
-        if small_step and Polygon(outline).area < small_frac * largest:
-            step = small_step
-        if step:  # 0, step, 2 * step, ... (step divides 360)
-            items.append(spyrrow.Item(str(k), outline, demand=count * n, allowed_orientations=None, rotation_step=float(step)))
-        else:  # angles None = free rotation
-            items.append(spyrrow.Item(str(k), outline, demand=count * n, allowed_orientations=angles))
-    grow = 2 * HALF_GAP_MM if prebuffer else 0.0  # grown outlines may stick out of the fabric by half the gap
-    instance = spyrrow.StripPackingInstance("sets", float(problem.L if transpose else problem.W) + grow, items)
-    expl_frac = tuned.pop("expl_frac", None)
-    if "nc_dist" in tuned or "nc_area" in tuned:  # close narrow concavities (sparrow CLI uses 0.01, 0.01)
-        tuned["narrow_concavity_cutoff"] = (float(tuned.pop("nc_dist", 0.01)), float(tuned.pop("nc_area", 0.01)))
-    if expl_frac:
-        timing = {
-            "total_computation_time": None,
-            "exploration_time": max(int(seconds * expl_frac), 1),
-            "compression_time": max(int(seconds * (1 - expl_frac)), 1),
-        }
-    else:
-        timing = {"total_computation_time": max(int(seconds), 1)}
-    config = spyrrow.StripPackingConfig(
-        **timing,
-        **tuned,
-        min_items_separation=None if prebuffer else SEPARATION_MM,
-        seed=seed,
-        num_workers=workers or cpuCount(),
-        early_termination=early_stop,  # False: sparrow uses all the seconds it gets
-    )
-    solution = instance.solve(config)
-    poses = []
-    for item in solution.placed_items:
-        theta = float(item.rotation)
-        u, v = float(item.translation[0]) - grow / 2, float(item.translation[1]) - grow / 2
-        if transpose:  # turn the whole strip by -90 deg: (u, v) -> (v, width - u)
-            theta, (u, v) = theta - 90.0, (v, float(solution.width) - grow - u)
-        c, s = math.cos(math.radians(theta)), math.sin(math.radians(theta))
-        for t, d_theta, (dx, dy) in units[int(item.id)][2]:
-            poses.append((t, 0, (theta + d_theta) % 360.0, (u + c * dx - s * dy, v + s * dx + c * dy)))
-    return float(solution.width) - grow, poses
 
 
 def truncate(problem, poses):

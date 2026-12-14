@@ -57,7 +57,7 @@ jobs:
           LONG_TIME: ${{ inputs.long_time }}
           SHARD: ${{ matrix.shard }}/${{ inputs.shards }}
         run: |
-          uv run python scripts/generate_data.py data/raw/train --files "configs/$FILES.txt" \
+          uv run python tools/generate_data.py data/raw/train --files "configs/$FILES.txt" \
             --arm-time "$ARM_TIME" --long-time "$LONG_TIME" --workers "$(nproc)" --shard "$SHARD" --out "gen/part_${{ matrix.shard }}"
       - uses: actions/upload-artifact@v4
         with:
