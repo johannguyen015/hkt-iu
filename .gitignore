@@ -18,8 +18,7 @@ dist/
 htmlcov/
 .ipynb_checkpoints/
 
-# Data: raw dataset and large generated files stay local
-data/raw/*
+# Data: data/raw/train (contest training set) and data/gen are committed; large generated files stay local
 data/processed/*
 !data/**/.gitkeep
 *.parquet
@@ -57,4 +56,3 @@ results/race_logs/
 results/race_staging/
 race_git/
 results/.tag_cache/
-data/gen/
