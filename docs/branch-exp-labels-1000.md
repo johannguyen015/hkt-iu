@@ -108,3 +108,8 @@ Máy đang chạy dùng code lúc khởi động, nên phải khởi động l�
 - Chốt **g25** làm cấu hình chính. Bỏ model n (không thêm gì so với g25).
 - par_strip s003: file có n_max × mảnh > 6000 chạy strip g25 thường trên mọi luồng (không tách backup). Stage 11 = p03 trên tune600.
 - Stage 12 (họ yếu): `configs/weak150.txt` = 150 file circles/concave/huge của tune600 (đã có g25 từ stage 10 làm mốc). Biến thể g25: w01 góc 45°, w02 ghép cặp (`pairs`), w03 góc 30°, w04 tile làm điểm xuất phát, w05 góc 45° + tries 2, w06 bỏ prebuffer. Mục tiêu: luật theo đặc trưng (có hình tròn / độ lõm cao / mảnh to) chọn tuỳ chọn cho từng họ.
+
+## Stage 11–12 kết quả và stage 13 (14/12)
+- p03 so g25 (tune600): +98 bộ nhưng hơn 21 / kém 45 file (tiny +116 nhờ vài file lớn, train −20) → chưa đủ tin để thay g25.
+- Stage 12 (weak150, so g25): w01 −1, w02 −14, w03 +2, w04 0, w05 −21, w06 −2 → không tuỳ chọn nào giúp họ yếu. Tỷ lệ g25: circles 0,771, concave 0,521, huge 0,690.
+- Stage 13: L01 = g25 chạy 550 s trên weak150, đo xem thêm 5 lần thời gian được thêm bao nhiêu bộ (khoảng trống còn lại).
