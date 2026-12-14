@@ -48,8 +48,8 @@ jobs:
       - name: Get training data
         run: |
           git clone --depth 1 https://github.com/miqua2308/ITHackathon.git /tmp/dataset
-          mkdir -p data/raw
-          cp -r /tmp/dataset/train data/raw/train
+          mkdir -p data/raw/train
+          cp -r /tmp/dataset/train/. data/raw/train/
       - name: Generate shard ${{ matrix.shard }}
         env:
           FILES: ${{ inputs.files }}
