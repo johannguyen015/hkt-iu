@@ -33,7 +33,7 @@
 
 ## Chờ quyết định
 
-Q1–Q6 đã chốt (`docs/split-notes.md`). Còn chờ: đưa vào `main` + push, xóa branch / thư mục, chạy `pytest`.
+Q1–Q6 đã chốt (`docs/split-notes.md`). Trạng thái hiện tại: xem "Đợt 5" ở cuối file.
 
 ## Đợt 4 (14/12): gỡ phụ thuộc AI
 
@@ -47,3 +47,12 @@ Q1–Q6 đã chốt (`docs/split-notes.md`). Còn chờ: đưa vào `main` + pus
 - `infra/`: `label_queue`, `label_collect`, `label_drain`, `label_poses`, `label_remote.sh`, `combo_queue`, `run_combos`, `list_combos`, `summarize_combos` (chuyển từ `scripts/`). Chỉ sửa import / đường dẫn (`bench.yml`, `sys.path`, docstring, `docs/ma-to-hop.md`); thêm `infra` vào danh sách `git status` của `bench.py`, `engine_smoke.py` để cờ `+dirty` vẫn tính các file đã chuyển.
 - Kiểm tra: import tĩnh 0 lỗi; `--help` của 11 script chạy được; ruff sạch. Không chạy pytest. `bench.yml` chưa chạy thử trên GitHub.
 - `docs/ket-qua-theo-tag.md`, `tools/collect_tag_results.py`, README cây thư mục mới.
+
+## Đợt 5 (14/12): kiểm thử, dữ liệu, README
+
+- `uv run pytest` 121/121 đạt, `ruff` sạch.
+- Hàng đợi nhãn (`infra/label_queue.py`, `infra/label_remote.sh`, ghi chú `bench.yml`) mặc định nhánh `main`.
+- Commit `data/raw/train/` (1000 file của cuộc thi) và `data/gen/` (3000 đề sinh, seed 0 + `index.csv`), bỏ hai mục này khỏi `.gitignore`; `combos.yml`, `generate.yml` chép dataset vào thư mục đã có sẵn.
+- Viết lại `README.md`.
+
+Còn chờ: đưa vào `main` và push; xóa hai nhánh remote `exp/engine-compare`, `exp/labels-1000`. Mục "Chưa xóa start_n" và "Không chạy pytest" ở các đợt trước là trạng thái lúc đó, nay đã xong.
