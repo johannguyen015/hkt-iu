@@ -50,6 +50,12 @@ Lời giải xuất ra luôn đi qua checker; lỗi thì lùi về tham lam B, r
 
 `uv run python -m nesting_core <lệnh>`; thêm `--help` để xem mọi tham số.
 
+`run` và `solve` chạy solver trong tiến trình con; hết `--time` thì kill cả cây tiến trình (Windows và Linux), nên thời gian chạy không vượt `--time`. Solver chạy greedy B nhanh trước (lời giải dự phòng), rồi mỗi khi có lời giải hợp lệ tốt hơn thì ghi đè file tạm; đáp án là bản hợp lệ tốt nhất lúc dừng, không có thì lời giải rỗng. Chiến lược crash cũng dùng bản này.
+
+- Kiểm trước khi chạy: tên và kiểu `--opt` (gợi ý tên gần đúng), `--opt engine=` / `optimizer=` mâu thuẫn với `--engine` / `--optimizer`, `--time` dưới 5 s (lỗi) hoặc trên 120 s (cảnh báo), `chain` thiếu `SPARROW_BIN`, `--config` không đọc được, input hỏng (JSON, đỉnh không ngược chiều kim đồng hồ, mảnh không lọt vải; báo đúng mảnh).
+- stdout chỉ có JSON đáp án (khi không có `-o`); file `-o` ghi qua file tạm rồi đổi tên. Mọi log ra stderr, gồm: chiến lược, engine, mã phiên bản; `n/n_max` và phần trăm; `valid`; `WA`; thời gian thực so với giới hạn.
+- Mã thoát: 0 có đáp án, 2 sai lệnh, 3 sai đầu vào.
+
 | Lệnh | Việc làm |
 |---|---|
 | `list` | Liệt kê chiến lược và engine mỗi chiến lược hỗ trợ |

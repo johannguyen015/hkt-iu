@@ -18,6 +18,13 @@ Tách từ `main` (48ece24) ngày 15/12/2026, làm trong worktree `wt_tools-cli/
   - Thêm `tests/test_demo_cases.py` (checker trên 12 case).
   - Hai CSV `data/label_results`: đối chiếu chặt, 877/877 dòng eval và 632/632 dòng hard9 đã có trong `results_all`, không bổ sung dòng nào; đã xóa.
   - Kiểm: `uv run pytest` 102 đạt (89 cũ còn lại + 13 mới), `uv run ruff check` sạch.
+- Phase 3 (15/12): CLI `run` / `solve`.
+  - `nesting_core/supervise.py`: chạy `nesting_core/worker.py` trong tiến trình con (nhóm tiến trình riêng), kill cả cây khi hết giờ (`taskkill /T /F` trên Windows, `killpg` trên Linux); thời gian tính từ lúc lệnh bắt đầu.
+  - `worker.py`: greedy B dự phòng trước (1–2 s), rồi chiến lược; mọi bản hợp lệ tốt hơn ghi vào `best.json` (file tạm + đổi tên) kèm kết quả checker của đúng bản đó. `strip` báo từng bản hợp lệ qua `nesting_core/progress.py` (không đổi kết quả xếp, không tăng mã).
+  - `validate.py`: kiểm `--opt` theo chữ ký `solve()` của chiến lược (sp_* của strip, i_* của split), `--time`, `SPARROW_BIN`, input. `registry.buildConfig`: báo mâu thuẫn `--opt engine/optimizer`.
+  - `solveJson` bắt exception của chiến lược. Hằng số mới trong `[run]`: `min_time_s`, `exit_margin_s`, `soft_margin_s`, `fallback_min_s`, `fallback_max_s`, `fallback_share`.
+  - Lưu ý: chiến lược nhận ít thời gian hơn trước khoảng 1–2 s (dự phòng) + 1 s (lề) + thời gian khởi động tiến trình con, nên kết quả ở cùng `--time` có thể khác bản cũ một chút; code chiến lược không đổi.
+  - Test `tests/test_cli.py` (29 test, gồm ngắt cứng có tiến trình cháu, crash). Kiểm: pytest 131 đạt, ruff sạch.
 
 ## Kế hoạch phase 2 (chờ duyệt)
 

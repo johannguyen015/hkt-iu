@@ -40,10 +40,14 @@ def buildConfig(strategy, engine=None, options=None, optimizer=None, time_limit=
     if strategy not in STRATEGY_ENGINES:
         raise ValueError(f"unknown strategy {strategy!r}; known: {sorted(STRATEGY_ENGINES)}")
     supported = STRATEGY_ENGINES[strategy]
+    engine_given = engine
     engine = engine or supported[0]
     if engine not in supported:
         raise ValueError(f"strategy {strategy!r} does not support engine {engine!r}; supported: {list(supported)}")
     options = dict(options or {})
+    for key, given in (("engine", engine_given), ("optimizer", optimizer)):
+        if given is not None and key in options and options[key] != given:
+            raise ValueError(f"--opt {key}={options[key]} contradicts --{key} {given}; give it once")
     if "engine" in options and strategy not in ENGINE_OPTION:
         raise ValueError(f"strategy {strategy!r} has no engine option; use --engine {supported[0]}")
     if strategy in ENGINE_OPTION and engine != supported[0]:

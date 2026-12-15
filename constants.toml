@@ -15,8 +15,18 @@
 [run]
 # Giới hạn thời gian mặc định mỗi test (s). BTC cho tối đa 120 s. Dùng ở: solve.py.
 time_limit_s = 100.0
-# Thời gian chừa cho lần checker cuối + ghi file (s). Dùng ở: solve.solveJson.
+# Thời gian chừa cho lần checker cuối + ghi file (s); worker.py chừa tối đa 10% thời gian còn lại. Dùng ở: solve.solveJson, worker.py.
 final_check_s = 2.0
+# --time nhỏ hơn mức này thì báo lỗi (s): không đủ để khởi động tiến trình và có lời giải dự phòng. Dùng ở: validate.py.
+min_time_s = 5.0
+# Tiến trình giám sát kill cây tiến trình solver lúc còn chừng này (s), để đọc bản tốt nhất và ghi ra. Dùng ở: supervise.py.
+exit_margin_s = 0.5
+# Solver dừng chiến lược sớm hơn lúc bị kill chừng này (s), để tự kiểm và ghi bản cuối. Dùng ở: supervise.py.
+soft_margin_s = 0.5
+# Lời giải dự phòng (greedy B chạy trước chiến lược): fallback_share của thời gian còn lại, kẹp trong [fallback_min_s, fallback_max_s] giây. Dùng ở: worker.py.
+fallback_min_s = 1.0
+fallback_max_s = 2.0
+fallback_share = 0.03
 # Số chữ số thập phân khi in toạ độ (BTC khuyên >= 9). Dùng ở: output.py.
 decimals = 10
 

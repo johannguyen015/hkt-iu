@@ -31,6 +31,7 @@ import math
 import threading
 import time
 
+from .. import progress
 from ..checker import check
 from ..engine import Layout
 from ..engine.sparrow import CIRCLE_SIDES, HALF_GAP_MM, SEPARATION_MM, _shape, makeUnits, packSets  # noqa: F401
@@ -84,6 +85,7 @@ def _valid(problem, layout, raw):
     report = check(raw, {"placements": _formatNumbers(layout.toPlacements())})
     if report["valid"]:
         layout.stats["check_report"] = report  # solve.py reuses it instead of checking the same layout again
+        progress.report(layout, report)  # a run stopped by the time limit keeps this layout
     return report["valid"], report["n"]
 
 

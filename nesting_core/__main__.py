@@ -8,14 +8,21 @@
     uv run python -m nesting_core optimize input.json --target order --optimizer sa --time 60   # GA / SA alone
 
 --opt key=value: value is read as JSON when it parses (true, 0.4, [0, 90], {"a": 1}), else kept as text.
-An engine a strategy does not support is an error and nothing runs (nesting_core.registry).
+An engine a strategy does not support, an unknown or mistyped --opt, a too small --time: an error and nothing runs.
+`run` and `solve` run the solver in a child process that is killed at --time (nesting_core.supervise);
+stdout gets only the answer JSON (when there is no -o), logs go to stderr.
+Exit codes: 0 answer written, 2 bad command, 3 bad input.
 """
 
-import argparse
-import importlib.util
-import json
-import sys
-from pathlib import Path
+import time
+
+T0 = time.time()  # the --time limit counts from here (before the heavy imports)
+
+import argparse  # noqa: E402
+import importlib.util  # noqa: E402
+import json  # noqa: E402
+import sys  # noqa: E402
+from pathlib import Path  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -50,27 +57,22 @@ def runList():
 
 def runSolve(args):
     from .registry import buildConfig
-    from .solve import solveJson
+    from .supervise import EXIT_COMMAND, log, runCommand
 
     try:
-        config = buildConfig(args.strategy, args.engine, dict(args.opt), args.optimizer, args.time)
+        config = buildConfig(args.strategy, args.engine, dict(args.opt), args.optimizer)
     except ValueError as error:
-        print(f"error: {error}", file=sys.stderr)
-        return 2
-    data = json.loads(args.input.read_text(encoding="utf-8"))
-    solution, report = solveJson(data, config, args.time)
-    text = json.dumps(solution)
-    if args.output:
-        args.output.write_text(text, encoding="utf-8")
-    else:
-        sys.stdout.write(text)
-    print(f"n={report['n']} valid={report['valid']} WA={report['WA']:.2f}", file=sys.stderr)
-    return 0
+        log(f"error: {error}")
+        return EXIT_COMMAND
+    return runCommand(args.input, args.output, config, args.time, T0)
 
 
 def main(argv=None):
+    global T0
+    if argv is not None:  # called from code: the time counts from this call
+        T0 = time.time()
     argv = list(sys.argv[1:] if argv is None else argv)
-    passthrough = {"solve": lambda rest: __import__("nesting_core.solve", fromlist=["main"]).main(rest),
+    passthrough = {"solve": lambda rest: __import__("nesting_core.solve", fromlist=["main"]).main(rest, T0),
                    "gen": lambda rest: _toolMain("gen/gen_instances")(rest),
                    "optimize": lambda rest: __import__("nesting_core.optimize.run", fromlist=["main"]).main(rest)}
     if argv and argv[0] in passthrough:  # old entry points, arguments unchanged
