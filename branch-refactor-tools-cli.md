@@ -108,3 +108,11 @@ Chưa có số đo có vị trí mảnh trên máy nhiều hơn 4 vCPU.
 
 - **Vượt `--time` khi tính cả lệnh** (đính chính kết luận phase 5, vốn chỉ đọc dòng `time=`): `portfolio --time 20` mất 20,64 s, `--time 8` mất 8,50 s (đo từ ngoài lệnh `uv run ...`). Thời gian trước `T0` (khởi động `uv`, Python, `nesting_core/__init__` nạp checker) không được tính.
 - **`--time` ngắn làm kết quả `strip` kém đi:** `set_000000`, 20 s: `main` cũ n=28, nhánh n=23 (mỗi bên đo 1 lần); 10 s: `main` cũ n=0, nhánh n=1 (chỉ bản dự phòng, strip kết thúc sớm ở 2,8 s).
+
+## Quyết định và kiểm thêm (15/12 12:28)
+
+- `--time` ngắn làm `strip` kém: không sửa (chỉ là CLI chạy trên máy).
+- Repo mặc định của hàng đợi: máy có khóa của repo nào thì tạo tag trên repo đó. Chưa sửa code (hiện mặc định `tuongvii2327/hkt-iu`, ghi đè bằng `LABEL_REPO`).
+- File này: xóa bằng một commit trước khi gộp vào `main`.
+- Hàng đợi sau khi chuyển: chạy `label_queue.py work / status / machines` với GitHub giả (file JSON cục bộ, không tạo tag thật), config g25, 2 file: tạo 2 claim và 2 tag kết quả có bố cục, ghi CSV và lời giải, "all stages are done". `collect_tag_results.py` trên `results_all/_tags.git` ra 34 344 JSON, số file từng stage trùng `results_all/`.
+- Nguyên nhân chạy quá `--time` (chưa sửa): giờ được tính từ `T0` trong `__main__.py`, nhưng trước đó Python đã khởi động và nạp `nesting_core/__init__` (checker, numpy, shapely), tổng khoảng 0,8 s; lề `exit_margin_s` chỉ 0,5 s.
