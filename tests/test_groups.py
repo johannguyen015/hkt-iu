@@ -111,3 +111,21 @@ def test_advance_picks_winners_and_writes_next_tier(tmp_path, monkeypatch):
     run_group.cmdAdvance(types.SimpleNamespace(group="mixed", tier="t1", out=tmp_path))
     ids = [c["id"] for c in run_group.loadConfigs("mixed", "t2")]
     assert ids[:2] == ["mixed-g25", "mixed-t1-s01"] and len(ids) == 5  # g25, the winner, 3 neighbours
+
+
+def test_advance_skips_t2_for_tangent(tmp_path, monkeypatch):
+    import types
+
+    from tools.groups import run_group
+
+    monkeypatch.setattr(run_group, "CONFIG_ROOT", tmp_path / "cfgs")
+    base = {"id": "tangent-g25", "options": {"angle_step": 90, "wide_disks": True}}
+    good = {"id": "tangent-t1-s01", "options": {"angle_step": 45, "wide_disks": True}}
+    run_group.writeConfigs("tangent", "t1", [base, good])
+    for cid, g in (("tangent-g25", 0), ("tangent-t1-s01", 1)):
+        for i in range(10):
+            appendRow(tmp_path / "r.csv", {k: "" for k in CSV_FIELDS} | {
+                "group": "tangent", "tier": "t1", "config_id": cid, "file": f"f{i}", "n": 2 + (g if i % 2 else 0),
+                "n_max": 4, "area_ratio": 0.5, "WA": 1.0, "valid": True, "time_s": 1.0})
+    run_group.cmdAdvance(types.SimpleNamespace(group="tangent", tier="t1", out=tmp_path))
+    assert [c["id"] for c in run_group.loadConfigs("tangent", "t3")] == ["tangent-g25", "tangent-t1-s01"]

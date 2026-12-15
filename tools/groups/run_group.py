@@ -267,12 +267,14 @@ def cmdAdvance(args):
     """Pick the winners of --tier and write the configs of the next tier: neighbours (t1 -> t2) or the winners alone
     (t2 -> t3). Same rule every time, so an unattended run needs no decision from anyone."""
     nxt = NEXT_TIER[args.tier]
+    if nxt == "t2" and "t2" not in groupModule(args.group).SIZES:
+        nxt = "t3"  # a group without t2 (tangent) goes from t1 straight to the whole train set
     winners = pickWinners(args.group, args.tier, args.out, PARENTS[args.tier])
     print(f"{args.group} {args.tier}: winners {winners or 'none (g25 stays)'}")
     if not winners:
         writeConfigs(args.group, nxt, [cfg.baseline(args.group)])
         return EXIT_DONE
-    if NEIGHBOURS[args.tier]:
+    if nxt == "t2" and NEIGHBOURS[args.tier]:
         mod = groupModule(args.group)
         known = allKnownConfigs(args.group)
         out = [cfg.baseline(args.group)]
