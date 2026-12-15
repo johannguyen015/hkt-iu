@@ -29,6 +29,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import configs as cfg
+from . import merge_group
 from .common import (
     CSV_FIELDS,
     ENGINE_VERSION,
@@ -73,13 +74,13 @@ def writeConfigs(group, tier, configs):
     if len(ids) != len(set(ids)):
         raise SystemExit(f"duplicate config ids in {tier}")
     path.write_text(json.dumps(configs, indent=1) + "\n", encoding="utf-8")
-    print(f"{path.relative_to(ROOT)}: {len(configs)} configs")
+    print(f"{path}: {len(configs)} configs")
 
 
 def loadConfigs(group, tier):
     path = configPath(group, tier)
     if not path.exists():
-        raise SystemExit(f"no {path.relative_to(ROOT)}; run plan / neighbours / pick first")
+        raise SystemExit(f"no {path}; run plan / neighbours / pick first")
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -106,7 +107,7 @@ def cmdPlan(args):
         lists["t2"] = pickSample(train, mod.SIZES["t2"], args.seed + 2, exclude={r["file"] for r in t1})
     for tier, chosen in lists.items():
         writeFileList(sorted(chosen, key=lambda r: r["file"]), filesPath(args.group, tier))
-        print(f"{filesPath(args.group, tier).relative_to(ROOT)}: {len(chosen)} files")
+        print(f"{filesPath(args.group, tier)}: {len(chosen)} files")
 
     base = cfg.baseline(args.group)
     rerun = {"id": f"{args.group}-g25-rerun", "options": dict(base["options"], seed=1)}
@@ -243,6 +244,71 @@ def cmdStatus(args):
     return EXIT_DONE if len(done) >= total else EXIT_MORE
 
 
+NEXT_TIER = {"t1": "t2", "t2": "t3"}
+PARENTS = {"t1": 3, "t2": 2}  # winners kept when going on from this tier
+NEIGHBOURS = {"t1": 3, "t2": 0}  # neighbours made per kept winner
+MIN_GAIN = 0.005  # mean gain of n/n_max over g25 that counts as more than noise (about 0.1 set on a 20-set file)
+
+
+def pickWinners(group, tier, out_dir, parents):
+    """Ids of the best configs of `tier` (paired with g25 on the same files): zero checker errors, more files better
+    than worse, mean gain over MIN_GAIN. Best first, at most `parents`."""
+    rows = merge_group.readRows([out_dir], group, {tier})
+    base_id = f"{group}-g25"
+    if base_id not in rows:
+        raise SystemExit(f"no g25 rows for {group} {tier} in {out_dir}")
+    cmp = merge_group.compare(rows, base_id)
+    good = [c for c in cmp if c["config"] != base_id and c["invalid"] == 0 and c["wins"] > c["losses"]
+            and c["mean_delta"] > MIN_GAIN]
+    return [c["config"] for c in good[:parents]]
+
+
+def cmdAdvance(args):
+    """Pick the winners of --tier and write the configs of the next tier: neighbours (t1 -> t2) or the winners alone
+    (t2 -> t3). Same rule every time, so an unattended run needs no decision from anyone."""
+    nxt = NEXT_TIER[args.tier]
+    winners = pickWinners(args.group, args.tier, args.out, PARENTS[args.tier])
+    print(f"{args.group} {args.tier}: winners {winners or 'none (g25 stays)'}")
+    if not winners:
+        writeConfigs(args.group, nxt, [cfg.baseline(args.group)])
+        return EXIT_DONE
+    if NEIGHBOURS[args.tier]:
+        mod = groupModule(args.group)
+        known = allKnownConfigs(args.group)
+        out = [cfg.baseline(args.group)]
+        for k, cid in enumerate(winners):
+            out.append({"id": cid, "options": known[cid]["options"]})
+            out += cfg.neighbours(args.group, nxt, known[cid], mod.SPACE, NEIGHBOURS[args.tier], seed=7 + k)
+        writeConfigs(args.group, nxt, out)
+    else:
+        known = allKnownConfigs(args.group)
+        writeConfigs(args.group, nxt, [cfg.baseline(args.group)] + [
+            {"id": cid, "options": known[cid]["options"]} for cid in winners])
+    return EXIT_DONE
+
+
+def cmdAuto(args):
+    """One machine does a whole group unattended: plan, then for each tier run until every unit is done, pick the
+    winners and go on to the next tier. Restarting the command continues where it stopped (CSV = the state)."""
+    import types
+
+    if not configPath(args.group, "t1").exists():
+        cmdPlan(types.SimpleNamespace(group=args.group, seed=2026, skip=7))
+    tiers = [t for t in ("t1", "t2", "t3") if TIERS.index(t) <= TIERS.index(args.last)]
+    for tier in tiers:
+        if tier == "t2" and "t2" not in groupModule(args.group).SIZES:
+            continue  # tangent has no t2
+        if not configPath(args.group, tier).exists():
+            prev = "t2" if tier == "t3" and "t2" in groupModule(args.group).SIZES else "t1"
+            cmdAdvance(types.SimpleNamespace(group=args.group, tier=prev, out=args.out))
+        run_args = types.SimpleNamespace(**{**vars(args), "tier": tier, "configs": None, "max_hours": None,
+                                            "remaining_file": None})
+        while cmdRun(run_args) != EXIT_DONE:
+            time.sleep(30)
+    print(f"{args.group}: all tiers done up to {args.last}")
+    return EXIT_DONE
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m tools.groups.run_group")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -264,24 +330,35 @@ def main(argv=None):
     p.add_argument("--tier", required=True, choices=TIERS)
     p.add_argument("--ids", nargs="+", required=True)
 
-    for name in ("run", "status"):
+    p = sub.add_parser("advance", help="pick the winners of --tier and write the next tier's configs")
+    p.add_argument("--group", required=True)
+    p.add_argument("--tier", required=True, choices=sorted(NEXT_TIER))
+    p.add_argument("--out", default="results_g25")
+
+    for name in ("run", "status", "auto"):
         p = sub.add_parser(name)
         p.add_argument("--group", required=True)
-        p.add_argument("--tier", required=True, choices=TIERS)
+        if name != "auto":
+            p.add_argument("--tier", required=True, choices=TIERS)
         p.add_argument("--out", default="results_g25", help="folder of the CSVs (read to skip finished units)")
-        if name == "run":
+        if name == "auto":
+            p.set_defaults(tier=None)
+            p.add_argument("--last", default="t3", choices=["t1", "t2", "t3"], help="last tier to run")
+        if name in ("run", "auto"):
             p.add_argument("--shard", default="0/1", help="i/K: this machine takes files with index %% K == i")
             p.add_argument("--slots", type=int, default=max(1, (os.cpu_count() or 2) // 2), help="tests at once")
             p.add_argument("--threads", type=int, default=2, help="NESTING_CPUS per test")
             p.add_argument("--time", type=float, default=TIME_LIMIT_S)
-            p.add_argument("--configs", nargs="*", help="only these config ids")
+            if name == "run":
+                p.add_argument("--configs", nargs="*", help="only these config ids")
             p.add_argument("--max-hours", type=float, default=None, help="start no test that would end later")
             p.add_argument("--host", default=None, help="machine label in the CSV (default: env G25_HOST or hostname)")
             p.add_argument("--keep-awake", action="store_true", help="Windows: no sleep while running")
             p.add_argument("--remaining-file", default=None, help="write the number of units left here")
 
     args = parser.parse_args(argv)
-    handler = {"plan": cmdPlan, "neighbours": cmdNeighbours, "pick": cmdPick, "run": cmdRun, "status": cmdStatus}
+    handler = {"plan": cmdPlan, "neighbours": cmdNeighbours, "pick": cmdPick, "run": cmdRun, "status": cmdStatus,
+               "advance": cmdAdvance, "auto": cmdAuto}
     return handler[args.command](args) or 0
 
 

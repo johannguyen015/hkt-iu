@@ -89,3 +89,25 @@ def test_merge_six_numbers_and_paired_compare(tmp_path):
     assert abs(s01["mean_delta"] - 0.025) < 1e-12
     with path.open(encoding="utf-8") as fh:
         assert len(list(csv.DictReader(fh))) == 8
+
+
+def test_advance_picks_winners_and_writes_next_tier(tmp_path, monkeypatch):
+    from tools.groups import run_group
+
+    monkeypatch.setattr(run_group, "CONFIG_ROOT", tmp_path / "cfgs")
+    base = {"id": "mixed-g25", "options": {"angle_step": 90}}
+    good = {"id": "mixed-t1-s01", "options": {"angle_step": 45}}
+    bad = {"id": "mixed-t1-s02", "options": {"angle_step": 30}}
+    run_group.writeConfigs("mixed", "t1", [base, good, bad])
+    gains = {"mixed-g25": 0, "mixed-t1-s01": 2, "mixed-t1-s02": -1}
+    for cid, g in gains.items():
+        for i in range(10):
+            appendRow(tmp_path / "r.csv", {k: "" for k in CSV_FIELDS} | {
+                "group": "mixed", "tier": "t1", "config_id": cid, "file": f"f{i}", "n": 10 + (g if i % 2 else 0),
+                "n_max": 20, "area_ratio": 0.5, "WA": 1.0, "valid": True, "time_s": 1.0})
+    assert run_group.pickWinners("mixed", "t1", tmp_path, 3) == ["mixed-t1-s01"]
+    import types
+
+    run_group.cmdAdvance(types.SimpleNamespace(group="mixed", tier="t1", out=tmp_path))
+    ids = [c["id"] for c in run_group.loadConfigs("mixed", "t2")]
+    assert ids[:2] == ["mixed-g25", "mixed-t1-s01"] and len(ids) == 5  # g25, the winner, 3 neighbours
