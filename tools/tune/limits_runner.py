@@ -156,7 +156,7 @@ def kill_process_tree(proc: subprocess.Popen[Any]) -> tuple[bool, str]:
 
     if os.name == "nt":
         try:
-            subprocess.run(
+            killed = subprocess.run(
                 ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
                 stdin=subprocess.DEVNULL,
                 capture_output=True,
@@ -164,18 +164,24 @@ def kill_process_tree(proc: subprocess.Popen[Any]) -> tuple[bool, str]:
                 timeout=15,
                 check=False,
             )
-        except OSError:
-            pass
+            if killed.returncode == 0:
+                proc.wait(timeout=5)
+                return True, "terminated via taskkill"
+            error = killed.stderr.strip()
+            denied = any(s in error.lower() for s in ("access is denied", "user name or password is incorrect"))
+            detail = f"taskkill unavailable: {error}" if denied else f"taskkill failed ({killed.returncode}): {error}"
+        except (FileNotFoundError, PermissionError) as exc:
+            detail = f"taskkill unavailable: {exc}"
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            detail = f"taskkill failed: {exc}"
+
+        # Killing only the root cannot verify that its descendants stopped.
         try:
-            proc.wait(timeout=5)
-            return True, "terminated via taskkill"
-        except subprocess.TimeoutExpired:
-            try:
-                proc.kill()
-                proc.wait(timeout=3)
-                return True, "terminated via proc.kill fallback"
-            except (OSError, subprocess.TimeoutExpired):
-                return False, f"pid {proc.pid} still alive after taskkill"
+            proc.kill()
+            proc.wait(timeout=3)
+        except (OSError, subprocess.TimeoutExpired):
+            return False, f"pid {proc.pid} still alive after taskkill"
+        return False, f"{detail}; descendant cleanup unverified"
 
     own_pgid = os.getpgrp()
     descendants, pgids = _collect_posix_descendants(proc.pid)
@@ -392,7 +398,7 @@ def run_task(
     hardware: dict[str, Any],
     outer_timeout_pad_s: float = DEFAULT_OUTER_TIMEOUT_PAD_S,
     checker_timeout_s: float = DEFAULT_CHECKER_TIMEOUT_S,
-    save_error_samples: int = 10,
+    save_error_samples: int | None = None,
     error_samples_saved: list[int] | None = None,
     solver_runner: Callable[..., dict[str, Any]] = default_solver_runner,
     checker_runner: Callable[..., dict[str, Any]] = default_checker_runner,
@@ -570,11 +576,12 @@ def run_task(
         if not valid:
             base_record["status"] = "invalid"
             base_record["error"] = f"independent checker rejected output ({len(base_record['checker_errors'])} error(s))"
-            if error_samples_saved is not None and error_samples_saved[0] < save_error_samples:
+            if save_error_samples is None or (error_samples_saved is not None and error_samples_saved[0] < save_error_samples):
                 samples_dir = out_dir / "error_samples"
                 samples_dir.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(output_path, samples_dir / f"{task['config_id']}_{task['task_id'][:12]}.json")
-                error_samples_saved[0] += 1
+                shutil.copy2(output_path, samples_dir / f"{task['task_id']}.json")
+                if error_samples_saved is not None:
+                    error_samples_saved[0] += 1
             return base_record
 
         n_val = int(report["n"])
@@ -609,7 +616,7 @@ def run_shard(
     out_dir: Path,
     outer_timeout_pad_s: float = DEFAULT_OUTER_TIMEOUT_PAD_S,
     checker_timeout_s: float = DEFAULT_CHECKER_TIMEOUT_S,
-    save_error_samples: int = 10,
+    save_error_samples: int | None = None,
     verify_solver_fingerprint: bool = True,
     solver_runner: Callable[..., dict[str, Any]] = default_solver_runner,
     checker_runner: Callable[..., dict[str, Any]] = default_checker_runner,

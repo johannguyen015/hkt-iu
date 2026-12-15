@@ -19,23 +19,8 @@ from .limits_schema import (
     compute_task_id,
     load_and_validate_dataset,
     load_and_verify_baseline,
+    result_error,
     validate_and_resolve_round_config,
-)
-
-REQUIRED_REUSE_PROVENANCE = (
-    "task_id",
-    "input_sha256",
-    "dataset_hash",
-    "effective_config_hash",
-    "solver_fingerprint",
-    "seed",
-    "time_budget_s",
-    "cpu_budget",
-    "runner_profile",
-    "schema_version",
-    "round_id",
-    "config_id",
-    "commit_sha",
 )
 
 
@@ -72,34 +57,11 @@ def _is_compatible_for_reuse(
     manifest_meta: dict[str, Any],
 ) -> bool:
     """Verify strict compatibility criteria (Section 20.2) before reusing a previous result."""
-    for field in REQUIRED_REUSE_PROVENANCE:
-        if record.get(field) is None:
-            return False
-    if record.get("schema_version") != SCHEMA_VERSION:
-        return False
-    if record.get("task_id") != task["task_id"]:
-        return False
-    if record.get("input_sha256") != task["input_sha256"]:
-        return False
-    if record.get("dataset_hash") != manifest_meta["dataset_hash"]:
-        return False
-    if record.get("effective_config_hash") != task["effective_config_hash"]:
-        return False
-    if record.get("solver_fingerprint") != manifest_meta["solver_fingerprint"]:
-        return False
-    if record.get("seed") != manifest_meta["seed"]:
-        return False
-    if float(record.get("time_budget_s")) != float(manifest_meta["time_budget_s"]):
-        return False
-    if int(record.get("cpu_budget")) != int(manifest_meta["cpu_budget"]):
-        return False
-    if record.get("runner_profile") != manifest_meta["runner_profile"]:
-        return False
-    if record.get("status") not in ("ok", "input_rejected"):
-        return False
-    if record.get("solver_crashed") or record.get("outer_timeout"):
-        return False
-    return True
+    return (
+        result_error(record, task, manifest_meta) is None
+        and record["status"] == "ok"
+        and not record["solver_crashed"]
+    )
 
 
 def _resolve_reuse_duplicates(records: list[dict[str, Any]]) -> dict[str, Any]:
@@ -145,7 +107,7 @@ def load_reusable_results(
                     rec = json.loads(text)
                 except json.JSONDecodeError as exc:
                     raise ValueError(f"Invalid JSON in imported results {path}:{line_no}: {exc}") from exc
-                tid = rec.get("task_id")
+                tid = rec.get("task_id") if isinstance(rec, dict) else None
                 task = logical_tasks_by_id.get(tid) if isinstance(tid, str) else None
                 if task is None or not _is_compatible_for_reuse(rec, task, manifest_meta):
                     stats["incompatible_skipped"] += 1
@@ -161,6 +123,8 @@ def load_reusable_results(
         orig = dict(resolved["record"])
         # Preserve original provenance without overwriting commit_sha or hardware metadata.
         orig["reused"] = True
+        orig.setdefault("source_config_id", orig["config_id"])
+        orig["config_id"] = logical_tasks_by_id[tid]["config_id"]
         orig.setdefault("source_round_id", orig.get("round_id"))
         orig.setdefault("source_commit_sha", orig.get("commit_sha"))
         orig.setdefault("source_workflow_run_id", orig.get("workflow_run_id"))

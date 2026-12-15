@@ -457,6 +457,8 @@ def validate_and_resolve_round_config(
                 effective_options[k] = default_val
         for k, v in baseline_options.items():
             effective_options[k] = v
+        if cid == "G25" and overrides:
+            raise ValueError("G25 must use the reference baseline without overrides")
         for k, v in overrides.items():
             if k.startswith("sp_") and v is None:
                 effective_options.pop(k, None)
@@ -548,7 +550,14 @@ def load_and_validate_dataset(
     audit_data: dict[str, Any] | None = None
     if audit_path.is_file():
         audit_data = json.loads(audit_path.read_text(encoding="utf-8"))
-        if audit_data.get("index_sha256") != index_sha256:
+        # Git stores the distributed CRLF index as LF. Verify the original byte
+        # stream and use its audited digest for stable task IDs on both checkouts.
+        expected = audit_data.get("index_sha256")
+        if index_sha256 != expected:
+            raw = index_path.read_bytes()
+            if b"\r" not in raw:
+                index_sha256 = hashlib.sha256(raw.replace(b"\n", b"\r\n")).hexdigest()
+        if index_sha256 != expected:
             raise ValueError(
                 f"index.csv SHA-256 mismatch against audit.json: {index_sha256} != {audit_data.get('index_sha256')}"
             )
@@ -724,6 +733,105 @@ def compute_task_id(
         "cpu_budget": int(cpu_budget),
     }
     return canonical_sha256(payload)
+
+
+def result_error(rec: dict[str, Any], task: dict[str, Any], meta: dict[str, Any]) -> str | None:
+    """Shared checks for imported and freshly collected results, independent of config labels."""
+    for key in ("config_id", "round_id", "commit_sha"):
+        if not isinstance(rec.get(key), str) or not rec[key]:
+            return f"missing {key}"
+    if rec.get("workflow_run_id") is not None and not isinstance(rec["workflow_run_id"], str):
+        return "invalid workflow_run_id"
+    attempt = rec.get("workflow_run_attempt")
+    if attempt is not None and (type(attempt) is not int or attempt < 1):
+        return "invalid workflow_run_attempt"
+    if any(type(rec.get(key)) is not int for key in ("schema_version", "seed", "cpu_budget", "n_area")):
+        return "invalid integer metadata"
+    if rec.get("schema_version") != SCHEMA_VERSION:
+        return "schema_version mismatch"
+    for key in ("task_id", "input_file", "input_sha256", "family", "split", "effective_config_hash", "n_area", "fabric_area"):
+        if key not in rec or rec[key] != task[key]:
+            return f"{key} mismatch"
+    for key in ("dataset_hash", "solver_fingerprint", "seed", "time_budget_s", "cpu_budget", "runner_profile"):
+        if rec.get(key) != meta[key]:
+            return f"{key} mismatch"
+    cfg = rec.get("effective_configuration")
+    if not isinstance(cfg, dict) or cfg.get("time_limit") != meta["time_budget_s"]:
+        return "invalid effective configuration"
+    if canonical_sha256({"strategy": cfg.get("strategy"), "options": cfg.get("options")}) != task["effective_config_hash"]:
+        return "effective configuration hash mismatch"
+
+    def finite(value: Any) -> bool:
+        return type(value) in (float, int) and math.isfinite(value)
+
+    for key in ("valid", "n", "WA", "utilization", "packing_ratio", "solver_runtime_s", "exit_code"):
+        if key not in rec:
+            return f"missing {key}"
+    status = rec.get("status")
+    if status not in (
+        "ok",
+        "invalid",
+        "input_rejected",
+        "missing_output",
+        "checker_error",
+        "solver_error",
+        "infrastructure_error",
+        "outer_timeout",
+    ):
+        return "unknown status"
+    for key in ("over_budget", "over_contest_limit", "outer_timeout", "supervisor_timeout", "solver_crashed", "fallback_used"):
+        if type(rec.get(key)) is not bool:
+            return f"invalid {key}"
+    rt = rec.get("solver_runtime_s")
+    if not (status == "infrastructure_error" and rt is None):
+        if not finite(rt) or rt < 0:
+            return "invalid solver_runtime_s"
+        if rec["over_budget"] != (rt > meta["time_budget_s"]) or rec["over_contest_limit"] != (rt > CONTEST_LIMIT_S):
+            return "inconsistent runtime flags"
+    if status != "infrastructure_error" and rec["outer_timeout"] != (status == "outer_timeout"):
+        return "inconsistent outer_timeout"
+    for key in (
+        "independent_checker_time_s",
+        "input_validation_time_s",
+        "preprocessing_time_s",
+        "greedy_time_s",
+        "sparrow_preparation_time_s",
+        "sparrow_optimization_time_s",
+        "internal_checker_time_s",
+        "output_serialization_time_s",
+        "unattributed_time_s",
+        "actual_sparrow_attempts",
+        "greedy_start_n",
+        "sparrow_result_n",
+    ):
+        if rec.get(key) is not None and (not finite(rec[key]) or rec[key] < 0):
+            return f"invalid {key}"
+    if status != "ok":
+        if rec.get("valid") is not (False if status == "invalid" else None):
+            return "inconsistent validity"
+        if any(rec.get(k) is not None for k in ("n", "WA", "utilization", "packing_ratio")):
+            return "unexpected quality metrics for failed result"
+        return None
+
+    n, area, fabric = rec.get("n"), rec.get("set_area"), task["fabric_area"]
+    if rec["valid"] is not True or rec["exit_code"] != 0 or type(n) is not int or n < 0 or rec.get("checker_errors") != []:
+        return "invalid checker result"
+    if not finite(rec.get("independent_checker_time_s")):
+        return "invalid checker result"
+    if not finite(area) or area <= 0 or not finite(fabric) or fabric <= 0:
+        return "invalid area"
+    # The index rounds area_mm2 to six decimal places.
+    if not math.isclose(area, task["set_area"], abs_tol=1e-6, rel_tol=0):
+        return "set_area mismatch"
+    expected = {"WA": fabric - n * area, "utilization": n * area / fabric}
+    if task["n_area"] > 0:
+        expected["packing_ratio"] = n / task["n_area"]
+    elif "packing_ratio" not in rec or rec["packing_ratio"] is not None:
+        return "undefined packing_ratio must be null"
+    for key, value in expected.items():
+        if not finite(rec.get(key)) or not math.isclose(rec[key], value, rel_tol=1e-12, abs_tol=1e-9):
+            return f"invalid {key}"
+    return None
 
 
 def _detect_cpu_model() -> str | None:

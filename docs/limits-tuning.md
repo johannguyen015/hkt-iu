@@ -1,8 +1,8 @@
-# HKT-Limits Sparrow Benchmark & Hyperparameter Tuning Pipeline
+# HKT-Limits Sparrow Benchmark
 
 ## 1. Purpose
 
-This pipeline benchmarks and tunes the `strip` strategy (`spyrrow`-backed Sparrow strip packing) on the `HKT-Limits-10000-v1` dataset using GitHub Actions parallel runners (`ubuntu-24.04`, 4 vCPUs per runner).
+This pipeline measures the `strip` strategy (`spyrrow`-backed Sparrow strip packing) on the `HKT-Limits-10000-v1` dataset using GitHub Actions parallel runners (`ubuntu-24.04`, 4 requested solver CPUs). Configuration selection and tuning happen separately after each round.
 
 ## 2. File Layout
 
@@ -10,7 +10,7 @@ This pipeline benchmarks and tunes the `strip` strategy (`spyrrow`-backed Sparro
 - `tools/tune/limits_schema.py`: Schema constants, solver fingerprinting, baseline G25 verification, option/range validation, and dataset integrity verification.
 - `tools/tune/limits_planner.py`: Deterministic manifest generation, smoke subset selection, shard distribution, resource budget guard, and optional cross-run result reuse.
 - `tools/tune/limits_runner.py`: Supervised CLI execution (`python -m nesting_core solve ...`), independent checker subprocess, process-tree cleanup, and per-task JSONL output.
-- `tools/tune/limits_aggregate.py`: Provenance validation, duplicate/retry resolution, summary metrics, paired comparisons, leaderboards, oversize report, and Markdown analysis.
+- `tools/tune/limits_aggregate.py`: Provenance validation, duplicate/retry resolution, summary metrics, paired comparisons, coverage checks, oversize report, and Markdown analysis.
 - `tools/tune/limits_bench.py`: Unified CLI entrypoint (`plan`, `run`, `aggregate`, `_check`).
 - `.github/workflows/tune_limits.yml`: Manual `workflow_dispatch` workflow (`plan` -> dynamic `run` matrix -> `aggregate`).
 - `tests/test_limits_bench.py`: Mock-based unit test suite (no real solver calls).
@@ -27,8 +27,8 @@ Target dataset root: `HKT-Limits-10000-v1/HKT-Limits-10000-v1/` (1,900 target pr
 | **Total** | **1330** | **285** | **285** | **1900** |
 
 - All `train`, `val`, and `test` splits within each family are combined for empirical evaluation (no train/test split, no sampling, no Successive Halving in official runs).
-- `smoke` mode selects 2 deterministic inputs per family shared identically across all configurations for integration testing only and is never eligible for official ranking.
-- Planner verifies `index.csv` against `audit.json`, checks duplicate paths, rejects path traversal, verifies SHA-256 hashes, and cross-checks `types`, `pieces`, `circles`, `max_vertices`, and `n_area`.
+- `smoke` mode selects 2 deterministic inputs per family shared identically across all configurations for integration testing only.
+- Planner verifies `index.csv` against `audit.json` (restoring CRLF in memory for the LF checkout and verifying the original SHA-256), checks duplicate paths, rejects path traversal, verifies SHA-256 hashes, and cross-checks `types`, `pieces`, `circles`, `max_vertices`, and `n_area`.
 
 ## 4. Baseline G25 & Configuration
 
@@ -48,7 +48,7 @@ Reference baseline (`configs/final_config.json`, unmodified):
 }
 ```
 
-To prepare future rounds (R02+), edit or create a round JSON with `schema_version: 1`, `round_id`, experiment-level `seed`, and `configs` entries (`id`, `overrides`, `families`). Effective options resolve as `strip.py defaults <- G25 <- overrides <- experiment seed`.
+To prepare future rounds (R02+), edit or create a round JSON with `schema_version: 1`, `round_id`, experiment-level `seed`, and `configs` entries (`id`, `overrides`, `families`). G25 requires empty overrides. Effective options resolve as `strip.py defaults <- G25 <- overrides <- experiment seed`.
 
 ## 5. Preprocessing & Solver Execution
 
@@ -59,7 +59,7 @@ To prepare future rounds (R02+), edit or create a round JSON with `schema_versio
 
 ## 6. Metrics, Runtime Accounting & Profiling
 
-Five mandatory metrics (computed only when independent checker confirms `valid=True`):
+Four quality metrics require an independently validated solution. Runtime is recorded for every measured execution, including failures.
 
 1. `n`: number of complete valid packed sets.
 2. `utilization`: `n * set_area / fabric_area`.
@@ -67,20 +67,19 @@ Five mandatory metrics (computed only when independent checker confirms `valid=T
 4. `WA`: `fabric_area - n * set_area` (mm²).
 5. `solver_runtime_s`: monotonic `perf_counter` duration of the full solver CLI subprocess.
 
-- **Runtime caveat**: `solver_runtime_s` includes Python startup and CLI overhead. Tasks exceeding `time_budget_s` are flagged `over_budget=true`; tasks exceeding 120s are flagged `over_contest_limit=true`.
+- **Runtime caveat**: `solver_runtime_s` includes Python startup and CLI overhead. Tasks exceeding `time_budget_s` are flagged `over_budget=true`; tasks exceeding 120s are flagged `over_contest_limit=true`. Both flags are diagnostic. The outer watchdog uses budget + 30s (130s for R01 at 100s, 40s for a 10s smoke). The separate checker has a 60s timeout. This local measurement does not establish how organizers measure time or penalize failures.
 - **Profiling**: P0 (`solver_runtime_s`, `independent_checker_time_s`) and stderr-derived P1 signals (`greedy_start_n`, `actual_sparrow_attempts`, `sparrow_result_n`, `fallback_used`) are recorded. Internal phase timings (`preprocessing_time_s`, `sparrow_optimization_time_s`, etc.) remain `null` until explicit solver instrumentation is approved.
 
 ## 7. Oversize Behavior
 
-All 100 `oversize` problems (`L=6000`, `W=1500`) contain a circle of radius `751` mm (diameter `1502` mm). `nesting_core/validate.py` accepts these inputs as valid, and `nesting_core.supervise` / `nesting_core.solve` short-circuit provably impossible circles (`2 * radius > min(L, W) + 2 * FIT_EPS`) to return `{"placements": []}` with exit code `0` (`n=0`, `utilization=0`, `WA=9000000`) without invoking Sparrow. `oversize_report.json` reports oversize correctness separately from tuning leaderboards.
+All 100 `oversize` problems (`L=6000`, `W=1500`) contain a circle of radius `751` mm (diameter `1502` mm). `nesting_core/validate.py` accepts these inputs as valid, and `nesting_core.supervise` / `nesting_core.solve` short-circuit provably impossible circles (`2 * radius > min(L, W) + 2 * FIT_EPS`) to return `{"placements": []}` with exit code `0` (`n=0`, `utilization=0`, `WA=9000000`) without invoking Sparrow. `oversize_report.json` reports oversize correctness separately from the two comparison families.
 
-## 8. Ranking Policy
+## 8. Coverage and reporting
 
-Official eligibility for `concave` and `max_polygon` requires: `mode == "full"`, 100% coverage, 0 conflicts/incompatible results, 100% checker-valid outputs, and 0 `over_budget` / `over_contest_limit` tasks. Ranking order:
-1. Maximize `total_n`
-2. Minimize `total_WA`
-3. Maximize `mean_packing_ratio`
-4. Minimize `mean_runtime_s` (only when `cpu_model` is homogeneous across compared configs)
+- `coverage_complete` requires a compatible record for every expected task, with no conflicts or incompatible rows. A recorded failure counts toward coverage.
+- `smoke_passed` is null for full runs. R01 smoke requires complete coverage, 18 independently valid results with no solver crashes or outer timeouts, and two oversize results with n = 0 and WA = 9,000,000. A supervisor saving a valid fallback is recorded separately from the outer watchdog.
+- The workflow uploads reports before checking these conditions. Full runs retain errors and timeouts for later analysis. No automatic ranking, penalties, tie-breaks or configuration selection are applied.
+- Summary quality totals and means use only valid records. Read them with `expected_tasks`, `completed_tasks`, `valid_count`, `packing_ratio_count` and `runtime_count`. Missing and failed results never count as empty solutions. G25 comparisons use the intersection of valid inputs per family and report paired sample counts and deltas.
 
 ## 9. Resource Budget (R01)
 
@@ -90,10 +89,12 @@ Official eligibility for `concave` and `max_polygon` requires: `mode == "full"`,
 
 ## 10. GitHub Actions Execution & Artifacts
 
-Workflow: `.github/workflows/tune_limits.yml` (`Tune Limits Dataset`, `workflow_dispatch` only, `contents: read` + `actions: read`).
+Workflow: `.github/workflows/tune_limits.yml` (`Benchmark Limits Dataset`, `workflow_dispatch` only, `contents: read` + `actions: read`).
 
-Output artifact `limits-report` (plus `limits-report-a<attempt>`) contains 12 files:
-`manifest.json`, `raw_results.jsonl`, `raw_results.csv`, `summary.csv`, `leaderboard_concave.csv`, `leaderboard_max_polygon.csv`, `diagnostic_results.csv`, `oversize_report.json`, `coverage.json`, `profiling_summary.csv`, `best_configs.json`, `analysis.md`.
+Output artifact `limits-report` (plus `limits-report-a<attempt>`) contains 11 files:
+`manifest.json`, `raw_results.jsonl`, `raw_results.csv`, `summary.csv`, `paired_comparisons.json`, `excluded_results.jsonl`, `diagnostic_results.csv`, `oversize_report.json`, `coverage.json`, `profiling_summary.csv`, `analysis.md`.
+
+Each shard artifact keeps its own attempt directory. Invalid solver outputs are saved under `error_samples/<task_id>.json` in the shard artifact by default. The report includes failed executions in `raw_results.jsonl`, and malformed, conflicting or superseded records in `excluded_results.jsonl`.
 
 Artifacts have 90-day retention; download and archive reports locally after each run.
 
@@ -129,11 +130,11 @@ GitHub Actions UI: https://github.com/johannguyen015/hkt-iu/actions
 
 ## 11. Retry, Resume & Result Reuse
 
-- **Shard-level resume**: `gh run rerun RUN_ID --failed` reruns only failed shard jobs. Aggregator collapses exact duplicates and selects the latest numeric `workflow_run_attempt` on retries (never max `n`).
-- **Cross-run reuse (P1)**: Pass `-f import_run_id=<RUN_ID>` (or `--import-results` in `plan`) to reuse strictly compatible results (`task_id`, `input_sha256`, `dataset_hash`, `effective_config_hash`, `solver_fingerprint`, `seed`, `time_budget_s`, `cpu_budget`, `runner_profile`) while preserving original provenance.
+- **Shard-level resume**: `gh run rerun RUN_ID --failed` reruns failed jobs and dependent jobs. Each prior shard attempt is downloaded separately. Aggregator collapses exact duplicates and selects the latest numeric `workflow_run_attempt` on retries (never max `n`).
+- **Cross-run reuse (P1)**: Pass `-f import_run_id=<RUN_ID>` (or `--import-results` in `plan`) to reuse strictly compatible results (`task_id`, `input_sha256`, `dataset_hash`, `effective_config_hash`, `solver_fingerprint`, `seed`, `time_budget_s`, `cpu_budget`, `runner_profile`) while preserving original provenance. Only successful, schema-valid, non-crashed results are reused. A renamed configuration uses its current label with the original label in `source_config_id`. Changing project dependencies or the lockfile changes the fingerprint.
 
 ## 12. Known Limitations & Troubleshooting
 
 - **Oversize empty solutions**: Oversize circles return `{"placements": []}` (`n=0`, exit code `0`) without invoking Sparrow; oversize polygons (if any) are not rejected by `validate.py` and are solved normally.
-- **CPU heterogeneity**: GitHub-hosted runners may use different CPU models across jobs; runtime tie-breaking is automatically disabled when heterogeneous CPUs are detected.
+- **CPU heterogeneity**: GitHub-hosted runners may use different CPU models across jobs; inspect CPU metadata before comparing runtimes.
 - **Unattributed phase timings**: Internal solver phases are `null` until optional instrumentation is added.

@@ -1,4 +1,4 @@
-"""Aggregator & analyzer: provenance checks, duplicate/retry resolution, metrics, leaderboards, and reports."""
+"""Aggregator & analyzer: provenance checks, duplicate/retry resolution, metrics, and reports."""
 
 from __future__ import annotations
 
@@ -9,21 +9,7 @@ import statistics
 from pathlib import Path
 from typing import Any
 
-from .limits_schema import OVERSIZE_FAMILY, SCHEMA_VERSION, TUNING_FAMILIES, canonical_sha256
-
-REQUIRED_RESULT_PROVENANCE = (
-    "task_id",
-    "config_id",
-    "effective_config_hash",
-    "input_file",
-    "input_sha256",
-    "dataset_hash",
-    "solver_fingerprint",
-    "seed",
-    "time_budget_s",
-    "cpu_budget",
-    "schema_version",
-)
+from .limits_schema import OVERSIZE_FAMILY, SCHEMA_VERSION, TUNING_FAMILIES, canonical_sha256, result_error
 
 RAW_CSV_COLUMNS = [
     "schema_version",
@@ -47,6 +33,9 @@ RAW_CSV_COLUMNS = [
     "engine_version",
     "spyrrow_version",
     "reused",
+    "source_config_id",
+    "source_commit_sha",
+    "source_round_id",
     "status",
     "exit_code",
     "valid",
@@ -123,31 +112,6 @@ def _percentile(sorted_vals: list[float], pct: float) -> float | None:
     return sorted_vals[f] + (k - f) * (sorted_vals[c] - sorted_vals[f])
 
 
-def _is_provenance_compatible(rec: dict[str, Any], task: dict[str, Any], manifest: dict[str, Any]) -> tuple[bool, str | None]:
-    for field in REQUIRED_RESULT_PROVENANCE:
-        if rec.get(field) is None:
-            return False, f"missing provenance field {field}"
-    if rec.get("schema_version") != SCHEMA_VERSION:
-        return False, f"schema_version mismatch: {rec.get('schema_version')}"
-    if rec.get("config_id") != task["config_id"]:
-        return False, f"config_id mismatch: {rec.get('config_id')} != {task['config_id']}"
-    if rec.get("effective_config_hash") != task["effective_config_hash"]:
-        return False, "effective_config_hash mismatch"
-    if rec.get("input_sha256") != task["input_sha256"]:
-        return False, "input_sha256 mismatch"
-    if rec.get("dataset_hash") != manifest["dataset_hash"]:
-        return False, "dataset_hash mismatch"
-    if rec.get("solver_fingerprint") != manifest["solver_fingerprint"]:
-        return False, "solver_fingerprint mismatch"
-    if rec.get("seed") != manifest["seed"]:
-        return False, "seed mismatch"
-    if float(rec.get("time_budget_s")) != float(manifest["time_budget_s"]):
-        return False, "time_budget_s mismatch"
-    if int(rec.get("cpu_budget")) != int(manifest["cpu_budget"]):
-        return False, "cpu_budget mismatch"
-    return True, None
-
-
 def _resolve_task_records(records: list[dict[str, Any]]) -> dict[str, Any]:
     """Resolve multiple compatible records for a task_id deterministically (never by max n)."""
     if len(records) == 1:
@@ -183,7 +147,6 @@ def _compute_group_summary(
     accepted_by_task: dict[str, dict[str, Any]],
     conflicting_task_ids: set[str],
     incompatible_count_for_group: int,
-    manifest: dict[str, Any],
 ) -> dict[str, Any]:
     expected_count = len(expected_tasks)
     recs = [accepted_by_task[t["task_id"]] for t in expected_tasks if t["task_id"] in accepted_by_task]
@@ -191,7 +154,7 @@ def _compute_group_summary(
     completed_count = len(recs)
     missing_count = expected_count - completed_count - group_conflicts
     coverage = (completed_count / expected_count) if expected_count > 0 else 0.0
-    provisional = coverage < 1.0 or group_conflicts > 0
+    provisional = coverage < 1.0 or group_conflicts > 0 or incompatible_count_for_group > 0
 
     valid_recs = [
         r
@@ -266,27 +229,6 @@ def _compute_group_summary(
     cpu_models = sorted({str(r["cpu_model"]) for r in recs if r.get("cpu_model")})
     reused_count = sum(1 for r in recs if r.get("reused") is True)
 
-    # Official leaderboard eligibility (Section 19.1)
-    ineligible_reasons: list[str] = []
-    if family == OVERSIZE_FAMILY:
-        ineligible_reasons.append("oversize family excluded from tuning leaderboard")
-    if manifest.get("mode") != "full":
-        ineligible_reasons.append(f"mode is {manifest.get('mode')!r}, not 'full'")
-    if completed_count != expected_count or missing_count > 0:
-        ineligible_reasons.append(f"incomplete coverage ({completed_count}/{expected_count})")
-    if group_conflicts > 0:
-        ineligible_reasons.append(f"{group_conflicts} conflicting result(s)")
-    if incompatible_count_for_group > 0:
-        ineligible_reasons.append(f"{incompatible_count_for_group} incompatible result(s)")
-    if valid_count != expected_count:
-        ineligible_reasons.append(f"valid_count {valid_count} != expected_tasks {expected_count}")
-    if over_budget_count > 0:
-        ineligible_reasons.append(f"{over_budget_count} over_budget task(s)")
-    if over_contest_limit_count > 0:
-        ineligible_reasons.append(f"{over_contest_limit_count} over_contest_limit task(s)")
-
-    official_eligible = len(ineligible_reasons) == 0
-
     return {
         "family": family,
         "config_id": config_id,
@@ -296,6 +238,10 @@ def _compute_group_summary(
         "coverage": round(coverage, 6),
         "provisional": provisional,
         "valid_count": valid_count,
+        "runtime_count": len(runtimes),
+        "packing_ratio_count": len(pr_vals) if valid_recs else 0,
+        "incompatible_count": incompatible_count_for_group,
+        "solver_crash_count": sum(r["solver_crashed"] for r in recs),
         "valid_rate": round(valid_rate, 6) if valid_rate is not None else None,
         "invalid_count": invalid_count,
         "input_rejection_count": input_rejection_count,
@@ -323,8 +269,6 @@ def _compute_group_summary(
         "supervisor_timeout_rate": round(supervisor_timeout_rate, 6) if supervisor_timeout_rate is not None else None,
         "fallback_rate": round(fallback_rate, 6) if fallback_rate is not None else None,
         "cpu_models": cpu_models,
-        "official_eligible": official_eligible,
-        "ineligible_reasons": "; ".join(ineligible_reasons),
     }
 
 
@@ -401,6 +345,7 @@ def _compute_paired_comparison(
             "baseline_id": baseline_id,
             "common_inputs": len(common_files),
             "paired_valid": 0,
+            "packing_ratio_count": 0,
             "paired_comparison_coverage": 0.0,
             "win_count": 0,
             "tie_count": 0,
@@ -436,6 +381,7 @@ def _compute_paired_comparison(
         "baseline_id": baseline_id,
         "common_inputs": len(common_files),
         "paired_valid": paired_valid,
+        "packing_ratio_count": len(cand_prs),
         "paired_comparison_coverage": round(coverage, 6),
         "win_count": win_count,
         "tie_count": tie_count,
@@ -453,49 +399,6 @@ def _compute_paired_comparison(
         "top_improved": top_improved,
         "top_regressed": top_regressed,
     }
-
-
-def _rank_official_rows(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], bool]:
-    """Rank official eligible rows per Section 19.1, checking hardware homogeneity for runtime tie-breaks."""
-    eligible = [dict(r) for r in rows if r["official_eligible"]]
-    if not eligible:
-        return [], True
-
-    all_cpu_sets = {tuple(r["cpu_models"]) for r in eligible}
-    homogeneous_hw = len(all_cpu_sets) <= 1 and all(len(s) <= 1 for s in all_cpu_sets)
-
-    def quality_key(r: dict[str, Any]) -> tuple[float, float, float]:
-        return (
-            -float(r["total_n"] or 0),
-            float(r["total_WA"] if r["total_WA"] is not None else float("inf")),
-            -float(r["mean_packing_ratio"] or 0.0),
-        )
-
-    if homogeneous_hw:
-        eligible.sort(key=lambda r: (*quality_key(r), float(r["mean_runtime_s"] or float("inf")), r["config_id"]))
-    else:
-        eligible.sort(key=lambda r: (*quality_key(r), r["config_id"]))
-
-    rank = 0
-    prev_tie_key = None
-    for idx, row in enumerate(eligible):
-        tie_key = (
-            (*quality_key(row), row["mean_runtime_s"]) if homogeneous_hw else quality_key(row)
-        )
-        if tie_key != prev_tie_key:
-            rank = idx + 1
-            prev_tie_key = tie_key
-        row["rank"] = rank
-        row["tied"] = False
-        row["hardware_homogeneous_tie_break"] = homogeneous_hw
-
-    rank_counts: dict[int, int] = {}
-    for row in eligible:
-        rank_counts[row["rank"]] = rank_counts.get(row["rank"], 0) + 1
-    for row in eligible:
-        row["tied"] = rank_counts[row["rank"]] > 1
-
-    return eligible, homogeneous_hw
 
 
 def _write_csv(path: Path, fieldnames: list[str], rows: list[dict[str, Any]]) -> None:
@@ -522,6 +425,7 @@ def aggregate_results(
     tasks_by_id = {t["task_id"]: t for t in logical_tasks}
 
     # Collect raw records from results_dir/*.jsonl and manifest reused_results.
+    incompatible_results: list[dict[str, Any]] = []
     raw_candidates: list[dict[str, Any]] = list(manifest.get("reused_results") or [])
     if results_dir.is_dir():
         for jsonl_file in sorted(results_dir.rglob("*.jsonl")):
@@ -533,21 +437,22 @@ def aggregate_results(
                     try:
                         raw_candidates.append(json.loads(text))
                     except json.JSONDecodeError as exc:
-                        raise ValueError(f"Corrupt JSONL line in {jsonl_file}:{line_no}: {exc}") from exc
+                        incompatible_results.append({"reason": f"Corrupt JSONL in {jsonl_file}:{line_no}: {exc}", "raw": text})
 
     compatible_by_task: dict[str, list[dict[str, Any]]] = {}
-    incompatible_results: list[dict[str, Any]] = []
     incompatible_by_group: dict[tuple[str, str], int] = {}
 
     for rec in raw_candidates:
-        tid = rec.get("task_id")
+        tid = rec.get("task_id") if isinstance(rec, dict) else None
         task = tasks_by_id.get(tid) if isinstance(tid, str) else None
         if task is None:
-            incompatible_results.append({"task_id": tid, "reason": "task_id not in manifest logical_tasks"})
+            incompatible_results.append({"task_id": tid, "reason": "unknown task", "record": rec})
             continue
-        ok, reason = _is_provenance_compatible(rec, task, manifest)
-        if not ok:
-            incompatible_results.append({"task_id": tid, "config_id": task["config_id"], "reason": reason})
+        reason = result_error(rec, task, manifest)
+        if rec.get("config_id") != task["config_id"]:
+            reason = "config_id mismatch"
+        if reason:
+            incompatible_results.append({"task_id": tid, "config_id": task["config_id"], "reason": reason, "record": rec})
             key = (task["family"], task["config_id"])
             incompatible_by_group[key] = incompatible_by_group.get(key, 0) + 1
             continue
@@ -589,7 +494,6 @@ def aggregate_results(
                 accepted_by_task=accepted_by_task,
                 conflicting_task_ids=conflicting_tasks,
                 incompatible_count_for_group=incompatible_by_group.get((fam, cid), 0),
-                manifest=manifest,
             )
         )
 
@@ -622,40 +526,6 @@ def aggregate_results(
                     )
                     if comp is not None:
                         paired_vs_search.append(comp)
-
-    # Leaderboards per tuning family + best_configs.json.
-    leaderboards: dict[str, list[dict[str, Any]]] = {}
-    best_configs: dict[str, Any] = {
-        "schema_version": SCHEMA_VERSION,
-        "round_id": manifest["round_id"],
-        "mode": manifest["mode"],
-        "families": {},
-    }
-    hw_homogeneous_by_family: dict[str, bool] = {}
-
-    for fam in TUNING_FAMILIES:
-        fam_summary = [r for r in summary_rows if r["family"] == fam]
-        ranked, hw_homo = _rank_official_rows(fam_summary)
-        leaderboards[fam] = ranked
-        hw_homogeneous_by_family[fam] = hw_homo
-        if ranked:
-            top_rank = ranked[0]["rank"]
-            winners = [r for r in ranked if r["rank"] == top_rank]
-            best_configs["families"][fam] = {
-                "status": "winner" if len(winners) == 1 else "tied_winners",
-                "config_ids": [w["config_id"] for w in winners],
-                "total_n": winners[0]["total_n"],
-                "total_WA": winners[0]["total_WA"],
-                "mean_packing_ratio": winners[0]["mean_packing_ratio"],
-                "mean_runtime_s": winners[0]["mean_runtime_s"] if hw_homo else None,
-                "hardware_homogeneous": hw_homo,
-            }
-        else:
-            best_configs["families"][fam] = {
-                "status": "no_eligible_winner",
-                "config_ids": [],
-                "reason": "no configuration met all official eligibility criteria",
-            }
 
     # Oversize correctness report.
     oversize_tasks = [t for t in logical_tasks if t["family"] == OVERSIZE_FAMILY]
@@ -699,6 +569,22 @@ def aggregate_results(
         m = str(r.get("cpu_model") or "unknown")
         hardware_models[m] = hardware_models.get(m, 0) + 1
 
+    coverage_complete = not (missing_task_ids or conflicting_tasks or incompatible_results)
+    smoke_passed = None
+    if manifest["mode"] == "smoke":
+        smoke_passed = (
+            coverage_complete
+            and bool(logical_tasks)
+            and all(r["status"] == "ok" and r["valid"] is True and not r["solver_crashed"]
+                    for r in accepted_by_task.values())
+            and all(r["n"] == 0 and r["WA"] == r["fabric_area"] for r in oversize_recs)
+        )
+        if manifest["round_id"] == "R01_angle_step":
+            smoke_passed = (
+                smoke_passed and len(logical_tasks) == 18 and len(oversize_tasks) == 2
+                and all(r["WA"] == 9_000_000 for r in oversize_recs)
+            )
+
     coverage_report = {
         "schema_version": SCHEMA_VERSION,
         "round_id": manifest["round_id"],
@@ -710,13 +596,15 @@ def aggregate_results(
         "incompatible_count": len(incompatible_results),
         "duplicate_collapsed_count": len(duplicate_tasks),
         "retried_count": len(retried_tasks),
-        "complete": len(missing_task_ids) == 0 and len(conflicting_tasks) == 0 and len(incompatible_results) == 0,
+        "coverage_complete": coverage_complete,
+        "smoke_passed": smoke_passed,
         "missing_task_ids": missing_task_ids[:200],
         "conflicting_task_ids": sorted(conflicting_tasks)[:200],
-        "incompatible_samples": incompatible_results[:50],
+        "incompatible_samples": [
+            {k: v for k, v in item.items() if k not in ("record", "raw")} for item in incompatible_results[:50]
+        ],
         "retried_tasks": retried_tasks[:100],
         "hardware_cpu_models": hardware_models,
-        "hardware_homogeneous_by_family": hw_homogeneous_by_family,
     }
 
     # Profiling coverage summary.
@@ -740,7 +628,25 @@ def aggregate_results(
             }
         )
 
-    # Write all 12 required artifacts.
+    # Keep malformed rows and conflicting attempts for inspection outside the metric population.
+    with (out_dir / "excluded_results.jsonl").open("w", encoding="utf-8") as handle:
+        for item in incompatible_results:
+            try:
+                line = json.dumps(item, allow_nan=False)
+            except ValueError:
+                # Preserve non-finite payloads as text so the diagnostic file stays valid JSONL.
+                line = json.dumps({"reason": item["reason"], "raw": json.dumps(item)})
+            handle.write(line + "\n")
+        for retry in retried_tasks:
+            for rec in compatible_by_task[retry["task_id"]]:
+                if rec["workflow_run_attempt"] != retry["selected"]:
+                    handle.write(json.dumps({"reason": "superseded", "record": rec}) + "\n")
+        for tid in sorted(conflicting_tasks):
+            for rec in compatible_by_task[tid]:
+                handle.write(json.dumps({"reason": "conflict", "record": rec}) + "\n")
+    (out_dir / "paired_comparisons.json").write_text(
+        json.dumps(paired_vs_g25 + paired_vs_search, indent=2), encoding="utf-8"
+    )
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
     with (out_dir / "raw_results.jsonl").open("w", encoding="utf-8") as handle:
@@ -752,10 +658,6 @@ def aggregate_results(
     summary_cols = list(summary_rows[0].keys()) if summary_rows else ["family", "config_id"]
     _write_csv(out_dir / "summary.csv", summary_cols, summary_rows)
 
-    lb_cols = ["rank", "tied", *summary_cols, "hardware_homogeneous_tie_break"]
-    for fam in TUNING_FAMILIES:
-        _write_csv(out_dir / f"leaderboard_{fam}.csv", lb_cols, leaderboards[fam])
-
     diag_rows = [r for r in summary_rows if r["family"] in TUNING_FAMILIES]
     _write_csv(out_dir / "diagnostic_results.csv", summary_cols, diag_rows)
 
@@ -766,14 +668,11 @@ def aggregate_results(
         ["metric", "observed_count", "total_completed", "coverage", "mean", "median", "p95", "max", "note"],
         profiling_rows,
     )
-    (out_dir / "best_configs.json").write_text(json.dumps(best_configs, indent=2), encoding="utf-8")
 
     analysis_md = _render_analysis_markdown(
         manifest=manifest,
         coverage_report=coverage_report,
         summary_rows=summary_rows,
-        leaderboards=leaderboards,
-        best_configs=best_configs,
         paired_vs_g25=paired_vs_g25,
         paired_vs_search=paired_vs_search,
         oversize_report=oversize_report,
@@ -784,7 +683,6 @@ def aggregate_results(
     return {
         "out_dir": str(out_dir),
         "coverage": coverage_report,
-        "best_configs": best_configs,
         "oversize_report": oversize_report,
     }
 
@@ -794,8 +692,6 @@ def _render_analysis_markdown(
     manifest: dict[str, Any],
     coverage_report: dict[str, Any],
     summary_rows: list[dict[str, Any]],
-    leaderboards: dict[str, list[dict[str, Any]]],
-    best_configs: dict[str, Any],
     paired_vs_g25: list[dict[str, Any]],
     paired_vs_search: list[dict[str, Any]],
     oversize_report: dict[str, Any],
@@ -819,27 +715,22 @@ def _render_analysis_markdown(
             f"Incompatible: `{coverage_report['incompatible_count']}`"
         ),
         f"- Hardware CPU models: `{json.dumps(coverage_report['hardware_cpu_models'])}`",
+        f"- Coverage complete: {coverage_report['coverage_complete']}, smoke passed: {coverage_report['smoke_passed']}",
         "",
-        "## Official Winners",
     ]
-    for fam in TUNING_FAMILIES:
-        info = best_configs["families"][fam]
-        lines.append(f"- **{fam}**: `{info['status']}` -> `{info['config_ids']}`")
-    lines.append("")
-
     for fam in TUNING_FAMILIES:
         lines.append(f"## Family: `{fam}`")
         fam_rows = [r for r in summary_rows if r["family"] == fam]
         lines.append(
             "| Config | Coverage | Valid | OverBudget | Total n | Mean Util | Mean PR | "
-            "Total WA | Mean Runtime (s) | Eligible |"
+            "Total WA | Mean Runtime (s) | Runtime samples |"
         )
         lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---|")
         for r in fam_rows:
             lines.append(
                 f"| {r['config_id']} | {r['coverage']:.2%} | {r['valid_count']}/{r['expected_tasks']} | "
                 f"{r['over_budget_count']} | {r['total_n']} | {r['mean_utilization']} | "
-                f"{r['mean_packing_ratio']} | {r['total_WA']} | {r['mean_runtime_s']} | {r['official_eligible']} |"
+                f"{r['mean_packing_ratio']} | {r['total_WA']} | {r['mean_runtime_s']} | {r['runtime_count']} |"
             )
         lines.append("")
 

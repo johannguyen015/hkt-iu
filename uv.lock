@@ -166,6 +166,7 @@ app = [
 ]
 dev = [
     { name = "pytest" },
+    { name = "pyyaml" },
     { name = "ruff" },
 ]
 tools = [
@@ -188,6 +189,7 @@ app = [
 ]
 dev = [
     { name = "pytest", specifier = ">=8" },
+    { name = "pyyaml", specifier = ">=6" },
     { name = "ruff", specifier = ">=0.8" },
 ]
 tools = [

@@ -25,6 +25,7 @@ app = [
 ]
 dev = [
     "pytest>=8",
+    "pyyaml>=6",
     "ruff>=0.8",
 ]
 tools = [

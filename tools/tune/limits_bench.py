@@ -1,4 +1,4 @@
-"""CLI entrypoint for the HKT-Limits Sparrow benchmark and hyperparameter tuning pipeline."""
+"""CLI entrypoint for the HKT-Limits Sparrow benchmark pipeline."""
 
 from __future__ import annotations
 
@@ -102,13 +102,13 @@ def _cmd_aggregate(args: argparse.Namespace) -> int:
                 "missing_count": cov["missing_count"],
                 "conflicting_count": cov["conflicting_count"],
                 "incompatible_count": cov["incompatible_count"],
-                "complete": cov["complete"],
-                "best_configs": summary["best_configs"]["families"],
+                "coverage_complete": cov["coverage_complete"],
+                "smoke_passed": cov["smoke_passed"],
             },
             indent=2,
         )
     )
-    if args.require_complete and not cov["complete"]:
+    if args.require_complete and (not cov["coverage_complete"] or cov["smoke_passed"] is False):
         return 1
     return 0
 
@@ -153,7 +153,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--out-dir", type=Path, required=True)
     p_run.add_argument("--outer-timeout-pad", type=float, default=DEFAULT_OUTER_TIMEOUT_PAD_S)
     p_run.add_argument("--checker-timeout", type=float, default=DEFAULT_CHECKER_TIMEOUT_S)
-    p_run.add_argument("--save-error-samples", type=int, default=10)
+    p_run.add_argument("--save-error-samples", type=int, default=None)
     p_run.add_argument("--skip-fingerprint-check", action="store_true")
 
     p_agg = sub.add_parser("aggregate", help="Aggregate shard JSONL results and produce reports")

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import math
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -96,11 +97,20 @@ def test_valid_polygons_including_diagonal_and_oversize_are_not_rejected() -> No
     assert checkInput(pole) == []
     assert impossibleCircleReason(pole) is None
 
-    # Off-grid diagonal bar that only fits near ~14 deg on a 6000 x 1500 fabric
+    # All edge directions of this rectangle are also on the old half-degree grid.
+    length, width = 6175, 10
+
+    def fits(degrees: float) -> bool:
+        angle = math.radians(degrees)
+        c, s = abs(math.cos(angle)), abs(math.sin(angle))
+        return length * c + width * s <= 6000 + 1e-6 and length * s + width * c <= 1500 + 1e-6
+
+    assert fits(13.9)
+    assert not any(fits(i / 2) for i in range(360))
     diag = {
         "L": 6000,
         "W": 1500,
-        "pieces": [{"id": "diag", "quantity": 1, "vertices": [[0, 0], [6100, 0], [6100, 10], [0, 10]]}],
+        "pieces": [{"id": "diag", "quantity": 1, "vertices": [[0, 0], [length, 0], [length, width], [0, width]]}],
     }
     assert checkInput(diag) == []
     assert impossibleCircleReason(diag) is None
