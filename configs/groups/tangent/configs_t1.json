@@ -1,0 +1,516 @@
+[
+ {
+  "id": "tangent-g25",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9
+  }
+ },
+ {
+  "id": "tangent-t1-s01",
+  "options": {
+   "angle_step": 45,
+   "tries": 3,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "prebuffer": true
+  },
+  "change": {
+   "angle_step": 45
+  }
+ },
+ {
+  "id": "tangent-t1-s02",
+  "options": {
+   "angle_step": 30,
+   "tries": 3,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "prebuffer": true
+  },
+  "change": {
+   "angle_step": 30
+  }
+ },
+ {
+  "id": "tangent-t1-s03",
+  "options": {
+   "angle_step": 15,
+   "tries": 3,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "prebuffer": true
+  },
+  "change": {
+   "angle_step": 15
+  }
+ },
+ {
+  "id": "tangent-t1-s04",
+  "options": {
+   "tries": 3,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "prebuffer": true
+  },
+  "change": {
+   "angle_step": "free"
+  }
+ },
+ {
+  "id": "tangent-t1-s05",
+  "options": {
+   "angle_step": 90,
+   "tries": 2,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "prebuffer": true
+  },
+  "change": {
+   "tries": 2
+  }
+ },
+ {
+  "id": "tangent-t1-s06",
+  "options": {
+   "angle_step": 90,
+   "tries": 4,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "prebuffer": true
+  },
+  "change": {
+   "tries": 4
+  }
+ },
+ {
+  "id": "tangent-t1-s07",
+  "options": {
+   "angle_step": 90,
+   "tries": 5,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "prebuffer": true
+  },
+  "change": {
+   "tries": 5
+  }
+ },
+ {
+  "id": "tangent-t1-s08",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "prebuffer": true,
+   "transpose": true
+  },
+  "change": {
+   "transpose": true
+  }
+ },
+ {
+  "id": "tangent-t1-s09",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "b_frac": 0.05,
+   "sp_expl_frac": 0.9,
+   "prebuffer": true
+  },
+  "change": {
+   "b_frac": 0.05
+  }
+ },
+ {
+  "id": "tangent-t1-s10",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.8,
+   "prebuffer": true
+  },
+  "change": {
+   "sp_expl_frac": 0.8
+  }
+ },
+ {
+  "id": "tangent-t1-j01",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "b_frac": 0.05,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.9,
+   "pairs": true,
+   "prebuffer": false,
+   "tile_frac": 0.35
+  },
+  "values": {
+   "angle_step": 90,
+   "tries": 3,
+   "b_frac": 0.05,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.9,
+   "pairs": true,
+   "prebuffer": false,
+   "transpose": false,
+   "tile_frac": 0.35
+  }
+ },
+ {
+  "id": "tangent-t1-j02",
+  "options": {
+   "angle_step": 15,
+   "tries": 2,
+   "b_frac": 0.03,
+   "sp_expl_frac": 0.97,
+   "pairs": true,
+   "prebuffer": true,
+   "tile_frac": 0.2
+  },
+  "values": {
+   "angle_step": 15,
+   "tries": 2,
+   "b_frac": 0.03,
+   "sp_expl_frac": 0.97,
+   "start_ratio": 0.8,
+   "pairs": true,
+   "prebuffer": true,
+   "transpose": false,
+   "tile_frac": 0.2
+  }
+ },
+ {
+  "id": "tangent-t1-j03",
+  "options": {
+   "angle_step": 45,
+   "tries": 4,
+   "b_frac": 0.01,
+   "sp_expl_frac": 0.85,
+   "start_ratio": 0.9,
+   "prebuffer": false,
+   "transpose": true,
+   "tile_frac": 0.2
+  },
+  "values": {
+   "angle_step": 45,
+   "tries": 4,
+   "b_frac": 0.01,
+   "sp_expl_frac": 0.85,
+   "start_ratio": 0.9,
+   "pairs": false,
+   "prebuffer": false,
+   "transpose": true,
+   "tile_frac": 0.2
+  }
+ },
+ {
+  "id": "tangent-t1-j04",
+  "options": {
+   "angle_step": 5,
+   "tries": 3,
+   "b_frac": 0.03,
+   "sp_expl_frac": 0.8,
+   "start_ratio": 0.7,
+   "prebuffer": false,
+   "transpose": true
+  },
+  "values": {
+   "angle_step": 5,
+   "tries": 3,
+   "b_frac": 0.03,
+   "sp_expl_frac": 0.8,
+   "start_ratio": 0.7,
+   "pairs": false,
+   "prebuffer": false,
+   "transpose": true,
+   "tile_frac": 0.0
+  }
+ },
+ {
+  "id": "tangent-t1-j05",
+  "options": {
+   "angle_step": 60,
+   "tries": 3,
+   "b_frac": 0.1,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7,
+   "pairs": true,
+   "prebuffer": false,
+   "tile_frac": 0.2
+  },
+  "values": {
+   "angle_step": 60,
+   "tries": 3,
+   "b_frac": 0.1,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7,
+   "pairs": true,
+   "prebuffer": false,
+   "transpose": false,
+   "tile_frac": 0.2
+  }
+ },
+ {
+  "id": "tangent-t1-j06",
+  "options": {
+   "angle_step": 10,
+   "tries": 5,
+   "b_frac": 0.07,
+   "sp_expl_frac": 0.95,
+   "start_ratio": 0.95,
+   "prebuffer": false,
+   "tile_frac": 0.2
+  },
+  "values": {
+   "angle_step": 10,
+   "tries": 5,
+   "b_frac": 0.07,
+   "sp_expl_frac": 0.95,
+   "start_ratio": 0.95,
+   "pairs": false,
+   "prebuffer": false,
+   "transpose": false,
+   "tile_frac": 0.2
+  }
+ },
+ {
+  "id": "tangent-t1-j07",
+  "options": {
+   "angle_step": 30,
+   "tries": 4,
+   "b_frac": 0.05,
+   "sp_expl_frac": 0.7,
+   "start_ratio": 0.85,
+   "prebuffer": false,
+   "tile_frac": 0.2
+  },
+  "values": {
+   "angle_step": 30,
+   "tries": 4,
+   "b_frac": 0.05,
+   "sp_expl_frac": 0.7,
+   "start_ratio": 0.85,
+   "pairs": false,
+   "prebuffer": false,
+   "transpose": false,
+   "tile_frac": 0.2
+  }
+ },
+ {
+  "id": "tangent-t1-j08",
+  "options": {
+   "tries": 2,
+   "b_frac": 0.01,
+   "sp_expl_frac": 0.95,
+   "start_ratio": 0.85,
+   "prebuffer": true,
+   "transpose": true
+  },
+  "values": {
+   "angle_step": "free",
+   "tries": 2,
+   "b_frac": 0.01,
+   "sp_expl_frac": 0.95,
+   "start_ratio": 0.85,
+   "pairs": false,
+   "prebuffer": true,
+   "transpose": true,
+   "tile_frac": 0.0
+  }
+ },
+ {
+  "id": "tangent-t1-j09",
+  "options": {
+   "angle_step": 90,
+   "tries": 5,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.97,
+   "start_ratio": 0.7,
+   "prebuffer": true,
+   "tile_frac": 0.35
+  },
+  "values": {
+   "angle_step": 90,
+   "tries": 5,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.97,
+   "start_ratio": 0.7,
+   "pairs": false,
+   "prebuffer": true,
+   "transpose": false,
+   "tile_frac": 0.35
+  }
+ },
+ {
+  "id": "tangent-t1-j10",
+  "options": {
+   "angle_step": 20,
+   "tries": 4,
+   "b_frac": 0.1,
+   "sp_expl_frac": 0.85,
+   "start_ratio": 0.95,
+   "pairs": true,
+   "prebuffer": true,
+   "transpose": true,
+   "tile_frac": 0.35
+  },
+  "values": {
+   "angle_step": 20,
+   "tries": 4,
+   "b_frac": 0.1,
+   "sp_expl_frac": 0.85,
+   "start_ratio": 0.95,
+   "pairs": true,
+   "prebuffer": true,
+   "transpose": true,
+   "tile_frac": 0.35
+  }
+ },
+ {
+  "id": "tangent-t1-j11",
+  "options": {
+   "angle_step": 45,
+   "tries": 2,
+   "b_frac": 0.07,
+   "sp_expl_frac": 0.8,
+   "prebuffer": false,
+   "tile_frac": 0.35
+  },
+  "values": {
+   "angle_step": 45,
+   "tries": 2,
+   "b_frac": 0.07,
+   "sp_expl_frac": 0.8,
+   "start_ratio": 0.8,
+   "pairs": false,
+   "prebuffer": false,
+   "transpose": false,
+   "tile_frac": 0.35
+  }
+ },
+ {
+  "id": "tangent-t1-j12",
+  "options": {
+   "angle_step": 5,
+   "tries": 4,
+   "b_frac": 0.05,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.9,
+   "pairs": true,
+   "prebuffer": false,
+   "tile_frac": 0.35
+  },
+  "values": {
+   "angle_step": 5,
+   "tries": 4,
+   "b_frac": 0.05,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.9,
+   "pairs": true,
+   "prebuffer": false,
+   "transpose": false,
+   "tile_frac": 0.35
+  }
+ },
+ {
+  "id": "tangent-t1-j13",
+  "options": {
+   "angle_step": 60,
+   "tries": 3,
+   "b_frac": 0.01,
+   "sp_expl_frac": 0.97,
+   "pairs": true,
+   "prebuffer": false,
+   "tile_frac": 0.2
+  },
+  "values": {
+   "angle_step": 60,
+   "tries": 3,
+   "b_frac": 0.01,
+   "sp_expl_frac": 0.97,
+   "start_ratio": 0.8,
+   "pairs": true,
+   "prebuffer": false,
+   "transpose": false,
+   "tile_frac": 0.2
+  }
+ },
+ {
+  "id": "tangent-t1-j14",
+  "options": {
+   "angle_step": 15,
+   "tries": 3,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.7,
+   "start_ratio": 0.9,
+   "pairs": true,
+   "prebuffer": true,
+   "transpose": true,
+   "tile_frac": 0.35
+  },
+  "values": {
+   "angle_step": 15,
+   "tries": 3,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.7,
+   "start_ratio": 0.9,
+   "pairs": true,
+   "prebuffer": true,
+   "transpose": true,
+   "tile_frac": 0.35
+  }
+ },
+ {
+  "id": "tangent-t1-j15",
+  "options": {
+   "angle_step": 30,
+   "tries": 5,
+   "b_frac": 0.1,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7,
+   "pairs": true,
+   "prebuffer": true,
+   "transpose": true,
+   "tile_frac": 0.2
+  },
+  "values": {
+   "angle_step": 30,
+   "tries": 5,
+   "b_frac": 0.1,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7,
+   "pairs": true,
+   "prebuffer": true,
+   "transpose": true,
+   "tile_frac": 0.2
+  }
+ },
+ {
+  "id": "tangent-t1-j16",
+  "options": {
+   "tries": 4,
+   "b_frac": 0.07,
+   "sp_expl_frac": 0.97,
+   "start_ratio": 0.7,
+   "prebuffer": true
+  },
+  "values": {
+   "angle_step": "free",
+   "tries": 4,
+   "b_frac": 0.07,
+   "sp_expl_frac": 0.97,
+   "start_ratio": 0.7,
+   "pairs": false,
+   "prebuffer": true,
+   "transpose": false,
+   "tile_frac": 0.0
+  }
+ }
+]
