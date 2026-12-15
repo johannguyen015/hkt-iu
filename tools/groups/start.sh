@@ -38,7 +38,8 @@ slots=${G25_SLOTS:-$(( cores / 2 ))}
 extra=()
 [ -n "${G25_MAX_HOURS:-}" ] && extra+=(--max-hours "$G25_MAX_HOURS")
 [ -n "${G25_TIME:-}" ] && extra+=(--time "$G25_TIME")
-[ -n "${G25_HOST:-}" ] && extra+=(--host "$G25_HOST")
+host=${G25_HOST:-$(hostname)-s${shard%/*}}  # one label per machine and shard
+extra+=(--host "$host")
 mkdir -p "$out"
 echo "g25: group=$group mode=$mode shard=$shard slots=$slots cores=$cores out=$out commit=$(git rev-parse --short HEAD)"
 
