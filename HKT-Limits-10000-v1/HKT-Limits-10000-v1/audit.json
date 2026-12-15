@@ -1,0 +1,152 @@
+{
+  "index_sha256": "057f4a83ea8168cdbd4eb39d95eb349dbe285927664fe8e8fe8ad55430724b80",
+  "references": 14000,
+  "all": {
+    "total": 10000,
+    "pairs": 765,
+    "vertex_levels": 254,
+    "families": {
+      "circles": 600,
+      "concave": 1200,
+      "garment": 3400,
+      "irregular": 900,
+      "long": 600,
+      "max_mixed": 600,
+      "max_polygon": 600,
+      "max_vertices": 100,
+      "mixed": 1800,
+      "oversize": 100,
+      "tangent": 100
+    },
+    "max_types_and_pieces": 1506,
+    "max_types": 1572,
+    "max_pieces": 1737,
+    "has_256": 705,
+    "mixed": 2600,
+    "zero_proven": 100,
+    "cap_min_median_max": [
+      1,
+      16.0,
+      84
+    ],
+    "cap_bins_upper_inclusive": {
+      "1": 190,
+      "5": 1557,
+      "12": 2468,
+      "24": 2451,
+      "44": 2167,
+      "100": 1167
+    }
+  },
+  "train": {
+    "total": 7000,
+    "pairs": 765,
+    "vertex_levels": 254,
+    "families": {
+      "circles": 420,
+      "concave": 840,
+      "garment": 2380,
+      "irregular": 630,
+      "long": 420,
+      "max_mixed": 420,
+      "max_polygon": 420,
+      "max_vertices": 70,
+      "mixed": 1260,
+      "oversize": 70,
+      "tangent": 70
+    },
+    "max_types_and_pieces": 1054,
+    "max_types": 1100,
+    "max_pieces": 1215,
+    "has_256": 491,
+    "mixed": 1820,
+    "zero_proven": 70,
+    "cap_min_median_max": [
+      1,
+      16.0,
+      84
+    ],
+    "cap_bins_upper_inclusive": {
+      "1": 117,
+      "5": 1118,
+      "12": 1677,
+      "24": 1735,
+      "44": 1535,
+      "100": 818
+    }
+  },
+  "val": {
+    "total": 1500,
+    "pairs": 765,
+    "vertex_levels": 254,
+    "families": {
+      "circles": 90,
+      "concave": 180,
+      "garment": 510,
+      "irregular": 135,
+      "long": 90,
+      "max_mixed": 90,
+      "max_polygon": 90,
+      "max_vertices": 15,
+      "mixed": 270,
+      "oversize": 15,
+      "tangent": 15
+    },
+    "max_types_and_pieces": 226,
+    "max_types": 236,
+    "max_pieces": 259,
+    "has_256": 107,
+    "mixed": 390,
+    "zero_proven": 15,
+    "cap_min_median_max": [
+      1,
+      16.0,
+      80
+    ],
+    "cap_bins_upper_inclusive": {
+      "1": 37,
+      "5": 215,
+      "12": 396,
+      "24": 360,
+      "44": 319,
+      "100": 173
+    }
+  },
+  "test": {
+    "total": 1500,
+    "pairs": 765,
+    "vertex_levels": 254,
+    "families": {
+      "circles": 90,
+      "concave": 180,
+      "garment": 510,
+      "irregular": 135,
+      "long": 90,
+      "max_mixed": 90,
+      "max_polygon": 90,
+      "max_vertices": 15,
+      "mixed": 270,
+      "oversize": 15,
+      "tangent": 15
+    },
+    "max_types_and_pieces": 226,
+    "max_types": 236,
+    "max_pieces": 263,
+    "has_256": 107,
+    "mixed": 390,
+    "zero_proven": 15,
+    "cap_min_median_max": [
+      1,
+      15.0,
+      83
+    ],
+    "cap_bins_upper_inclusive": {
+      "1": 36,
+      "5": 224,
+      "12": 395,
+      "24": 356,
+      "44": 313,
+      "100": 176
+    }
+  }
+}
