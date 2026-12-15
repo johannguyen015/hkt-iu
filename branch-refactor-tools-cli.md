@@ -25,6 +25,7 @@ Tách từ `main` (48ece24) ngày 15/12/2026, làm trong worktree `wt_tools-cli/
   - `solveJson` bắt exception của chiến lược. Hằng số mới trong `[run]`: `min_time_s`, `exit_margin_s`, `soft_margin_s`, `fallback_min_s`, `fallback_max_s`, `fallback_share`.
   - Lưu ý: chiến lược nhận ít thời gian hơn trước khoảng 1–2 s (dự phòng) + 1 s (lề) + thời gian khởi động tiến trình con, nên kết quả ở cùng `--time` có thể khác bản cũ một chút; code chiến lược không đổi.
   - Test `tests/test_cli.py` (29 test, gồm ngắt cứng có tiến trình cháu, crash). Kiểm: pytest 131 đạt, ruff sạch.
+- Phase 4 (15/12): lệnh `python -m nesting_core subset <thư mục dữ liệu> --sizes ... --out <thư mục>` bọc `tools/subsets/pick_subsets.py`; ghi `<out>/eval<size>.txt` (định dạng `configs/eval*.txt`, dùng làm `"files"` trong `stages.json`), không ghi đè danh sách đã có (mã 2), thư mục / kích thước sai (mã 3); đọc mọi `*.json` của thư mục (để dùng được cả `data/gen`). Chạy lại trên `data/raw` với seed 0: ra đúng `configs/eval20/100/500.txt` hiện có (0 dòng khác, 429 s). Test `tests/test_subset.py` (4 test).
 
 ## Kế hoạch phase 2 (chờ duyệt)
 

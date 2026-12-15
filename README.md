@@ -62,6 +62,7 @@ Lời giải xuất ra luôn đi qua checker; lỗi thì lùi về tham lam B, r
 | `run` | Giải một đề với `--strategy`, `--engine`, `--opt`, `--optimizer`, `--time` |
 | `solve` | Giải một đề theo `configs/final_config.json` hoặc `--config` |
 | `gen` | Sinh đề thử trong giới hạn của cuộc thi |
+| `subset` | Chọn tập file đại diện theo đặc trưng, ghi danh sách file |
 | `optimize` | Chạy riêng GA / SA trên thứ tự và góc xoay |
 
 ### `run`
@@ -92,6 +93,14 @@ uv run python -m nesting_core optimize input.json --target cluster --optimizer g
 ```
 
 `--target order` tìm thứ tự mảnh và góc, chấm bằng tham lam B trên cả tấm; `--target cluster` chấm bằng cách dựng và lát một cluster (như `tiling_a` / `hybrid`).
+
+### `subset`
+
+```bash
+uv run python -m nesting_core subset data/raw --sizes 20 100 500 --out results/subsets
+```
+
+Ghi `<out>/eval<size>.txt` (mỗi dòng một tên file, giống `configs/eval*.txt`; các tập lồng nhau) và in khoảng cách KS của từng đặc trưng. Dùng được trực tiếp làm `"files"` trong `configs/labels/stages.json` (đường dẫn tính từ gốc repo; muốn máy hàng đợi đọc được thì chép vào `configs/` và đẩy lên). Không ghi đè danh sách đã có.
 
 ### `gen`
 
@@ -146,7 +155,7 @@ Engine version hiện tại: `003`. Đổi hành vi xếp thì tăng version tư
 uv run python tools/gen/gen_instances.py --count 3000 --out data/gen --seed 0
 
 # Chọn tập file đại diện theo đặc trưng
-uv run --group tools python tools/subsets/pick_subsets.py data/raw --sizes 20 100 500
+uv run python -m nesting_core subset data/raw --sizes 20 100 500 --out results/subsets
 uv run --group tools python tools/subsets/nest_subsets.py data/raw --small configs/eval20.txt --big configs/eval100.txt --sizes 40 60 80
 
 # Dò tham số bằng Optuna
