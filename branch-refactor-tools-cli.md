@@ -10,4 +10,66 @@ Tách từ `main` (48ece24) ngày 15/12/2026, làm trong worktree `wt_tools-cli/
 
 ## Đã làm / đã kiểm
 
-Chưa sửa code.
+- Phase 1 (15/12): khảo sát phụ thuộc, lập danh sách dưới đây. Chưa sửa code.
+
+## Kế hoạch phase 2 (chờ duyệt)
+
+### A. Chuyển (đời sau còn dùng)
+
+| Hiện tại | Đích | Bằng chứng / việc đi kèm |
+|---|---|---|
+| `infra/label_queue.py` | `tools/queue/` | gọi bởi `.github/workflows/bench.yml`, `infra/label_remote.sh`, `label_drain.py`, `label_poses.py`, `tests/test_label_queue.py`, `scripts/gen_report.py` |
+| `infra/label_drain.py`, `label_poses.py`, `label_remote.sh` | `tools/queue/` | vận hành hàng đợi; `label_poses` dựng lại bố cục từ tag |
+| `tools/collect_tag_results.py` | `tools/queue/` | gom kết quả từ tag |
+| `nesting_core/bench.py`: `hostInfo`, `gitCommit`, `runOne`, `safeRunOne`, `_appendRow` | `tools/queue/runner.py` | `label_queue.py:350`. Giữ biến `BENCH_SAVE_DIR`, `BENCH_FILE` (chain `warm_dir` đọc `BENCH_FILE`), `BENCH_HOST`. `gitCommit` đổi danh sách thư mục kiểm "dirty": `nesting_core`, `tools`, `pyproject.toml` |
+| `nesting_core/bench.py`: `listFiles` | `tools/tune/tune.py` | `tools/optuna/tune.py:17` |
+| `tools/optuna/tune.py` | `tools/tune/tune.py` | giữ chức năng |
+| `tools/gen_instances.py` | `tools/gen/` | `__main__.py` (`gen`), `label_queue.ensureGenerated`; sửa `ROOT` (thêm 1 cấp) |
+| `tools/pick_subsets.py`, `nest_subsets.py` | `tools/subsets/` | `nest_subsets` import `pick_subsets` |
+| `tools/data/features.py` | `tools/subsets/features.py` | `pick_subsets.py:18`, `tests/test_features.py` |
+
+Lưu ý: `tools/queue` trùng tên module chuẩn `queue`. Không script nào được thêm thư mục `tools/` vào `sys.path` (chỉ thêm gốc repo hoặc đúng thư mục con).
+
+### B. Xóa
+
+| File | Vì sao bỏ được |
+|---|---|
+| `nesting_core/bench.py` (sau khi chuyển phần A) và lệnh `bench` | ghi CSV đời đầu; `run_combos`, `race`, `summarize_combos` là người dùng còn lại, đều bị xóa |
+| `nesting_core/combo.py` | chỉ `solve.py`, `bench.py`, `scripts/race.py`, `infra/{combo_queue,list_combos,run_combos,migrate}` và `test_combo` dùng |
+| `scripts/` toàn bộ: `race`, `race_rank`, `race_store`, `notebook_runner`, `collect_results`, `sync_results`, `migrate_results_paths`, `fetch_bench`, `merge_bench`, `hard9_summary`, `gen_report`, `engine_smoke`, `make_demo_cases` | chỉ gọi nhau, gọi combo/bench, hoặc script một lần |
+| `infra/run_combos`, `combo_queue`, `list_combos`, `summarize_combos` | bảng tổ hợp CSV |
+| `infra/label_collect.py` | gộp CSV của các máy; `collect_tag_results` thay thế; không file nào import |
+| `tools/generate_data.py`, `tools/build_features.py`, `.github/workflows/generate.yml` | sinh dữ liệu train |
+| `.github/workflows/combos.yml`, `docs/chay-to-hop.md`, `configs/combos154.txt` | đua tổ hợp |
+| `tests/test_race.py`, `tests/test_combo.py`, `test_parse_options` trong `test_strategies.py` | test cho code bị xóa |
+| `configs/long_config.json`, `solve --long`, `solve --code` (cần duyệt) | `--code` cần combo; long mode 600 s chỉ `generate_data` dùng |
+
+### C. Sửa
+
+- `nesting_core/solve.py`: bỏ combo / switches; cấu hình mặc định đọc `configs/final_config.json` (đề xuất dưới).
+- `nesting_core/__main__.py`: bỏ `bench`, đường dẫn `gen`.
+- `constants.toml`: bỏ `[switches]`, `[data]`, `run.long_time_limit_s`; sửa ghi chú đường dẫn. Giữ `[ml]` (tune dùng).
+- `bench.yml`, `label_remote.sh`: đường dẫn `tools/queue/`.
+- `README.md`, `docs/ket-qua-theo-tag.md`, `docs/labels-configs.md`, `docs/ma-to-hop.md` (ghi chú đầu file: tài liệu để đọc kết quả cũ, code sinh ra đã xóa).
+- `tests/`: sửa import của `test_label_queue`, `test_features`; thêm test đọc 12 case `tests/demo_cases/`.
+- Data: xóa `data/processed`, `data/best_solutions`; xử lý hai CSV trong `data/label_results`.
+- `pyproject.toml`: `pyarrow` chỉ `generate_data` dùng (đề xuất bỏ, cần duyệt).
+
+### D. Giữ nguyên
+
+`engine/`, mọi file trong `strategies/`, `optimize/` (lệnh `optimize`), `checker.py`, `check.py`, `preprocess.py`, `pairing.py`, `output.py`, `registry.py`, `app/`, `docs/ma-to-hop.md`, các ghi chú `docs/branch-exp-*`, `handoff-kick-split.md`, `split-notes.md`, mọi `configs/*.txt` còn lại, `configs/labels/`, `configs/top5_strip.json`.
+
+## Cấu hình mặc định đề xuất cho `solve` (cần duyệt)
+
+`strip` với `{"angle_step": 90, "tries": 3, "prebuffer": true, "b_frac": 0.02, "sp_expl_frac": 0.9}` (config g25, engine e003, strategy s009 = mã hiện tại), `time_limit` 100 s.
+
+So trên cùng 600 file tune600, 4 vCPU, chạy 110 s, kết quả có vị trí mảnh trong `results_all` (WA tổng càng nhỏ càng tốt):
+
+| Config | WA tổng (triệu mm²) | n/n_max TB | Số file hơn / kém g25 |
+|---|---:|---:|---|
+| g25 (strip) | 1600,15 | 0,7673 | – |
+| p03 (par_strip) | 1600,92 | 0,7672 | 21 / 45 |
+| h06 (strip) | 1605,79 | 0,7662 | 15 / 36 |
+| g24 (strip) | 1622,71 | 0,7628 | 10 / 64 |
+
+Chưa có số đo có vị trí mảnh trên máy nhiều hơn 4 vCPU.
