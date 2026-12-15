@@ -103,3 +103,8 @@ Chưa có số đo có vị trí mảnh trên máy nhiều hơn 4 vCPU.
 - Tham chiếu còn sót, đã sửa: link `docs/chay-to-hop.md` trong README. Còn lại chỉ ở file lưu trữ (`docs/ma-to-hop.md` ghi chú lưu trữ, `branch-refactor-tools-cli.md` lịch sử phase 1) và `configs/labels/stages.json` (ghi chú cũ về combo, không phải đường dẫn chạy).
 - Vượt giờ trên Windows: `strip` 15,45 s / `par_strip` 16,55 s / `portfolio` bị kill ở 19,73 s với `--time 20`: không vượt giờ.
 - Lỗi lệnh sai: xem `tests/test_cli.py` (mã 2, 3, thông báo có gợi ý tên).
+
+## Phát hiện khi rà lại (15/12 12:20) – chưa sửa, chờ quyết định
+
+- **Vượt `--time` khi tính cả lệnh** (đính chính kết luận phase 5, vốn chỉ đọc dòng `time=`): `portfolio --time 20` mất 20,64 s, `--time 8` mất 8,50 s (đo từ ngoài lệnh `uv run ...`). Thời gian trước `T0` (khởi động `uv`, Python, `nesting_core/__init__` nạp checker) không được tính.
+- **`--time` ngắn làm kết quả `strip` kém đi:** `set_000000`, 20 s: `main` cũ n=28, nhánh n=23 (mỗi bên đo 1 lần); 10 s: `main` cũ n=0, nhánh n=1 (chỉ bản dự phòng, strip kết thúc sớm ở 2,8 s).
