@@ -95,3 +95,11 @@ Chưa có số đo có vị trí mảnh trên máy nhiều hơn 4 vCPU.
 2. Bỏ `solve --code`, `solve --long`, `configs/long_config.json`: đồng ý. `--time` không có trần: người chạy đặt bao lâu cũng được, nhưng thời gian chạy thực bắt buộc ≤ `--time` (dùng để đo hiệu năng ở một mức thời gian cố định).
 3. Xóa `infra/label_collect.py`: đồng ý.
 4. Bỏ `pyarrow`: đồng ý.
+
+## Phase 5: rà soát (15/12)
+
+- Diff `main..HEAD`: không đổi `engine/`, `optimize/`, `checker.py`, `preprocess.py`, `pairing.py`, `output.py`, `geometry.py` (0 dòng). Trong `strategies/` chỉ đổi docstring `best_of.py` và thêm một dòng báo tiến độ trong `strip.py` (không đổi kết quả).
+- Kết quả trước/sau: `greedy_b` (cùng cấu hình mặc định, 6 s) trên `set_000000` và `set_000130`: n và WA trùng từng chữ số (15 / 5236075.337; 3 / 8370380.2163), hợp lệ. Chiến lược `strip` phụ thuộc thời gian (sparrow), nên không so từng số được; cần so theo bộ file có lặp lại nhiều lần (chưa làm).
+- Tham chiếu còn sót, đã sửa: link `docs/chay-to-hop.md` trong README. Còn lại chỉ ở file lưu trữ (`docs/ma-to-hop.md` ghi chú lưu trữ, `branch-refactor-tools-cli.md` lịch sử phase 1) và `configs/labels/stages.json` (ghi chú cũ về combo, không phải đường dẫn chạy).
+- Vượt giờ trên Windows: `strip` 15,45 s / `par_strip` 16,55 s / `portfolio` bị kill ở 19,73 s với `--time 20`: không vượt giờ.
+- Lỗi lệnh sai: xem `tests/test_cli.py` (mã 2, 3, thông báo có gợi ý tên).

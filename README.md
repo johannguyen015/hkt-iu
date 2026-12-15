@@ -222,7 +222,7 @@ uv run ruff check
 
 ## Tài liệu
 
-- [Mã tổ hợp](docs/ma-to-hop.md), [đua tổ hợp](docs/chay-to-hop.md)
+- [Mã tổ hợp](docs/ma-to-hop.md)
 - [Các cấu hình lấy nhãn](docs/labels-configs.md), [kết quả theo tag](docs/ket-qua-theo-tag.md)
 - `docs/branch-exp-*.md`: ghi chú và kết quả của từng nhánh thí nghiệm
 - [Ghi chú tổ chức lại theo CLI](docs/split-notes.md)
