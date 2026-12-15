@@ -1,0 +1,114 @@
+# g25 tuning of one group / one tier on GitHub Actions (tools/groups/run_group.py). No tags, no commits:
+# every machine uploads its CSV as an artifact. A round stops taking tests after max_hours; when units are left,
+# the last job starts the next round itself, which first downloads the CSVs of the previous round (so finished
+# units are skipped) and uploads the merged CSVs again. The last round's artifacts therefore hold everything.
+#   gh workflow run group.yml -R tuongvii2327/hkt-iu --ref feat/groups-g25 -f group=mixed -f tier=t1 -f machines=40
+#   gh run download <run id> -R tuongvii2327/hkt-iu -p "g25-mixed-t1-*" -D results_g25/actions
+# GitHub dispatches a workflow only when this file also exists on the default branch (main).
+name: Group g25 tuning
+
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        description: mixed / irregular / max_mixed / tangent
+        default: mixed
+      tier:
+        description: t0 / t1 / t2 / t3 / val / test
+        default: t1
+      machines:
+        description: Parallel jobs (= shards)
+        default: "40"
+      slots:
+        description: Tests at once per machine (each test uses 2 threads)
+        default: "1"
+      max_hours:
+        description: Start no test that would end later than this (jobs die at 6 h)
+        default: "5.4"
+      round:
+        description: Round number (set by the chain)
+        default: "1"
+      prev_run:
+        description: Run id of the previous round (set by the chain)
+        default: ""
+      chain:
+        description: Start the next round when units are left
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      slots: ${{ steps.make.outputs.slots }}
+    steps:
+      - id: make
+        env:
+          N: ${{ inputs.machines }}
+        run: echo "slots=$(python3 -c 'import json, os; print(json.dumps(list(range(int(os.environ["N"])))))')" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        slot: ${{ fromJSON(needs.plan.outputs.slots) }}
+    env:
+      NAME: g25-${{ inputs.group }}-${{ inputs.tier }}-${{ matrix.slot }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - name: CSVs of the previous round
+        if: inputs.prev_run != ''
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: out
+          run-id: ${{ inputs.prev_run }}
+          github-token: ${{ github.token }}
+      - name: Run shard ${{ matrix.slot }}/${{ inputs.machines }}
+        run: |
+          code=0
+          uv run python -m tools.groups.run_group run --group "${{ inputs.group }}" --tier "${{ inputs.tier }}" \
+            --shard "${{ matrix.slot }}/${{ inputs.machines }}" --slots "${{ inputs.slots }}" --out out \
+            --max-hours "${{ inputs.max_hours }}" --host "gh_r${{ inputs.round }}_${{ matrix.slot }}" \
+            --remaining-file out/remaining.txt || code=$?
+          if [ "$code" -ne 0 ] && [ "$code" -ne 10 ]; then exit "$code"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.NAME }}
+          path: out/
+          retention-days: 30
+
+  next:
+    needs: run
+    if: always() && inputs.chain
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: g25-${{ inputs.group }}-${{ inputs.tier }}-*
+          path: all
+      - name: Start the next round when units are left
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          left=$(cat all/*/remaining.txt 2>/dev/null | awk '{s += $1} END {print s + 0}')
+          missing=$(( ${{ inputs.machines }} - $(ls all/*/remaining.txt 2>/dev/null | wc -l) ))
+          echo "units left: $left, machines without a report: $missing"
+          if [ "${{ inputs.round }}" -ge 10 ]; then echo "round 10 reached: stop the chain"; exit 0; fi
+          if [ "$left" -gt 0 ] || [ "$missing" -gt 0 ]; then
+            gh workflow run group.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+              -f group=${{ inputs.group }} -f tier=${{ inputs.tier }} -f machines=${{ inputs.machines }} \
+              -f slots=${{ inputs.slots }} -f max_hours=${{ inputs.max_hours }} \
+              -f round=$(( ${{ inputs.round }} + 1 )) -f prev_run=${{ github.run_id }} -f chain=true
+          fi
