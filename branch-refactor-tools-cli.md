@@ -10,7 +10,14 @@ Tách từ `main` (48ece24) ngày 15/12/2026, làm trong worktree `wt_tools-cli/
 
 ## Đã làm / đã kiểm
 
-- Phase 1 (15/12): khảo sát phụ thuộc, lập danh sách dưới đây. Chưa sửa code.
+- Phase 1 (15/12): khảo sát phụ thuộc, lập danh sách dưới đây.
+- Phase 2 (15/12): làm theo danh sách đã duyệt. Thư mục hàng đợi đặt tên `tools/jobqueue/` (không phải `tools/queue/`, tránh trùng module `queue` của Python, theo người dùng).
+  - Chuyển: `tools/gen/`, `tools/subsets/` (kèm `features.py`), `tools/tune/`, `tools/jobqueue/` (label_queue, label_drain, label_poses, label_remote.sh, collect_tag_results, `runner.py` = phần của `bench.py` mà hàng đợi gọi).
+  - Xóa: `scripts/`, `infra/`, `bench.py`, `combo.py`, `generate_data.py`, `build_features.py`, workflow `combos.yml`, `generate.yml`, `docs/chay-to-hop.md`, `configs/combos154.txt`, `configs/long_config.json`, `test_race.py`, `test_combo.py`, `data/processed`, `data/best_solutions`, `data/label_results`.
+  - `solve`: mặc định `configs/final_config.json` = strip g25, 100 s; bỏ `--code`, `--long`. `constants.toml`: bỏ `[switches]`, `[data]`, `long_time_limit_s`. Bỏ `pyarrow`.
+  - Thêm `tests/test_demo_cases.py` (checker trên 12 case).
+  - Hai CSV `data/label_results`: đối chiếu chặt, 877/877 dòng eval và 632/632 dòng hard9 đã có trong `results_all`, không bổ sung dòng nào; đã xóa.
+  - Kiểm: `uv run pytest` 102 đạt (89 cũ còn lại + 13 mới), `uv run ruff check` sạch.
 
 ## Kế hoạch phase 2 (chờ duyệt)
 

@@ -194,7 +194,6 @@ hkt-iu/
 |---|---|
 | `data/raw/` | 1000 file train của cuộc thi (`set_000000.json` → `set_000999.json`), lấy từ [miqua2308/ITHackathon](https://github.com/miqua2308/ITHackathon) |
 | `data/gen/` | 3000 đề tự sinh (`gen --count 3000 --seed 0`) và `index.csv` ghi họ đề, số mảnh |
-| `data/label_results/` | Bảng kết quả eval và hard9 |
 | `results/` | Sinh ra khi chạy, không commit |
 
 Không được tối ưu riêng cho 1000 file train: bộ chấm dùng đường viền hoặc khoảng giá trị khác.
