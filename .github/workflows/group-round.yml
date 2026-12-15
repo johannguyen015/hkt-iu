@@ -11,7 +11,8 @@ on:
       machines: {type: string, required: true}
       slots: {type: string, required: true}
       max_hours: {type: string, required: true}
-      round: {type: number, required: true}
+      round: {type: string, required: true}
+      prev_round: {type: string, required: true}
     outputs:
       left:
         description: Units left after this round (missing machine reports count as work left)
@@ -41,11 +42,11 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --frozen
       - name: CSVs of the previous round
-        if: inputs.round > 1
+        if: inputs.prev_round != '0'
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: g25-${{ inputs.group }}-${{ inputs.tier }}-r${{ inputs.round - 1 }}-${{ matrix.slot }}
+          name: g25-${{ inputs.group }}-${{ inputs.tier }}-r${{ inputs.prev_round }}-${{ matrix.slot }}
           path: out
       - name: Run shard ${{ matrix.slot }}/${{ inputs.machines }}
         run: |

@@ -78,7 +78,8 @@ jobs:
       machines: ${{ needs.setup.outputs.machines }}
       slots: ${{ needs.setup.outputs.slots }}
       max_hours: ${{ needs.setup.outputs.max_hours }}
-      round: 1
+      round: "1"
+      prev_round: "0"
 
   round2:
     needs: [setup, round1]
@@ -90,7 +91,8 @@ jobs:
       machines: ${{ needs.setup.outputs.machines }}
       slots: ${{ needs.setup.outputs.slots }}
       max_hours: ${{ needs.setup.outputs.max_hours }}
-      round: 2
+      round: "2"
+      prev_round: "1"
 
   round3:
     needs: [setup, round2]
@@ -102,7 +104,8 @@ jobs:
       machines: ${{ needs.setup.outputs.machines }}
       slots: ${{ needs.setup.outputs.slots }}
       max_hours: ${{ needs.setup.outputs.max_hours }}
-      round: 3
+      round: "3"
+      prev_round: "2"
 
   round4:
     needs: [setup, round3]
@@ -114,4 +117,5 @@ jobs:
       machines: ${{ needs.setup.outputs.machines }}
       slots: ${{ needs.setup.outputs.slots }}
       max_hours: ${{ needs.setup.outputs.max_hours }}
-      round: 4
+      round: "4"
+      prev_round: "3"
