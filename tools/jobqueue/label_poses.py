@@ -23,7 +23,7 @@ def resultMessages():
     cache = q.ROOT / "results" / ".tag_cache"
     if not cache.exists():
         subprocess.run(["git", "init", "--bare", "-q", str(cache)], check=True)
-    url = f"https://github.com/{q.REPO}.git"
+    url = f"https://github.com/{q.repo()}.git"
     subprocess.run(
         ["git", "-C", str(cache), "fetch", "-q", "--prune", "--no-tags", url, "+refs/tags/ld/*:refs/tags/ld/*"],
         check=True,

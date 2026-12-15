@@ -28,6 +28,7 @@ import gzip
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import time
@@ -39,7 +40,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-REPO = os.environ.get("LABEL_REPO", "tuongvii2327/hkt-iu")
+
+
+def originRepo(url=None):
+    """owner/name of a GitHub remote URL (default: the origin of this clone), "" when there is none."""
+    if url is None:
+        cmd = ["git", "-C", str(ROOT), "remote", "get-url", "origin"]
+        url = subprocess.run(cmd, capture_output=True, text=True, check=False).stdout
+    found = re.search(r"github\.com[:/]+([^/\s]+)/([^/\s]+?)(?:\.git)?/?\s*$", url)
+    return f"{found[1]}/{found[2]}" if found else ""
+
+
+# tags go to the repo this copy was cloned from; LABEL_REPO overrides it
+REPO = os.environ.get("LABEL_REPO") or originRepo()
+
+
+def repo():
+    if not REPO:
+        raise SystemExit("no GitHub origin in this folder: set LABEL_REPO=owner/name")
+    return REPO
+
+
 CORES_PER_SLOT = 4
 STALE_S = 3600.0  # a claim this much older than the time limit, with no result, is from a dead machine
 MARGIN_S = 300.0  # a unit starts only when it can end this long before the machine stops
@@ -152,7 +173,7 @@ def extraUnits(configs, stages):
 
 def listRefs(tries=30):
     """Claim and result tag names; retries for about 1 h when the network drops (sleep, Wi-Fi)."""
-    cmd = ["git", "ls-remote", "--tags", f"https://github.com/{REPO}.git", "refs/tags/lq/*", "refs/tags/ld/*"]
+    cmd = ["git", "ls-remote", "--tags", f"https://github.com/{repo()}.git", "refs/tags/lq/*", "refs/tags/ld/*"]
     for k in range(tries):
         try:
             out = subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=300).stdout
@@ -174,7 +195,7 @@ def _api(method, path, body=None):
     if not token:
         raise SystemExit("set LABEL_TOKEN (contents write on the label repo) to claim units")
     req = urllib.request.Request(
-        f"https://api.github.com/repos/{REPO}{path}",
+        f"https://api.github.com/repos/{repo()}{path}",
         data=json.dumps(body).encode() if body is not None else None,
         method=method,
         headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
@@ -486,7 +507,7 @@ def _claimMessages():
             "-q",
             "--prune",
             "--no-tags",
-            f"https://github.com/{REPO}.git",
+            f"https://github.com/{repo()}.git",
             "+refs/tags/lq/*:refs/tags/lq/*",
         ],
         check=True,

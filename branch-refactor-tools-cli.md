@@ -116,3 +116,10 @@ Chưa có số đo có vị trí mảnh trên máy nhiều hơn 4 vCPU.
 - File này: xóa bằng một commit trước khi gộp vào `main`.
 - Hàng đợi sau khi chuyển: chạy `label_queue.py work / status / machines` với GitHub giả (file JSON cục bộ, không tạo tag thật), config g25, 2 file: tạo 2 claim và 2 tag kết quả có bố cục, ghi CSV và lời giải, "all stages are done". `collect_tag_results.py` trên `results_all/_tags.git` ra 34 344 JSON, số file từng stage trùng `results_all/`.
 - Nguyên nhân chạy quá `--time` (chưa sửa): giờ được tính từ `T0` trong `__main__.py`, nhưng trước đó Python đã khởi động và nạp `nesting_core/__init__` (checker, numpy, shapely), tổng khoảng 0,8 s; lề `exit_margin_s` chỉ 0,5 s.
+
+## Repo của hàng đợi (15/12 12:33)
+
+- Tag tạo trên repo mà bản code được clone về (`origin`); `LABEL_REPO` ghi đè. Sửa `label_queue.py` (`originRepo`, `repo`), `label_drain.py`, `label_poses.py`, `label_remote.sh`, `bench.yml` (nhận biến `LABEL_REPO`; không bật lại Actions).
+- Hệ quả: `label_remote.sh` tải lẻ (Kaggle, Colab) phải đặt `LABEL_REPO`; fork muốn góp vào hàng đợi chính phải đặt biến repo `LABEL_REPO`.
+- Vượt `--time` và `strip` ở giới hạn ngắn: không sửa.
+- pytest 136 đạt, ruff sạch.

@@ -24,7 +24,7 @@ POLL_S = 30.0
 def openClaims(messages):
     """[(cfg, stem, attempt, machine, slot)] of claims with no result; messages caches tag sha -> message."""
     out = subprocess.run(
-        ["git", "ls-remote", "--tags", f"https://github.com/{q.REPO}.git", "refs/tags/lq/*", "refs/tags/ld/*"],
+        ["git", "ls-remote", "--tags", f"https://github.com/{q.repo()}.git", "refs/tags/lq/*", "refs/tags/ld/*"],
         capture_output=True,
         text=True,
         check=True,

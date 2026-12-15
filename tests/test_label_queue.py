@@ -59,3 +59,10 @@ def testPosesPackRoundTrip(tmp_path):
     path.write_text(q.json.dumps({"poses": poses}), encoding="utf-8")
     assert q.unpackPoses(q.packPoses(path)) == poses
     assert q.packPoses(tmp_path / "missing.json") is None
+
+
+def test_origin_repo_from_remote_url():
+    for url in ("https://github.com/a/b.git", "git@github.com:a/b.git", "https://x@github.com/a/b\n"):
+        assert q.originRepo(url) == "a/b"
+    assert q.originRepo("") == ""
+    assert q.originRepo("D:/some/local/repo") == ""

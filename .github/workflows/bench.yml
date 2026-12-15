@@ -1,9 +1,9 @@
 # This file is the label run (GitHub only dispatches workflows whose file name exists on main).
 # Every job is one machine of the shared queue (tools/jobqueue/label_queue.py): it claims (config, file) units through
 # GitHub tags, so no unit runs twice. A round lasts up to 5.4 h; the next round starts itself until all stages end.
-#   gh workflow run bench.yml -R <owner>/hkt-iu --ref main -f group=gh_main -f machines=20
-# In a fork (2nd/3rd account): add secret LABEL_TOKEN (fine-grained token, contents write on
-# tuongvii2327/hkt-iu) and use group=gh_b / gh_c, machines=5.
+#   gh workflow run bench.yml -R <owner>/<repo> --ref main -f group=gh_main -f machines=20
+# Tags go to the repo the run is in. To let a fork (2nd/3rd account) work on the main queue: set the repo variable
+# LABEL_REPO=owner/name, add secret LABEL_TOKEN (contents write on that repo) and use group=gh_b / gh_c, machines=5.
 name: Benchmark
 
 on:
@@ -65,6 +65,7 @@ jobs:
       - name: Work as ${{ inputs.group }}_r${{ inputs.round }}_${{ matrix.slot }}
         env:
           LABEL_TOKEN: ${{ secrets.LABEL_TOKEN || github.token }}
+          LABEL_REPO: ${{ vars.LABEL_REPO }}
           MAX_HOURS: ${{ inputs.max_hours }}
         run: |
           uv run python tools/jobqueue/label_queue.py work --machine "${{ inputs.group }}_r${{ inputs.round }}_${{ matrix.slot }}" \
