@@ -1,8 +1,0 @@
-{
-  "strategy": "portfolio",
-  "options": {
-    "b_options": {"optimizer": "ga_sa", "opt_frac": 0.7, "eval_cap_s": 60},
-    "cluster_options": {"optimizer": "ga_sa", "opt_frac": 0.7}
-  },
-  "time_limit": 600
-}
