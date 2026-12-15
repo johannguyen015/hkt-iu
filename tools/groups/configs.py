@@ -1,0 +1,176 @@
+"""Config generation for the tiered search: g25 baseline, one-parameter changes, joint quasi-random
+samples (scrambled Halton sequence: low-discrepancy like Sobol, so few configs still cover the space evenly),
+and neighbours of winning configs (small changes of 1-2 parameters).
+
+A space is {param: list of allowed values}. Every value list is ordered, so "neighbour" = one step
+left or right in that list. ANGLE_FREE means "no angle_step" (free rotation).
+"""
+
+import random
+
+ANGLE_FREE = "free"
+SP_DEFAULT = "default"  # leave the sparrow / strip default (option not written)
+
+G25 = {"angle_step": 90, "tries": 3, "prebuffer": True, "b_frac": 0.02, "sp_expl_frac": 0.9}
+
+# Group-specific extras (sp_* = sparrow knobs, see nesting_core/engine/sparrow.py). "sp_nc" sets both
+# sp_nc_dist and sp_nc_area (narrow concavity closing) to the same value.
+EXTRA_SPACE = {
+    "sp_small_step": [SP_DEFAULT, 45, 30, 15],
+    "sp_small_frac": [0.3, 0.1, 0.5],
+    "sp_poly_simpl_tolerance": [SP_DEFAULT, 0.0, 0.001, 0.005, 0.01],
+    "sp_nc": [SP_DEFAULT, 0.005, 0.01, 0.02],
+    "sp_iter_no_imprv_limit": [SP_DEFAULT, 200, 400, 800],
+}
+
+# Common space for every group (plan section 4). Group modules extend / narrow it.
+BASE_SPACE = {
+    "angle_step": [90, 60, 45, 30, 20, 15, 10, 5, ANGLE_FREE],
+    "tries": [2, 3, 4, 5],
+    "b_frac": [0.01, 0.02, 0.03, 0.05, 0.07, 0.1],
+    "sp_expl_frac": [0.7, 0.8, 0.85, 0.9, 0.95, 0.97],
+    "start_ratio": [0.7, 0.8, 0.85, 0.9, 0.95],
+    "pairs": [False, True],
+    "prebuffer": [True, False],
+    "transpose": [False, True],
+    "tile_frac": [0.0, 0.2, 0.35],
+}
+
+# value g25 uses for params it does not set (the strip.solve defaults)
+DEFAULTS = {"start_ratio": 0.8, "pairs": False, "transpose": False, "tile_frac": 0.0, "sp_small_frac": 0.3,
+            "sp_small_step": SP_DEFAULT, "sp_poly_simpl_tolerance": SP_DEFAULT, "sp_nc": SP_DEFAULT,
+            "sp_iter_no_imprv_limit": SP_DEFAULT}
+
+_PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53]
+
+
+def toOptions(values):
+    """Param values -> strip options: drop defaults so the option dict stays short, map ANGLE_FREE."""
+    opts = {}
+    for key, value in values.items():
+        if key == "angle_step":
+            if value != ANGLE_FREE:
+                opts[key] = value
+            continue
+        if value == SP_DEFAULT or (key in DEFAULTS and value == DEFAULTS[key]):
+            continue
+        if key == "sp_nc":
+            opts["sp_nc_dist"] = opts["sp_nc_area"] = value
+            continue
+        opts[key] = value
+    if "sp_small_frac" in opts and "sp_small_step" not in opts:
+        del opts["sp_small_frac"]  # small_frac does nothing without small_step
+    return opts
+
+
+def baseValues(space):
+    """g25 values for every param of the space (missing ones -> strip default, or the first allowed value)."""
+    out = {}
+    for key, allowed in space.items():
+        if key in G25:
+            out[key] = G25[key]
+        elif key in DEFAULTS:
+            out[key] = DEFAULTS[key]
+        else:
+            out[key] = allowed[0]
+    return out
+
+
+def baseline(group):
+    return {"id": f"{group}-g25", "options": dict(G25)}
+
+
+def singles(group, tier, space, picks=None):
+    """One config per (param, value != g25 value): change exactly one param. picks = {param: [values]} limits
+    which ones (default: every allowed value). Ids <group>-<tier>-sNN."""
+    base = baseValues(space)
+    out, k = [], 0
+    for key, allowed in (picks or space).items():
+        for value in allowed:
+            if value == base[key]:
+                continue
+            k += 1
+            values = dict(base, **{key: value})
+            out.append({"id": f"{group}-{tier}-s{k:02d}", "options": toOptions(values), "change": {key: value}})
+    return out
+
+
+def _halton(index, base, perm=None):
+    """index-th (1-based) element of the van der Corput sequence in `base`, in [0, 1). perm scrambles the digits
+    (perm[0] must stay 0): plain Halton points line up for large bases, scrambled ones do not."""
+    f, r = 1.0, 0.0
+    while index > 0:
+        f /= base
+        digit = index % base
+        r += f * (perm[digit] if perm else digit)
+        index //= base
+    return r
+
+
+def _digitPerm(base, seed):
+    """Fixed random permutation of 1..base-1 (0 stays 0) for one dimension."""
+    rest = list(range(1, base))
+    random.Random(seed * 1000 + base).shuffle(rest)
+    return [0] + rest
+
+
+def joint(group, tier, space, count, skip=0, seed=2026):
+    """`count` configs that set EVERY param at once from a Halton sequence (one prime base per param).
+    skip lets a later round draw fresh points. Ids <group>-<tier>-jNN."""
+    keys = list(space)
+    if len(keys) > len(_PRIMES):
+        raise ValueError("too many params for the prime table")
+    perms = [_digitPerm(_PRIMES[d], seed) for d in range(len(keys))]
+    out = []
+    for i in range(count):
+        values = {}
+        for d, key in enumerate(keys):
+            allowed = space[key]
+            u = _halton(skip + i + 1, _PRIMES[d], perms[d])
+            values[key] = allowed[min(int(u * len(allowed)), len(allowed) - 1)]
+        out.append({"id": f"{group}-{tier}-j{i + 1:02d}", "options": toOptions(values), "values": values})
+    return out
+
+
+def valuesOf(options, space):
+    """Back from strip options to full param values (inverse of toOptions, defaults filled in)."""
+    base = baseValues(space)
+    values = dict(base)
+    for key in space:
+        if key == "angle_step":
+            values[key] = options.get("angle_step", ANGLE_FREE)
+        elif key == "sp_nc":
+            values[key] = options.get("sp_nc_dist", SP_DEFAULT)
+        elif key in options:
+            values[key] = options[key]
+        elif key in DEFAULTS:
+            values[key] = DEFAULTS[key]
+    return values
+
+
+def neighbours(group, tier, parent, space, count, seed, max_changes=2):
+    """`count` distinct configs near parent: 1..max_changes params moved one step in their value list.
+    Ids <group>-<tier>-<parent short id>-nNN."""
+    rng = random.Random(seed)
+    base = valuesOf(parent["options"], space)
+    seen = {tuple(sorted(toOptions(base).items()))}
+    out, tries = [], 0
+    keys = [k for k in space if len(space[k]) > 1]
+    while len(out) < count and tries < count * 50:
+        tries += 1
+        values = dict(base)
+        for key in rng.sample(keys, rng.randint(1, min(max_changes, len(keys)))):
+            allowed = space[key]
+            i = allowed.index(values[key]) if values[key] in allowed else 0
+            j = i + rng.choice((-1, 1))
+            if j < 0 or j >= len(allowed):
+                j = i - (j - i)  # bounce at the ends
+            values[key] = allowed[max(0, min(j, len(allowed) - 1))]
+        sig = tuple(sorted(toOptions(values).items()))
+        if sig in seen:
+            continue
+        seen.add(sig)
+        short = parent["id"].split("-", 1)[-1]
+        out.append({"id": f"{group}-{tier}-{short}-n{len(out) + 1:02d}", "options": toOptions(values),
+                    "parent": parent["id"]})
+    return out
