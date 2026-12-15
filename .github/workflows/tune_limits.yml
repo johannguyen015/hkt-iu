@@ -1,0 +1,257 @@
+name: Tune Limits Dataset
+
+on:
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: Run smoke integration subset instead of full dataset
+        type: boolean
+        default: true
+      seconds:
+        description: Solver time budget per case (5-120 seconds)
+        type: string
+        default: "100"
+      max_parallel:
+        description: Maximum concurrent shard jobs (1-20)
+        type: string
+        default: "20"
+      round_config:
+        description: Path to round configuration JSON
+        type: string
+        default: "configs/tuning/limits_round.json"
+      shard_size:
+        description: Maximum pending tasks per shard
+        type: string
+        default: "50"
+      max_runner_hours:
+        description: Resource guard limit in solver-budget runner-hours
+        type: string
+        default: "250"
+      import_run_id:
+        description: Optional explicit workflow run ID to import compatible raw_results.jsonl from
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_pending: ${{ steps.plan.outputs.has_pending }}
+      max_parallel: ${{ steps.validate.outputs.max_parallel }}
+      round_id: ${{ steps.plan.outputs.round_id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --frozen
+
+      - name: Validate workflow inputs
+        id: validate
+        env:
+          INPUT_SECONDS: ${{ inputs.seconds }}
+          INPUT_MAX_PARALLEL: ${{ inputs.max_parallel }}
+          INPUT_SHARD_SIZE: ${{ inputs.shard_size }}
+          INPUT_MAX_RUNNER_HOURS: ${{ inputs.max_runner_hours }}
+        run: |
+          uv run --no-sync python - <<'PY'
+          import os
+          sec = float(os.environ["INPUT_SECONDS"])
+          mp = int(os.environ["INPUT_MAX_PARALLEL"])
+          ss = int(os.environ["INPUT_SHARD_SIZE"])
+          mrh = float(os.environ["INPUT_MAX_RUNNER_HOURS"])
+          if not (5.0 <= sec <= 120.0):
+              raise SystemExit(f"seconds must be in [5, 120], got {sec}")
+          if not (1 <= mp <= 20):
+              raise SystemExit(f"max_parallel must be in [1, 20], got {mp}")
+          if ss < 1:
+              raise SystemExit(f"shard_size must be >= 1, got {ss}")
+          if mrh <= 0:
+              raise SystemExit(f"max_runner_hours must be > 0, got {mrh}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"max_parallel={mp}\n")
+          PY
+
+      - name: Download explicit prior run results (if specified)
+        if: ${{ inputs.import_run_id != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMPORT_RUN_ID: ${{ inputs.import_run_id }}
+        run: |
+          mkdir -p /tmp/imported_run
+          gh run download "$IMPORT_RUN_ID" -R "$GITHUB_REPOSITORY" -n limits-report -D /tmp/imported_run
+          test -f /tmp/imported_run/raw_results.jsonl
+
+      - name: Generate immutable experiment plan
+        id: plan
+        env:
+          INPUT_SMOKE: ${{ inputs.smoke }}
+          INPUT_SECONDS: ${{ inputs.seconds }}
+          INPUT_MAX_PARALLEL: ${{ inputs.max_parallel }}
+          INPUT_ROUND_CONFIG: ${{ inputs.round_config }}
+          INPUT_SHARD_SIZE: ${{ inputs.shard_size }}
+          INPUT_MAX_RUNNER_HOURS: ${{ inputs.max_runner_hours }}
+          INPUT_IMPORT_RUN_ID: ${{ inputs.import_run_id }}
+        run: |
+          mkdir -p /tmp/plan
+          ARGS=(
+            --config "$INPUT_ROUND_CONFIG"
+            --seconds "$INPUT_SECONDS"
+            --cpu-budget 4
+            --shard-size "$INPUT_SHARD_SIZE"
+            --max-parallel "$INPUT_MAX_PARALLEL"
+            --max-runner-hours "$INPUT_MAX_RUNNER_HOURS"
+            --runner-profile "linux:4cpu"
+            --out /tmp/plan/manifest.json
+            --matrix-out /tmp/plan/matrix.json
+          )
+          if [ "$INPUT_SMOKE" = "true" ]; then
+            ARGS+=(--smoke)
+          fi
+          if [ -n "$INPUT_IMPORT_RUN_ID" ]; then
+            ARGS+=(--import-results /tmp/imported_run/raw_results.jsonl)
+          fi
+          uv run --no-sync python -m tools.tune.limits_bench plan "${ARGS[@]}"
+          uv run --no-sync python - <<'PY'
+          import json, os
+          manifest = json.loads(open("/tmp/plan/manifest.json", encoding="utf-8").read())
+          matrix = manifest["matrix"]
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"matrix={json.dumps(matrix)}\n")
+              fh.write(f"has_pending={'true' if len(matrix) > 0 else 'false'}\n")
+              fh.write(f"round_id={manifest['round_id']}\n")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: limits-plan-${{ github.run_id }}
+          path: /tmp/plan/manifest.json
+          retention-days: 90
+
+  run:
+    needs: plan
+    if: ${{ needs.plan.outputs.has_pending == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 310
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.max_parallel) }}
+      matrix:
+        shard_id: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --frozen
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: limits-plan-${{ github.run_id }}
+          path: /tmp/plan
+
+      - name: Verify manifest commit matches checkout
+        run: |
+          uv run --no-sync python - <<'PY'
+          import json, os
+          manifest = json.loads(open("/tmp/plan/manifest.json", encoding="utf-8").read())
+          expected = manifest.get("commit_sha")
+          actual = os.environ.get("GITHUB_SHA")
+          if expected and actual and expected != actual:
+              raise SystemExit(f"Commit mismatch: manifest={expected} vs checkout={actual}")
+          PY
+
+      - name: Execute shard ${{ matrix.shard_id }}
+        env:
+          NESTING_CPUS: "4"
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: |
+          mkdir -p /tmp/shard_out
+          uv run --no-sync python -m tools.tune.limits_bench run \
+            --manifest /tmp/plan/manifest.json \
+            --shard "${{ matrix.shard_id }}" \
+            --out-dir /tmp/shard_out
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: limits-shard-${{ github.run_id }}-a${{ github.run_attempt }}-${{ matrix.shard_id }}
+          path: /tmp/shard_out/
+          retention-days: 90
+
+  aggregate:
+    needs: [plan, run]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --frozen
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: limits-plan-${{ github.run_id }}
+          path: /tmp/plan
+
+      - name: Download all shard artifacts
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: limits-shard-${{ github.run_id }}-*
+          path: /tmp/shards
+          merge-multiple: true
+
+      - name: Aggregate results and generate reports
+        run: |
+          mkdir -p /tmp/shards /tmp/report
+          uv run --no-sync python -m tools.tune.limits_bench aggregate \
+            --manifest /tmp/plan/manifest.json \
+            --results-dir /tmp/shards \
+            --out-dir /tmp/report
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: limits-report
+          path: /tmp/report/
+          retention-days: 90
+          overwrite: true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: limits-report-a${{ github.run_attempt }}
+          path: /tmp/report/
+          retention-days: 90
+
+      - name: Enforce completeness and zero conflicts
+        run: |
+          uv run --no-sync python - <<'PY'
+          import json
+          cov = json.loads(open("/tmp/report/coverage.json", encoding="utf-8").read())
+          if not cov.get("complete"):
+              raise SystemExit(
+                  f"Incomplete or conflicting benchmark: completed={cov['completed_tasks']}/{cov['expected_tasks']}, "
+                  f"missing={cov['missing_count']}, conflicts={cov['conflicting_count']}, incompatible={cov['incompatible_count']}"
+              )
+          PY

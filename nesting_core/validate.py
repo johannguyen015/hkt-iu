@@ -4,6 +4,7 @@
     checkRunNeeds(strategy, options)  -> list of error texts (chain without SPARROW_BIN, ...)
     checkTime(seconds)                -> (errors, warnings)
     checkInput(raw)                   -> list of error texts, each one names the piece
+    impossibleCircleReason(raw)       -> reason text when a required circle cannot fit L x W, else None
 
 A command error ends the run with exit code 2, an input error with exit code 3 (nesting_core.supervise).
 """
@@ -21,7 +22,6 @@ _RUN = section("run")
 MIN_TIME_S = _RUN["min_time_s"]  # below this not even the fallback layout is sure
 MAX_TIME_S = 120.0  # contest limit per test: more is allowed (benchmarks), with a warning
 FIT_EPS = 1e-6  # same tolerance as the checker
-FIT_ANGLE_STEP = 0.5  # degrees tried when checking that a piece fits the fabric (plus every hull edge direction)
 MAX_VERTICES = 256
 SPARROW_KEYS = {  # strip options sp_<key>: our own keys (engine/sparrow.py) and the spyrrow settings left to the user
     "small_step", "small_frac", "expl_frac", "nc_dist", "nc_area",
@@ -129,24 +129,41 @@ def _isNumber(value):
     return isinstance(value, int | float) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def _fitsFabric(points, length, width):
-    """True when the polygon fits in the L x W fabric for some rotation (hull edge directions + a fine angle grid)."""
-    from shapely.geometry import MultiPoint
-
-    hull = np.asarray(MultiPoint([tuple(p) for p in points]).convex_hull.exterior.coords)
-    edges = np.diff(hull, axis=0)
-    angles = np.concatenate([-np.arctan2(edges[:, 1], edges[:, 0]), np.radians(np.arange(0.0, 180.0, FIT_ANGLE_STEP))])
-    angles = np.concatenate([angles, angles + math.pi / 2])
-    cos, sin = np.cos(angles)[:, None], np.sin(angles)[:, None]
-    xs = hull[:, 0] * cos - hull[:, 1] * sin
-    ys = hull[:, 0] * sin + hull[:, 1] * cos
-    w = xs.max(axis=1) - xs.min(axis=1)
-    h = ys.max(axis=1) - ys.min(axis=1)
-    return bool(np.any((w <= length + FIT_EPS) & (h <= width + FIT_EPS)))
+def impossibleCircleReason(raw):
+    """Reason text if a required circle piece cannot fit inside L x W, else None."""
+    if not isinstance(raw, dict):
+        return None
+    length, width = raw.get("L"), raw.get("W")
+    if not _isNumber(length) or not _isNumber(width) or length <= 0 or width <= 0:
+        return None
+    min_dim = min(float(length), float(width))
+    pieces = raw.get("pieces", raw.get("items"))
+    if not isinstance(pieces, list):
+        return None
+    for i, item in enumerate(pieces):
+        if not isinstance(item, dict):
+            continue
+        quantity = item.get("quantity")
+        radius = item.get("radius")
+        if (
+            isinstance(quantity, int)
+            and not isinstance(quantity, bool)
+            and quantity >= 1
+            and radius is not None
+            and _isNumber(radius)
+            and radius > 0
+            and 2 * float(radius) > min_dim + 2 * FIT_EPS
+        ):
+            name = f"piece #{i}" + (f" (id {item.get('id')!r})" if "id" in item else "")
+            return (
+                f"{name}: circle of diameter {2 * float(radius):g} "
+                f"exceeds {float(length):g} x {float(width):g} fabric"
+            )
+    return None
 
 
 def checkInput(raw):
-    """Error texts for an input that is not a valid problem: format, counter-clockwise vertices, pieces that fit."""
+    """Error texts for an input that is not a valid problem: format, counter-clockwise vertices, positive dimensions."""
     if not isinstance(raw, dict):
         return ["input must be a JSON object with L, W and pieces"]
     errors = []
@@ -159,7 +176,6 @@ def checkInput(raw):
         return errors
     if errors:
         return errors
-    length, width = float(raw["L"]), float(raw["W"])
     seen = set()
     for i, item in enumerate(pieces):
         name = f"piece #{i}" + (f" (id {item.get('id')!r})" if isinstance(item, dict) and "id" in item else "")
@@ -176,8 +192,6 @@ def checkInput(raw):
             radius = item["radius"]
             if not _isNumber(radius) or radius <= 0:
                 errors.append(f"{name}: radius must be a positive number, got {radius!r}")
-            elif 2 * radius > min(length, width) + FIT_EPS:
-                errors.append(f"{name}: circle of diameter {2 * radius:g} does not fit the {length:g} x {width:g} fabric")
             continue
         verts = item.get("vertices")
         if not isinstance(verts, list) or not all(isinstance(p, list) and len(p) == 2 and all(map(_isNumber, p)) for p in verts):
@@ -191,6 +205,4 @@ def checkInput(raw):
         if area2 <= 0:
             errors.append(f"{name}: vertices are not counter-clockwise (signed area {area2 / 2:g})")
             continue
-        if not _fitsFabric(pts, length, width):
-            errors.append(f"{name}: does not fit the {length:g} x {width:g} fabric at any rotation")
     return errors

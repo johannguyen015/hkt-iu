@@ -39,6 +39,11 @@ def loadConfig(path=DEFAULT_CONFIG):
 
 def solveJson(data, config, time_limit=None):
     """Placements dict for one input; also returns the checker report."""
+    from .validate import impossibleCircleReason
+
+    if impossibleCircleReason(data) is not None:
+        empty = {"placements": []}
+        return empty, check(data, empty)
     t0 = time.perf_counter()
     limit = time_limit or float(config.get("time_limit", section("run")["time_limit_s"]))
     problem = loadProblem(json.loads(json.dumps(data)))

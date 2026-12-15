@@ -153,9 +153,8 @@ def test_solve_missing_config_exit_2(tmp_path):
         ("{not json", "not valid JSON"),
         ({**SMALL, "pieces": [{"id": "cw", "quantity": 1, "vertices": [[0, 0], [0, 10], [10, 10], [10, 0]]}]},
          "'cw'): vertices are not counter-clockwise"),
-        ({**SMALL, "pieces": [{"id": "big", "quantity": 1, "vertices": [[0, 0], [500, 0], [500, 200], [0, 200]]}]},
-         "'big'): does not fit"),
-        ({**SMALL, "pieces": [{"id": "ball", "quantity": 1, "radius": 80}]}, "'ball'): circle"),
+        ({**SMALL, "pieces": [{"id": "zero", "quantity": 1, "radius": 0}]},
+         "'zero'): radius must be a positive number"),
         ({"L": 400, "pieces": []}, "W must be a positive number"),
     ],
 )
@@ -169,6 +168,18 @@ def test_rotated_piece_fits():
     """A long thin piece that only fits diagonally-free rotations is accepted (it fits turned by 90 degrees)."""
     data = {"L": 6000, "W": 1500, "pieces": [{"id": "pole", "quantity": 1, "vertices": [[0, 0], [10, 0], [10, 3000], [0, 3000]]}]}
     assert checkInput(data) == []
+
+
+def test_oversize_circle_returns_empty_exit_0(tmp_path):
+    """Oversize circle is a valid input that returns empty placements with exit code 0."""
+    data = {**SMALL, "pieces": [{"id": "ball", "quantity": 1, "radius": 80}]}
+    out = tmp_path / "out.json"
+    done, _ = runCli(["run", "IN", "--strategy", "greedy_b", "--time", "6", "-o", out], tmp_path, data=data)
+    assert done.returncode == 0, done.stderr
+    solution = json.loads(out.read_text(encoding="utf-8"))
+    assert solution == {"placements": []}
+    report = check(data, solution)
+    assert report["valid"] and report["n"] == 0 and report["WA"] == 400 * 150
 
 
 def test_check_options_split_inner():

@@ -74,6 +74,22 @@ def _versions(strategy):
 
 def runSupervised(input_path, raw, config, time_limit, output, t0, engine):
     """Solve input_path with config under time_limit seconds counted from t0 (time.time()); returns the exit code."""
+    from .validate import impossibleCircleReason
+
+    reason = impossibleCircleReason(raw)
+    if reason is not None:
+        solution = {"placements": []}
+        report = check(raw, solution)
+        writeAnswer(solution, output)
+        elapsed = time.time() - t0
+        engine_version, strategy_version = _versions(config["strategy"])
+        n_max = int(float(raw["L"]) * float(raw["W"]) // report["set_area"]) if report["set_area"] > 0 else 0
+        log(f"oversize: {reason}; returning empty solution")
+        log(f"strategy={config['strategy']} engine={engine} engine_version={engine_version} strategy_version={strategy_version}")
+        log(f"n={report['n']}/{n_max} (0.0%) valid={report['valid']} WA={float(report['WA']):.4f} source=empty")
+        log(f"time={elapsed:.2f} s / limit {time_limit:g} s (oversize circle, empty solution)")
+        return EXIT_OK
+
     hard_end = t0 + time_limit - EXIT_MARGIN_S
     soft_end = hard_end - SOFT_MARGIN_S
     folder = Path(tempfile.mkdtemp(prefix="nesting_run_"))
