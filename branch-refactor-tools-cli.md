@@ -73,3 +73,10 @@ So trên cùng 600 file tune600, 4 vCPU, chạy 110 s, kết quả có vị trí
 | g24 (strip) | 1622,71 | 0,7628 | 10 / 64 |
 
 Chưa có số đo có vị trí mảnh trên máy nhiều hơn 4 vCPU.
+
+## Quyết định của người dùng (15/12 11:19)
+
+1. `solve` mặc định = strip g25, `time_limit` 100 s: đồng ý.
+2. Bỏ `solve --code`, `solve --long`, `configs/long_config.json`: đồng ý. `--time` không có trần: người chạy đặt bao lâu cũng được, nhưng thời gian chạy thực bắt buộc ≤ `--time` (dùng để đo hiệu năng ở một mức thời gian cố định).
+3. Xóa `infra/label_collect.py`: đồng ý.
+4. Bỏ `pyarrow`: đồng ý.
