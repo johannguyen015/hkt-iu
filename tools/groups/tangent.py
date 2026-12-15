@@ -1,5 +1,8 @@
 """Group tangent: 750 mm disks that just fit the 1500 mm width (100 files, n_max about 4). Only 70 train files:
-T1 uses 35 of them, then the best configs run on all 70 (T3); there is no T2."""
+T1 uses 35 of them, then the best configs run on all 70 (T3); there is no T2.
+
+Plain g25 gives n = 0 here (sparrow cannot place a disk as wide as the fabric), so every config of this group,
+the g25 baseline included, carries strip option wide_disks=True (configs.FIXED): the disks go in a row first."""
 
 from .configs import ANGLE_FREE, BASE_SPACE
 

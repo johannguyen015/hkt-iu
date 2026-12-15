@@ -6,7 +6,8 @@
    "tries": 3,
    "prebuffer": true,
    "b_frac": 0.02,
-   "sp_expl_frac": 0.9
+   "sp_expl_frac": 0.9,
+   "wide_disks": true
   }
  },
  {
@@ -17,6 +18,7 @@
    "prebuffer": true,
    "b_frac": 0.02,
    "sp_expl_frac": 0.9,
+   "wide_disks": true,
    "seed": 1
   }
  }

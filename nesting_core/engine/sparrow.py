@@ -36,6 +36,21 @@ def _shape(piece):
     return [(float(x), float(y)) for x, y in list(piece.poly.exterior.coords)[:-1]]
 
 
+def wideCircle(piece, problem):
+    """True for a disk whose polygon is taller than the fabric width: r close to W / 2 (tangent group: r = 750,
+    W = 1500). The polygon around the circle is 2 * r / cos(pi / 64) = 1501.8 mm high, and sparrow also needs a few
+    mm of room to find a first placement, so it can never place such an item.
+    With wide_disks=True packSets lays these disks out itself."""
+    return piece.kind == "circle" and 2 * piece.radius / math.cos(math.pi / CIRCLE_SIDES) + 6.0 > problem.W
+
+
+def _wideUnits(problem, units):
+    """Indexes of the units that are one wide disk (see wideCircle)."""
+    return [
+        k for k, (_, _, members) in enumerate(units) if len(members) == 1 and wideCircle(problem.types[members[0][0]], problem)
+    ]
+
+
 def makeUnits(problem, pairs=False, prebuffer=False):
     """Items given to sparrow, per set: [(outline, count per set, members)], members = [(type, d_theta, offset)].
     pairs=True: the pre-joined pairs of nesting_core.pairing (near-convex super pieces) become one item each;
@@ -84,19 +99,34 @@ def packSets(
     units=None,
     prebuffer=False,
     sparrow=None,
+    wide_disks=False,
 ):
     """(strip length sparrow reached, poses [(type, 0, theta, center)]) for all pieces of n sets.
+    wide_disks: lay out disks as wide as the fabric (wideCircle) in a row first (off = the plain behaviour).
     transpose: the strip is L high and grows along W; the layout is turned -90 deg back onto the fabric
     (a rotation, never a mirror). The returned length is then compared with W instead of L."""
     import spyrrow
 
     units = units or makeUnits(problem)
+    wide = _wideUnits(problem, units) if wide_disks and not transpose else []
+    wide_poses, x0 = [], 0.0
+    if wide:  # wide disks in a row from x = 0 (the fabric edge), centred in the width; the rest packs after them
+        for k in wide:
+            t = units[k][2][0][0]
+            r = problem.types[t].radius
+            for _ in range(units[k][1] * n):
+                wide_poses.append((t, 0, 0.0, (x0 + r, problem.W / 2)))
+                x0 += 2 * r + SEPARATION_MM
+        if len(wide) == len(units):  # nothing else to pack: the row is the whole layout
+            return x0 - SEPARATION_MM, wide_poses
     items = []
     tuned = dict(sparrow or {})
     small_step = tuned.pop("small_step", None)  # finer angles for the small pieces (area below small_frac of the largest)
     small_frac = float(tuned.pop("small_frac", 0.3))
-    largest = max(Polygon(o).area for o, _, _ in units)
+    largest = max(Polygon(o).area for k, (o, _, _) in enumerate(units) if k not in wide)
     for k, (outline, count, _) in enumerate(units):
+        if k in wide:
+            continue
         step = angle_step
         if small_step and Polygon(outline).area < small_frac * largest:
             step = small_step
@@ -126,16 +156,16 @@ def packSets(
         early_termination=early_stop,  # False: sparrow uses all the seconds it gets
     )
     solution = instance.solve(config)
-    poses = []
+    poses = list(wide_poses)
     for item in solution.placed_items:
         theta = float(item.rotation)
-        u, v = float(item.translation[0]) - grow / 2, float(item.translation[1]) - grow / 2
+        u, v = float(item.translation[0]) - grow / 2 + x0, float(item.translation[1]) - grow / 2
         if transpose:  # turn the whole strip by -90 deg: (u, v) -> (v, width - u)
             theta, (u, v) = theta - 90.0, (v, float(solution.width) - grow - u)
         c, s = math.cos(math.radians(theta)), math.sin(math.radians(theta))
         for t, d_theta, (dx, dy) in units[int(item.id)][2]:
             poses.append((t, 0, (theta + d_theta) % 360.0, (u + c * dx - s * dy, v + s * dx + c * dy)))
-    return float(solution.width) - grow, poses
+    return float(solution.width) - grow + x0, poses
 
 
 def _instance(problem, units, n, angle_step):

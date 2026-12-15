@@ -20,6 +20,7 @@ Options:
     pairs        pre-join pieces into near-convex pairs (nesting_core.pairing) and pack the pairs as items
     early_stop   let sparrow stop before its time is up (default False: use all of it)
     tile_frac    share of the time for a tile start (strategy tile, blocks tile_ks); 0 = off
+    wide_disks   disks as wide as the fabric (r ~ W / 2, tangent group) go in a row first; sparrow cannot place them
     transpose    pack along the 1500 mm side (strip L high) instead of along the 6000 mm side
     seed         first sparrow seed
     sp_small_step / sp_small_frac: rotation step for pieces smaller than small_frac x the largest one
@@ -132,6 +133,7 @@ def solve(
     seed=0,
     tile_frac=0.0,
     tile_ks="4;6;8",
+    wide_disks=False,
     **sparrow_kw,
 ):
     """Guess n, pack, and move n by what the strip length says: n_next ~ n * L / length.
@@ -188,6 +190,7 @@ def solve(
             early_stop=early_stop,
             units=units,
             prebuffer=prebuffer,
+            wide_disks=wide_disks,
             sparrow={key[3:]: v for key, v in sparrow_kw.items() if key.startswith("sp_")},
         )
         got_pack = _packWithin(args, kwargs, pack_deadline - post_s)

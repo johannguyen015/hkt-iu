@@ -6,7 +6,8 @@
    "tries": 3,
    "prebuffer": true,
    "b_frac": 0.02,
-   "sp_expl_frac": 0.9
+   "sp_expl_frac": 0.9,
+   "wide_disks": true
   }
  },
  {
@@ -16,7 +17,8 @@
    "tries": 3,
    "b_frac": 0.02,
    "sp_expl_frac": 0.9,
-   "prebuffer": true
+   "prebuffer": true,
+   "wide_disks": true
   },
   "change": {
    "angle_step": 45
@@ -29,7 +31,8 @@
    "tries": 3,
    "b_frac": 0.02,
    "sp_expl_frac": 0.9,
-   "prebuffer": true
+   "prebuffer": true,
+   "wide_disks": true
   },
   "change": {
    "angle_step": 30
@@ -42,7 +45,8 @@
    "tries": 3,
    "b_frac": 0.02,
    "sp_expl_frac": 0.9,
-   "prebuffer": true
+   "prebuffer": true,
+   "wide_disks": true
   },
   "change": {
    "angle_step": 15
@@ -54,7 +58,8 @@
    "tries": 3,
    "b_frac": 0.02,
    "sp_expl_frac": 0.9,
-   "prebuffer": true
+   "prebuffer": true,
+   "wide_disks": true
   },
   "change": {
    "angle_step": "free"
@@ -67,7 +72,8 @@
    "tries": 2,
    "b_frac": 0.02,
    "sp_expl_frac": 0.9,
-   "prebuffer": true
+   "prebuffer": true,
+   "wide_disks": true
   },
   "change": {
    "tries": 2
@@ -80,7 +86,8 @@
    "tries": 4,
    "b_frac": 0.02,
    "sp_expl_frac": 0.9,
-   "prebuffer": true
+   "prebuffer": true,
+   "wide_disks": true
   },
   "change": {
    "tries": 4
@@ -93,7 +100,8 @@
    "tries": 5,
    "b_frac": 0.02,
    "sp_expl_frac": 0.9,
-   "prebuffer": true
+   "prebuffer": true,
+   "wide_disks": true
   },
   "change": {
    "tries": 5
@@ -107,7 +115,8 @@
    "b_frac": 0.02,
    "sp_expl_frac": 0.9,
    "prebuffer": true,
-   "transpose": true
+   "transpose": true,
+   "wide_disks": true
   },
   "change": {
    "transpose": true
@@ -120,7 +129,8 @@
    "tries": 3,
    "b_frac": 0.05,
    "sp_expl_frac": 0.9,
-   "prebuffer": true
+   "prebuffer": true,
+   "wide_disks": true
   },
   "change": {
    "b_frac": 0.05
@@ -133,7 +143,8 @@
    "tries": 3,
    "b_frac": 0.02,
    "sp_expl_frac": 0.8,
-   "prebuffer": true
+   "prebuffer": true,
+   "wide_disks": true
   },
   "change": {
    "sp_expl_frac": 0.8
@@ -149,7 +160,8 @@
    "start_ratio": 0.9,
    "pairs": true,
    "prebuffer": false,
-   "tile_frac": 0.35
+   "tile_frac": 0.35,
+   "wide_disks": true
   },
   "values": {
    "angle_step": 90,
@@ -172,7 +184,8 @@
    "sp_expl_frac": 0.97,
    "pairs": true,
    "prebuffer": true,
-   "tile_frac": 0.2
+   "tile_frac": 0.2,
+   "wide_disks": true
   },
   "values": {
    "angle_step": 15,
@@ -196,7 +209,8 @@
    "start_ratio": 0.9,
    "prebuffer": false,
    "transpose": true,
-   "tile_frac": 0.2
+   "tile_frac": 0.2,
+   "wide_disks": true
   },
   "values": {
    "angle_step": 45,
@@ -219,7 +233,8 @@
    "sp_expl_frac": 0.8,
    "start_ratio": 0.7,
    "prebuffer": false,
-   "transpose": true
+   "transpose": true,
+   "wide_disks": true
   },
   "values": {
    "angle_step": 5,
@@ -243,7 +258,8 @@
    "start_ratio": 0.7,
    "pairs": true,
    "prebuffer": false,
-   "tile_frac": 0.2
+   "tile_frac": 0.2,
+   "wide_disks": true
   },
   "values": {
    "angle_step": 60,
@@ -266,7 +282,8 @@
    "sp_expl_frac": 0.95,
    "start_ratio": 0.95,
    "prebuffer": false,
-   "tile_frac": 0.2
+   "tile_frac": 0.2,
+   "wide_disks": true
   },
   "values": {
    "angle_step": 10,
@@ -289,7 +306,8 @@
    "sp_expl_frac": 0.7,
    "start_ratio": 0.85,
    "prebuffer": false,
-   "tile_frac": 0.2
+   "tile_frac": 0.2,
+   "wide_disks": true
   },
   "values": {
    "angle_step": 30,
@@ -311,7 +329,8 @@
    "sp_expl_frac": 0.95,
    "start_ratio": 0.85,
    "prebuffer": true,
-   "transpose": true
+   "transpose": true,
+   "wide_disks": true
   },
   "values": {
    "angle_step": "free",
@@ -334,7 +353,8 @@
    "sp_expl_frac": 0.97,
    "start_ratio": 0.7,
    "prebuffer": true,
-   "tile_frac": 0.35
+   "tile_frac": 0.35,
+   "wide_disks": true
   },
   "values": {
    "angle_step": 90,
@@ -359,7 +379,8 @@
    "pairs": true,
    "prebuffer": true,
    "transpose": true,
-   "tile_frac": 0.35
+   "tile_frac": 0.35,
+   "wide_disks": true
   },
   "values": {
    "angle_step": 20,
@@ -381,7 +402,8 @@
    "b_frac": 0.07,
    "sp_expl_frac": 0.8,
    "prebuffer": false,
-   "tile_frac": 0.35
+   "tile_frac": 0.35,
+   "wide_disks": true
   },
   "values": {
    "angle_step": 45,
@@ -405,7 +427,8 @@
    "start_ratio": 0.9,
    "pairs": true,
    "prebuffer": false,
-   "tile_frac": 0.35
+   "tile_frac": 0.35,
+   "wide_disks": true
   },
   "values": {
    "angle_step": 5,
@@ -428,7 +451,8 @@
    "sp_expl_frac": 0.97,
    "pairs": true,
    "prebuffer": false,
-   "tile_frac": 0.2
+   "tile_frac": 0.2,
+   "wide_disks": true
   },
   "values": {
    "angle_step": 60,
@@ -453,7 +477,8 @@
    "pairs": true,
    "prebuffer": true,
    "transpose": true,
-   "tile_frac": 0.35
+   "tile_frac": 0.35,
+   "wide_disks": true
   },
   "values": {
    "angle_step": 15,
@@ -478,7 +503,8 @@
    "pairs": true,
    "prebuffer": true,
    "transpose": true,
-   "tile_frac": 0.2
+   "tile_frac": 0.2,
+   "wide_disks": true
   },
   "values": {
    "angle_step": 30,
@@ -499,7 +525,8 @@
    "b_frac": 0.07,
    "sp_expl_frac": 0.97,
    "start_ratio": 0.7,
-   "prebuffer": true
+   "prebuffer": true,
+   "wide_disks": true
   },
   "values": {
    "angle_step": "free",

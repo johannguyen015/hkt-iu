@@ -44,7 +44,7 @@ DEFAULTS = {"start_ratio": 0.8, "pairs": False, "transpose": False, "tile_frac":
 _PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53]
 
 
-def toOptions(values):
+def toOptions(values, fixed=None):
     """Param values -> strip options: drop defaults so the option dict stays short, map ANGLE_FREE."""
     opts = {}
     for key, value in values.items():
@@ -60,6 +60,7 @@ def toOptions(values):
         opts[key] = value
     if "sp_small_frac" in opts and "sp_small_step" not in opts:
         del opts["sp_small_frac"]  # small_frac does nothing without small_step
+    opts.update(fixed or {})
     return opts
 
 
@@ -76,8 +77,17 @@ def baseValues(space):
     return out
 
 
+# Options every config of a group carries on top of g25. tangent: sparrow cannot place a disk as wide as the
+# fabric (r = 750, W = 1500), so g25 alone gives n = 0 there; wide_disks puts those disks in a row first.
+FIXED = {"tangent": {"wide_disks": True}}
+
+
+def baseOptions(group):
+    return {**G25, **FIXED.get(group, {})}
+
+
 def baseline(group):
-    return {"id": f"{group}-g25", "options": dict(G25)}
+    return {"id": f"{group}-g25", "options": baseOptions(group)}
 
 
 def singles(group, tier, space, picks=None):
@@ -91,7 +101,7 @@ def singles(group, tier, space, picks=None):
                 continue
             k += 1
             values = dict(base, **{key: value})
-            out.append({"id": f"{group}-{tier}-s{k:02d}", "options": toOptions(values), "change": {key: value}})
+            out.append({"id": f"{group}-{tier}-s{k:02d}", "options": toOptions(values, FIXED.get(group)), "change": {key: value}})
     return out
 
 
@@ -128,7 +138,7 @@ def joint(group, tier, space, count, skip=0, seed=2026):
             allowed = space[key]
             u = _halton(skip + i + 1, _PRIMES[d], perms[d])
             values[key] = allowed[min(int(u * len(allowed)), len(allowed) - 1)]
-        out.append({"id": f"{group}-{tier}-j{i + 1:02d}", "options": toOptions(values), "values": values})
+        out.append({"id": f"{group}-{tier}-j{i + 1:02d}", "options": toOptions(values, FIXED.get(group)), "values": values})
     return out
 
 
@@ -153,7 +163,7 @@ def neighbours(group, tier, parent, space, count, seed, max_changes=2):
     Ids <group>-<tier>-<parent short id>-nNN."""
     rng = random.Random(seed)
     base = valuesOf(parent["options"], space)
-    seen = {tuple(sorted(toOptions(base).items()))}
+    seen = {tuple(sorted(toOptions(base, FIXED.get(group)).items()))}
     out, tries = [], 0
     keys = [k for k in space if len(space[k]) > 1]
     while len(out) < count and tries < count * 50:
@@ -166,11 +176,11 @@ def neighbours(group, tier, parent, space, count, seed, max_changes=2):
             if j < 0 or j >= len(allowed):
                 j = i - (j - i)  # bounce at the ends
             values[key] = allowed[max(0, min(j, len(allowed) - 1))]
-        sig = tuple(sorted(toOptions(values).items()))
+        sig = tuple(sorted(toOptions(values, FIXED.get(group)).items()))
         if sig in seen:
             continue
         seen.add(sig)
         short = parent["id"].split("-", 1)[-1]
-        out.append({"id": f"{group}-{tier}-{short}-n{len(out) + 1:02d}", "options": toOptions(values),
+        out.append({"id": f"{group}-{tier}-{short}-n{len(out) + 1:02d}", "options": toOptions(values, FIXED.get(group)),
                     "parent": parent["id"]})
     return out

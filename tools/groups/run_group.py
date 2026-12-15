@@ -109,7 +109,7 @@ def cmdPlan(args):
         print(f"{filesPath(args.group, tier).relative_to(ROOT)}: {len(chosen)} files")
 
     base = cfg.baseline(args.group)
-    rerun = {"id": f"{args.group}-g25-rerun", "options": dict(cfg.G25, seed=1)}
+    rerun = {"id": f"{args.group}-g25-rerun", "options": dict(base["options"], seed=1)}
     writeConfigs(args.group, "t0", [base, rerun])
     t1_configs = [base] + cfg.singles(args.group, "t1", mod.SPACE, mod.SINGLES)
     t1_configs += cfg.joint(args.group, "t1", mod.SPACE, mod.JOINT_T1, skip=args.skip)
