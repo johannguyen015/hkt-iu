@@ -1,21 +1,26 @@
 # g25 tuning of one group / one tier on GitHub Actions (tools/groups/run_group.py). No tags, no commits:
-# every machine uploads its CSV as an artifact. A round stops taking tests after max_hours; when units are left,
-# the last job starts the next round itself, which first downloads the CSVs of the previous round (so finished
-# units are skipped) and uploads the merged CSVs again. The last round's artifacts therefore hold everything.
-#   gh workflow run group.yml -R tuongvii2327/hkt-iu --ref feat/groups-g25 -f group=mixed -f tier=t1 -f machines=40
+# results are artifacts. Runs from ANY branch, two ways:
+#   1. push a change of configs/groups/actions_run.json on the branch (works even when main has no copy of this file):
+#        {"group": "mixed", "tier": "t1", "machines": 40, "slots": 1, "max_hours": 5.4}
+#   2. gh workflow run group.yml -R tuongvii2327/hkt-iu --ref <branch> -f group=mixed -f tier=t1
+#      (GitHub lists a dispatchable workflow only when the file is also on main.)
+# Up to 4 rounds of <= max_hours run one after another in the same run; a round starts only when the previous one
+# left work. The last round's artifacts hold every CSV:
 #   gh run download <run id> -R tuongvii2327/hkt-iu -p "g25-mixed-t1-*" -D results_g25/actions
-# GitHub dispatches a workflow only when this file also exists on the default branch (main).
 name: Group g25 tuning
 
 on:
+  push:
+    branches: ["**"]
+    paths: ["configs/groups/actions_run.json"]
   workflow_dispatch:
     inputs:
       group:
-        description: mixed / irregular / max_mixed / tangent
-        default: mixed
+        description: mixed / irregular / max_mixed / tangent (empty = configs/groups/actions_run.json)
+        default: ""
       tier:
-        description: t0 / t1 / t2 / t3 / val / test
-        default: t1
+        description: t0 / t1 / t2 / t3 / val / test (empty = from the json)
+        default: ""
       machines:
         description: Parallel jobs (= shards)
         default: "40"
@@ -25,90 +30,88 @@ on:
       max_hours:
         description: Start no test that would end later than this (jobs die at 6 h)
         default: "5.4"
-      round:
-        description: Round number (set by the chain)
-        default: "1"
-      prev_run:
-        description: Run id of the previous round (set by the chain)
-        default: ""
-      chain:
-        description: Start the next round when units are left
-        type: boolean
-        default: true
 
 permissions:
   contents: read
-  actions: write
+  actions: read
 
 jobs:
-  plan:
+  setup:
     runs-on: ubuntu-latest
     outputs:
-      slots: ${{ steps.make.outputs.slots }}
-    steps:
-      - id: make
-        env:
-          N: ${{ inputs.machines }}
-        run: echo "slots=$(python3 -c 'import json, os; print(json.dumps(list(range(int(os.environ["N"])))))')" >> "$GITHUB_OUTPUT"
-
-  run:
-    needs: plan
-    runs-on: ubuntu-latest
-    timeout-minutes: 355
-    strategy:
-      fail-fast: false
-      matrix:
-        slot: ${{ fromJSON(needs.plan.outputs.slots) }}
-    env:
-      NAME: g25-${{ inputs.group }}-${{ inputs.tier }}-${{ matrix.slot }}
+      group: ${{ steps.read.outputs.group }}
+      tier: ${{ steps.read.outputs.tier }}
+      machines: ${{ steps.read.outputs.machines }}
+      slots: ${{ steps.read.outputs.slots }}
+      max_hours: ${{ steps.read.outputs.max_hours }}
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync --frozen
-      - name: CSVs of the previous round
-        if: inputs.prev_run != ''
-        continue-on-error: true
-        uses: actions/download-artifact@v4
-        with:
-          name: ${{ env.NAME }}
-          path: out
-          run-id: ${{ inputs.prev_run }}
-          github-token: ${{ github.token }}
-      - name: Run shard ${{ matrix.slot }}/${{ inputs.machines }}
-        run: |
-          code=0
-          uv run python -m tools.groups.run_group run --group "${{ inputs.group }}" --tier "${{ inputs.tier }}" \
-            --shard "${{ matrix.slot }}/${{ inputs.machines }}" --slots "${{ inputs.slots }}" --out out \
-            --max-hours "${{ inputs.max_hours }}" --host "gh_r${{ inputs.round }}_${{ matrix.slot }}" \
-            --remaining-file out/remaining.txt || code=$?
-          if [ "$code" -ne 0 ] && [ "$code" -ne 10 ]; then exit "$code"; fi
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: ${{ env.NAME }}
-          path: out/
-          retention-days: 30
-
-  next:
-    needs: run
-    if: always() && inputs.chain
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: g25-${{ inputs.group }}-${{ inputs.tier }}-*
-          path: all
-      - name: Start the next round when units are left
+      - id: read
         env:
-          GH_TOKEN: ${{ github.token }}
+          IN_GROUP: ${{ inputs.group }}
+          IN_TIER: ${{ inputs.tier }}
+          IN_MACHINES: ${{ inputs.machines }}
+          IN_SLOTS: ${{ inputs.slots }}
+          IN_HOURS: ${{ inputs.max_hours }}
         run: |
-          left=$(cat all/*/remaining.txt 2>/dev/null | awk '{s += $1} END {print s + 0}')
-          missing=$(( ${{ inputs.machines }} - $(ls all/*/remaining.txt 2>/dev/null | wc -l) ))
-          echo "units left: $left, machines without a report: $missing"
-          if [ "${{ inputs.round }}" -ge 10 ]; then echo "round 10 reached: stop the chain"; exit 0; fi
-          if [ "$left" -gt 0 ] || [ "$missing" -gt 0 ]; then
-            gh workflow run group.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
-              -f group=${{ inputs.group }} -f tier=${{ inputs.tier }} -f machines=${{ inputs.machines }} \
-              -f slots=${{ inputs.slots }} -f max_hours=${{ inputs.max_hours }} \
-              -f round=$(( ${{ inputs.round }} + 1 )) -f prev_run=${{ github.run_id }} -f chain=true
-          fi
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os, pathlib
+          path = pathlib.Path("configs/groups/actions_run.json")
+          cfg = json.loads(path.read_text()) if path.exists() else {}
+          def pick(env, key, default):
+              return os.environ.get(env) or str(cfg.get(key, default))
+          out = {"group": pick("IN_GROUP", "group", ""), "tier": pick("IN_TIER", "tier", ""),
+                 "machines": pick("IN_MACHINES", "machines", 40), "slots": pick("IN_SLOTS", "slots", 1),
+                 "max_hours": pick("IN_HOURS", "max_hours", 5.4)}
+          assert out["group"] in ("mixed", "irregular", "max_mixed", "tangent"), out
+          assert out["tier"] in ("t0", "t1", "t2", "t3", "val", "test"), out
+          for key, value in out.items():
+              print(f"{key}={value}")
+          EOF
+
+  round1:
+    needs: setup
+    uses: ./.github/workflows/group-round.yml
+    with:
+      group: ${{ needs.setup.outputs.group }}
+      tier: ${{ needs.setup.outputs.tier }}
+      machines: ${{ needs.setup.outputs.machines }}
+      slots: ${{ needs.setup.outputs.slots }}
+      max_hours: ${{ needs.setup.outputs.max_hours }}
+      round: 1
+
+  round2:
+    needs: [setup, round1]
+    if: needs.round1.outputs.left != '0'
+    uses: ./.github/workflows/group-round.yml
+    with:
+      group: ${{ needs.setup.outputs.group }}
+      tier: ${{ needs.setup.outputs.tier }}
+      machines: ${{ needs.setup.outputs.machines }}
+      slots: ${{ needs.setup.outputs.slots }}
+      max_hours: ${{ needs.setup.outputs.max_hours }}
+      round: 2
+
+  round3:
+    needs: [setup, round2]
+    if: needs.round2.outputs.left != '0'
+    uses: ./.github/workflows/group-round.yml
+    with:
+      group: ${{ needs.setup.outputs.group }}
+      tier: ${{ needs.setup.outputs.tier }}
+      machines: ${{ needs.setup.outputs.machines }}
+      slots: ${{ needs.setup.outputs.slots }}
+      max_hours: ${{ needs.setup.outputs.max_hours }}
+      round: 3
+
+  round4:
+    needs: [setup, round3]
+    if: needs.round3.outputs.left != '0'
+    uses: ./.github/workflows/group-round.yml
+    with:
+      group: ${{ needs.setup.outputs.group }}
+      tier: ${{ needs.setup.outputs.tier }}
+      machines: ${{ needs.setup.outputs.machines }}
+      slots: ${{ needs.setup.outputs.slots }}
+      max_hours: ${{ needs.setup.outputs.max_hours }}
+      round: 4

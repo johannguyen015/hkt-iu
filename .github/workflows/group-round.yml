@@ -1,0 +1,83 @@
+# One round of the g25 group tuning (called by group.yml, never on its own). Every machine first takes the CSVs
+# its shard uploaded in the previous round of the same run (so finished units are skipped), runs until max_hours,
+# then uploads all its CSVs again as g25-<group>-<tier>-r<round>-<slot>. Output `left` = units not run yet.
+name: Group g25 round
+
+on:
+  workflow_call:
+    inputs:
+      group: {type: string, required: true}
+      tier: {type: string, required: true}
+      machines: {type: string, required: true}
+      slots: {type: string, required: true}
+      max_hours: {type: string, required: true}
+      round: {type: number, required: true}
+    outputs:
+      left:
+        description: Units left after this round (missing machine reports count as work left)
+        value: ${{ jobs.count.outputs.left }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      slots: ${{ steps.make.outputs.slots }}
+    steps:
+      - id: make
+        env:
+          N: ${{ inputs.machines }}
+        run: echo "slots=$(python3 -c 'import json, os; print(json.dumps(list(range(int(os.environ["N"])))))')" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        slot: ${{ fromJSON(needs.plan.outputs.slots) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - name: CSVs of the previous round
+        if: inputs.round > 1
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: g25-${{ inputs.group }}-${{ inputs.tier }}-r${{ inputs.round - 1 }}-${{ matrix.slot }}
+          path: out
+      - name: Run shard ${{ matrix.slot }}/${{ inputs.machines }}
+        run: |
+          rm -f out/remaining.txt
+          code=0
+          uv run python -m tools.groups.run_group run --group "${{ inputs.group }}" --tier "${{ inputs.tier }}" \
+            --shard "${{ matrix.slot }}/${{ inputs.machines }}" --slots "${{ inputs.slots }}" --out out \
+            --max-hours "${{ inputs.max_hours }}" --host "gh_r${{ inputs.round }}_${{ matrix.slot }}" \
+            --remaining-file out/remaining.txt || code=$?
+          if [ "$code" -ne 0 ] && [ "$code" -ne 10 ]; then exit "$code"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g25-${{ inputs.group }}-${{ inputs.tier }}-r${{ inputs.round }}-${{ matrix.slot }}
+          path: out/
+          retention-days: 30
+
+  count:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    outputs:
+      left: ${{ steps.sum.outputs.left }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: g25-${{ inputs.group }}-${{ inputs.tier }}-r${{ inputs.round }}-*
+          path: all
+      - id: sum
+        run: |
+          left=$(cat all/*/remaining.txt 2>/dev/null | awk '{s += $1} END {print s + 0}')
+          reports=$(ls all/*/remaining.txt 2>/dev/null | wc -l)
+          missing=$(( ${{ inputs.machines }} - reports ))
+          echo "round ${{ inputs.round }}: units left $left, machines without a report $missing"
+          echo "left=$(( left + missing ))" >> "$GITHUB_OUTPUT"

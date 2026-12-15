@@ -15,7 +15,8 @@ Tinh chỉnh tham số g25 (chiến lược `strip`) riêng cho 4 nhóm dữ li�
 | `tools/groups/run_group.py` | `plan`, `run`, `neighbours`, `pick`, `status` |
 | `tools/groups/merge_group.py` | gộp CSV mọi máy: bảng so với g25 (cùng file) + 5 chỉ số × mean / min / max / median / q1 / q3 |
 | `tools/groups/supervise.sh`, `supervise.ps1` | chạy liên tục tới khi xong (GCP, Codespaces, local), tự chạy lại khi chết |
-| `.github/workflows/group.yml` | chạy trên Actions, kết quả là artifact, tự chạy lượt sau khi còn việc (tối đa 10 lượt) |
+| `.github/workflows/group.yml` | chạy trên Actions từ **mọi nhánh**: đẩy (push) thay đổi `configs/groups/actions_run.json` lên nhánh là chạy, không cần có trên `main`; hoặc `gh workflow run --ref <nhánh>` (cách này cần file có trên `main`). Tối đa 4 lượt ≤ 5,4 giờ nối nhau trong cùng một run; kết quả là artifact |
+| `.github/workflows/group-round.yml` | một lượt (gọi từ `group.yml`): mỗi máy lấy CSV lượt trước của shard mình, chạy, tải CSV lên lại |
 | `tests/test_groups.py` | chọn mẫu, sinh cấu hình, gộp thống kê |
 
 ## Cách dùng nhanh
@@ -36,7 +37,23 @@ CSV: một dòng mỗi test, cột `group, tier, config_id, file, n, n_max, area
 - Chạy thử mixed t0, 3 file × 2 cấu hình, 30 s, 3 slot: CSV đủ cột, checker hợp lệ; chạy lại bỏ qua đúng 3 đơn vị đã xong; `merge_group` in đủ bảng.
 - **Tangent: g25 ra n = 0** (3/3 file thử). Engine sparrow vẽ hình tròn bằng đa giác ngoại tiếp (`engine/sparrow.py`, `r / cos(π / CIRCLE_SIDES)`), nên đĩa r = 750 rộng hơn 1500 mm và sparrow báo "could not construct an initial placement"; greedy B dự phòng cũng ra 0. Tắt `prebuffer` không đỡ. Cần sửa engine (đổi mã engine) trước khi dò tham số cho tangent.
 
+## Chạy trên Actions từ nhánh này
+
+Tạo hoặc sửa `configs/groups/actions_run.json` rồi commit + push lên nhánh; mỗi lần đẩy thay đổi file này là một run mới:
+
+```json
+{"group": "mixed", "tier": "t1", "machines": 40, "slots": 1, "max_hours": 5.4}
+```
+
+Lấy kết quả: `gh run download <run id> -R tuongvii2327/hkt-iu -p "g25-mixed-t1-*" -D results_g25/actions`, rồi `merge_group --dir results_g25`. Artifact lượt sau đã gồm CSV các lượt trước; `merge_group` bỏ dòng trùng.
+
+## Đã kiểm thêm (15/12/2026 23:45)
+
+- Chạy thử irregular và max_mixed, 2 file × 4 cấu hình T1 (đơn lẻ + dò chung), 20 s: chạy đúng, checker hợp lệ. Irregular ra 0 ở 20 s (quá ngắn cho đa giác 256 đỉnh); cùng file với g25 ở 110 s ra n = 11/15.
+- YAML hai workflow đọc được; chưa chạy thật trên GitHub (Actions của `hkt-iu` cần được bật).
+
 ## Chưa làm
 
-- Workflow `group.yml` chưa chạy thật: GitHub chỉ cho chạy tay workflow có file trên `main`, nên cần gộp nhánh (hoặc ít nhất file workflow) vào `main` trước.
+- Bật Actions trên `hkt-iu` (Settings → Actions).
 - Notebook Kaggle và hướng dẫn chạy từng nơi (phase P3).
+- Sửa engine để tangent đặt được đĩa r = 750 (chờ người dùng quyết).
