@@ -1,6 +1,6 @@
 """Optuna parameter search (brief 07, section 4).
 
-    uv run --group tools python -m tools.optuna.tune data/raw --files configs/eval50.txt --limit 10 \
+    uv run --group tools python -m tools.tune.tune data/raw --files configs/eval50.txt --limit 10 \
         --trials 30 --time 40 --target hybrid
 
 Each trial runs the target strategy on the files with sampled options and scores the mean n
@@ -14,7 +14,6 @@ import statistics
 import time
 from pathlib import Path
 
-from nesting_core.bench import listFiles
 from nesting_core.checker import check
 from nesting_core.constants import section
 from nesting_core.output import _formatNumbers
@@ -22,6 +21,18 @@ from nesting_core.preprocess import loadProblem
 from nesting_core.strategies import getStrategy
 
 TIME_PENALTY = section("ml")["time_penalty"]  # n per second, only breaks ties
+
+
+def listFiles(path, limit, shard="0/1", files_list=None):
+    """Input files: the names of files_list (inside path), else every set_*.json of path; first `limit`, one shard."""
+    if files_list:
+        names = [n.strip() for n in Path(files_list).read_text(encoding="utf-8").split() if n.strip()]
+        files = [path / n for n in names]
+    else:
+        files = [path] if path.is_file() else sorted(path.glob("set_*.json"))
+    files = files[:limit] if limit else files
+    shard_i, shard_n = (int(v) for v in shard.split("/"))
+    return files[shard_i::shard_n]
 
 
 def sampleOptions(trial, target):

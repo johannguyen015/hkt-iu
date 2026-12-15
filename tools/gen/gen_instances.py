@@ -1,6 +1,6 @@
 """Generate diverse test files inside the contest limits (brief 06, plan 2026-12-12).
 
-    uv run python tools/gen_instances.py --count 3000 --out data/gen --seed 0
+    uv run python tools/gen/gen_instances.py --count 3000 --out data/gen --seed 0
 
 Limits kept (contest text, section 6): L = 6000, W = 1500, <= 30 types, <= 40 pieces per set, 3-256 vertices,
 counter-clockwise simple polygons, <= 6 decimals, integer radius >= 1, every piece fits the width at any angle
@@ -31,7 +31,7 @@ L_FABRIC, W_FABRIC = 6000, 1500
 MAX_TYPES, MAX_PIECES = 30, 40
 MAX_DIAMETER = 1400.0  # bounding circle diameter, < W so a piece fits at any angle
 FAMILIES = ("pants", "convex", "concave", "rect", "circles", "mixed", "tiny", "huge")
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def ccwRound(points):

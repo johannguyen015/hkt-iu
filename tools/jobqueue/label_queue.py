@@ -1,8 +1,8 @@
 """Label run as a shared queue on GitHub tags: no (config, file) unit is ever run by two machines or twice.
 
-    uv run python infra/label_queue.py work --machine kaggle_a_03 --data <train dir> --out <folder> \
+    uv run python tools/jobqueue/label_queue.py work --machine kaggle_a_03 --data <train dir> --out <folder> \
         [--max-hours 11.5] [--slots 0]
-    uv run python infra/label_queue.py status
+    uv run python tools/jobqueue/label_queue.py status
 
 Stages (configs/labels/stages.json): stage 1 runs all configs of configs/labels/configs.json on eval20, then the
 best ones go on to eval100, eval500 and the 1000 files (successive halving). The files are nested, so a unit
@@ -19,7 +19,7 @@ LABEL_TOKEN (or GITHUB_TOKEN) with contents write on REPO.
 Every slot runs with NESTING_CPUS = 4, so a result does not depend on which machine ran it.
 Rows go to <out>/<machine>/slot<j>/<config>_e<engine>_s<strategy>.csv, valid solutions with poses to
 <out>/<machine>/solutions/<config>/; the poses of a valid result also go, gzip + base64, into the ld tag message
-(field poses_gz), so `infra/label_poses.py` can rebuild every layout from the tags alone.
+(field poses_gz), so `tools/jobqueue/label_poses.py` can rebuild every layout from the tags alone.
 """
 
 import argparse
@@ -36,7 +36,7 @@ import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 REPO = os.environ.get("LABEL_REPO", "tuongvii2327/hkt-iu")
@@ -326,7 +326,7 @@ def unpackPoses(text):
     return json.loads(gzip.decompress(base64.b64decode(text)))
 
 
-GEN_COUNT, GEN_SEED = 3000, 0  # generated files gen_<family>_<i>.json (tools/gen_instances.py)
+GEN_COUNT, GEN_SEED = 3000, 0  # generated files gen_<family>_<i>.json (tools/gen/gen_instances.py)
 
 
 def inputPath(args, name):
@@ -342,12 +342,12 @@ def ensureGenerated(train_dir):
     if index.is_file() and len(index.read_text().splitlines()) == GEN_COUNT + 1:
         return
     print(f"generating {GEN_COUNT} gen_* files (seed {GEN_SEED})", flush=True)
-    cmd = [sys.executable, str(ROOT / "tools" / "gen_instances.py"), "--count", str(GEN_COUNT)]
+    cmd = [sys.executable, str(ROOT / "tools" / "gen" / "gen_instances.py"), "--count", str(GEN_COUNT)]
     subprocess.run([*cmd, "--seed", str(GEN_SEED), "--out", "data/gen", "--train", str(train_dir)], check=True)
 
 
 def runUnit(args, slot, cfg, name, attempt):
-    from nesting_core.bench import _appendRow, gitCommit, hostInfo, safeRunOne
+    from tools.jobqueue.runner import _appendRow, gitCommit, hostInfo, safeRunOne
     from nesting_core.engine import ENGINE_VERSION
     from nesting_core.strategies import getStrategy
 

@@ -22,4 +22,4 @@ fi
 export SPARROW_BIN="$WORK/sparrow/target/release/sparrow"
 cd repo
 uv sync -q --frozen --group tools
-uv run python infra/label_queue.py work --machine "$MACHINE" --data "$WORK/ds/train" --out "$OUT" --max-hours "$HOURS"
+uv run python tools/jobqueue/label_queue.py work --machine "$MACHINE" --data "$WORK/ds/train" --out "$OUT" --max-hours "$HOURS"

@@ -1,7 +1,7 @@
 """Collect the label-run results stored in git tags into JSON files, one folder per stage and config.
 
     git fetch --tags                                  # once, so the local repo holds every ld/* and lq/* tag
-    uv run python tools/collect_tag_results.py [--repo <git dir with the tags>] [--out <folder>]
+    uv run python tools/jobqueue/collect_tag_results.py [--repo <git dir with the tags>] [--out <folder>]
 
 Reads tags with `git for-each-ref` only (no GitHub API call). Tag syntax: docs/ket-qua-theo-tag.md.
 Writes <out>/<stage>/<config>/<file>.json (one per ld tag) and <out>/<stage>/README.md.
@@ -18,7 +18,7 @@ import subprocess
 from collections import defaultdict
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 # eval60 was taken out of stages.json when the label run began (commit e036387ba0); its tags remain.
 REMOVED_STAGE = {"after": 2, "name": "stage02b_eval60_removed", "files": "configs/eval60.txt",
                  "only": ["c24", "c18", "c17", "c11", "c33", "c31", "c14"]}
