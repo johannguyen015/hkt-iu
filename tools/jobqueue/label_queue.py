@@ -347,9 +347,9 @@ def ensureGenerated(train_dir):
 
 
 def runUnit(args, slot, cfg, name, attempt):
-    from tools.jobqueue.runner import _appendRow, gitCommit, hostInfo, safeRunOne
     from nesting_core.engine import ENGINE_VERSION
     from nesting_core.strategies import getStrategy
+    from tools.jobqueue.runner import _appendRow, gitCommit, hostInfo, safeRunOne
 
     stem = Path(name).stem
     strategy = getStrategy(cfg["strategy"])

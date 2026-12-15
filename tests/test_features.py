@@ -1,7 +1,7 @@
 """Smoke test for the set / piece features of the data tools."""
 
 from nesting_core.preprocess import loadProblem
-from tools.data.features import PIECE_FEATURES, SET_FEATURES, pieceRows, setFeatures
+from tools.subsets.features import PIECE_FEATURES, SET_FEATURES, pieceRows, setFeatures
 
 SMALL = {
     "L": 400,

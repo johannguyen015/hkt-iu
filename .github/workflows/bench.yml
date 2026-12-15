@@ -1,5 +1,5 @@
 # This file is the label run (GitHub only dispatches workflows whose file name exists on main).
-# Every job is one machine of the shared queue (infra/label_queue.py): it claims (config, file) units through
+# Every job is one machine of the shared queue (tools/jobqueue/label_queue.py): it claims (config, file) units through
 # GitHub tags, so no unit runs twice. A round lasts up to 5.4 h; the next round starts itself until all stages end.
 #   gh workflow run bench.yml -R <owner>/hkt-iu --ref main -f group=gh_main -f machines=20
 # In a fork (2nd/3rd account): add secret LABEL_TOKEN (fine-grained token, contents write on
@@ -67,7 +67,7 @@ jobs:
           LABEL_TOKEN: ${{ secrets.LABEL_TOKEN || github.token }}
           MAX_HOURS: ${{ inputs.max_hours }}
         run: |
-          uv run python infra/label_queue.py work --machine "${{ inputs.group }}_r${{ inputs.round }}_${{ matrix.slot }}" \
+          uv run python tools/jobqueue/label_queue.py work --machine "${{ inputs.group }}_r${{ inputs.round }}_${{ matrix.slot }}" \
             --data /tmp/dataset/train --out out --max-hours "$MAX_HOURS" --slots 1
       - uses: actions/upload-artifact@v4
         if: always()
@@ -87,7 +87,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if uv run --no-project python -c "import sys; sys.path.insert(0, 'infra'); import label_queue as q; sys.exit(0 if q.allDone() else 1)"; then
+          if uv run --no-project python -c "import sys; sys.path.insert(0, 'tools/jobqueue'); import label_queue as q; sys.exit(0 if q.allDone() else 1)"; then
             echo "all stages done"
           else
             gh workflow run bench.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f group="${{ inputs.group }}" \

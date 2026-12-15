@@ -22,7 +22,7 @@ Theo [Conventional Commits](https://www.conventionalcommits.org/): `<loại>(<ph
 
 - Tiếng Anh, thể mệnh lệnh, chữ thường, không dấu chấm cuối, tối đa ~72 ký tự.
 - Loại: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `chore`, `ci`.
-- Phạm vi: `checker`, `preprocess`, `engine`, `strategy`, `optimize`, `ml`, `bench`, `app`, `data`.
+- Phạm vi: `checker`, `preprocess`, `engine`, `strategy`, `optimize`, `ml`, `tools`, `app`, `data`.
 - Thay đổi phá vỡ giao diện: thêm `!` sau loại, ví dụ `feat(engine)!: return placements as dataclass`.
 
 Ví dụ:
@@ -63,5 +63,4 @@ test(checker): add edge cases from organizer demo
 - Python, YAML, script, dữ liệu: `snake_case`, ví dụ `greedy_b.py`, `final_config.yaml`.
 - Test: `tests/test_<module>.py`, hàm `test_<hành_vi>`.
 - Tài liệu Markdown trong `docs/`: `kebab-case`, ví dụ `docs/convention/naming.md`.
-- Lời giải lưu: `data/best_solutions/set_XXXXXX.json` (giữ đúng tên file input).
 - Frontend (nếu có): theo quy ước của framework, ghi rõ trong `app/frontend/README.md`.

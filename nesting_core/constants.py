@@ -1,8 +1,7 @@
-"""Read constants.toml (repo root): every tunable constant and the on/off switches of the ideas.
+"""Read constants.toml (repo root): every tunable constant of the solver.
 
-    from nesting_core.constants import section, switches
+    from nesting_core.constants import section
     GA = section("optimize.ga")      # dict of one [optimize.ga] table
-    SW = switches()                  # dict of the [switches] table
 
 Another file can be used with the env var NESTING_CONSTANTS=path/to/file.toml.
 NESTING_CPUS=k makes cpuCount() report k cores (default: os.cpu_count()).
@@ -38,12 +37,7 @@ def section(name):
     return node
 
 
-def switches():
-    return dict(section("switches"))
-
-
 def cpuCount():
-    """CPU cores the solver may use: env NESTING_CPUS (the race runner sets it so every machine runs a code
-    like the same 4-core box), else os.cpu_count()."""
+    """CPU cores the solver may use: env NESTING_CPUS (par_strip sets it in its child processes), else os.cpu_count()."""
     value = os.environ.get("NESTING_CPUS")
     return int(value) if value else (os.cpu_count() or 1)

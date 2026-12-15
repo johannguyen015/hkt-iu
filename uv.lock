@@ -171,7 +171,6 @@ dev = [
 tools = [
     { name = "optuna" },
     { name = "pandas" },
-    { name = "pyarrow" },
 ]
 
 [package.metadata]
@@ -194,7 +193,6 @@ dev = [
 tools = [
     { name = "optuna", specifier = ">=5.1.0" },
     { name = "pandas", specifier = ">=3.1.2" },
-    { name = "pyarrow", specifier = ">=26.0.1" },
 ]
 
 [[package]]

@@ -1,6 +1,6 @@
 """Run two (or more) strategies on the same input and keep the valid result with the most sets.
 
-Used for the strategy pairs of the combination table (nesting_core/combo.py). With 2+ cores the
+Used for the strategy pairs of the old combination table (docs/ma-to-hop.md). With 2+ cores the
 members run at the same time: a "portfolio" member runs in this process (it starts its own worker
 processes), every other member in its own child process. With 1 core the members run one after
 another with an equal share of the time.

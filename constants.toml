@@ -1,77 +1,20 @@
 # =====================================================================================
 # constants.toml – mọi tham số hằng của solver, đọc bằng nesting_core/constants.py
 #
-#   from nesting_core.constants import section, switches
+#   from nesting_core.constants import section
 #
 # Đổi file khác: đặt biến môi trường NESTING_CONSTANTS=đường/dẫn/file.toml.
 # Đơn vị mặc định: mm, giây, độ. Đổi một giá trị làm kết quả xếp khác đi thì phải tăng
 # ENGINE_VERSION (nhóm engine.*) hoặc STRATEGY_VERSION (nhóm strategy.* / optimize.*) theo quy ước.
-# Mã tổ hợp 9 chữ cái (docs/ma-to-hop.md) ghi đè nhóm [switches] khi chạy với --code.
 # =====================================================================================
-
-
-# -------------------------------------------------------------------------------------
-# [switches] CÔNG TẮC BẬT / TẮT CÁC Ý (core + 💡) của engine, chiến lược và tối ưu.
-# `uv run python -m nesting_core.solve in.json -o out.json` và `nesting_core.bench --switches`
-# chạy đúng tổ hợp bật ở đây (nesting_core/combo.py dựng cấu hình chiến lược từ nhóm này).
-# Tương ứng 1-1 với 9 vị trí của mã tổ hợp trong docs/ma-to-hop.md.
-# -------------------------------------------------------------------------------------
-[switches]
-# Vị trí 1 – Engine gốc đặt mảnh: "nfp" (No-Fit Polygon) hoặc "blf" (Bottom-Left Fill).
-# Dùng ở: engine/layout.py (Layout.engine), mọi chiến lược.
-engine = "nfp"
-
-# Vị trí 2 – 💡 Hàm chấm ôm sát (cộng điểm chu vi tiếp xúc, trừ khoảng trống chết).
-# Dùng ở: engine/scoring.py HugScorer; B / lai dùng scorer "hug", A dựng cluster với hug.
-hug = false
-
-# Vị trí 3 – 💡 Lọc nhanh bitmap: lưới thô loại vị trí chắc chắn va chạm trước khi kiểm vector.
-# Dùng ở: engine/bitmap.py, Layout(bitmap=True).
-bitmap = false
-
-# Vị trí 4 – 💡 Tiền ghép cặp: ghép sẵn cặp mảnh thành "siêu mảnh" gần lồi.
-# Dùng ở: pairing.py; greedy_b (pairs) và dựng cluster của A / lai.
-pairs = false
-
-# Vị trí 5 – 💡 Đa phân giải: tìm trên hull thô rồi siết lại trên hình thật.
-# Dùng ở: Layout(multires=True), engine/layout.py tighten().
-multires = false
-
-# Vị trí 6 – Tối ưu metaheuristic: "none", "ga", "sa", "ga_sa" (GA rồi SA).
-# Dùng ở: optimize/ (B: thứ tự + góc trong bộ; A / lai / song song: cluster).
-optimizer = "none"
-
-# Vị trí 7–8 – Chiến lược xếp (bật 1 hoặc 2 mục; bảng tổ hợp xét 6 đơn + 15 cặp).
-#   strategy_b  : B – tham lam từng bộ (strategies/greedy_b.py)
-#   strategy_a  : A – lát gạch cluster (strategies/tiling_a.py)
-#   rot180      : 💡 Xoay 180° xen kẽ – áp cho A / lai / song song; bật riêng thì ngầm là A
-#   stagger     : 💡 Lệch hàng – như rot180
-#   hybrid      : 💡 Lai A + B: lát gạch rồi lấp đuôi + mép trên bằng B (strategies/hybrid.py)
-#   portfolio   : 💡 Song song A / B / lai, lấy n lớn nhất (strategies/portfolio.py)
-# Hai chiến lược chạy được cùng bật → strategies/best_of.py chạy cả hai, lấy n lớn hơn.
-strategy_b = false
-strategy_a = false
-rot180 = true
-stagger = true
-hybrid = false
-portfolio = true
-
-# Vị trí 9 – Chế độ thời gian: false = chuẩn (run.time_limit_s), true = chạy lâu (run.long_time_limit_s).
-long_mode = false
-
-# 💡 Lấp khe cuối (ưu tiên thấp, KHÔNG có trong bảng tổ hợp): sau B thử thêm bộ với nhiều góc.
-# Dùng ở: greedy_b.gapFill.
-gap_fill = false
 
 
 # -------------------------------------------------------------------------------------
 # [run] Thời gian chạy và an toàn đầu ra của nesting_core/solve.py
 # -------------------------------------------------------------------------------------
 [run]
-# Giới hạn thời gian mặc định mỗi test (s). BTC cho tối đa 120 s. Dùng ở: solve.py, bench.py.
+# Giới hạn thời gian mặc định mỗi test (s). BTC cho tối đa 120 s. Dùng ở: solve.py.
 time_limit_s = 100.0
-# Giới hạn ở chế độ chạy lâu (s), dùng để sinh dữ liệu. Dùng ở: solve.py khi long_mode / --long.
-long_time_limit_s = 600.0
 # Thời gian chừa cho lần checker cuối + ghi file (s). Dùng ở: solve.solveJson.
 final_check_s = 2.0
 # Số chữ số thập phân khi in toạ độ (BTC khuyên >= 9). Dùng ở: output.py.
@@ -262,7 +205,7 @@ opt_frac = 0.4
 [strategy.portfolio]
 # Phần thời gian của tác vụ cluster dành cho tối ưu (phần còn lại lấp lai).
 cluster_opt_frac = 0.6
-# Tối ưu mặc định của tác vụ cluster khi gọi portfolio trực tiếp (không qua [switches]).
+# Tối ưu mặc định của tác vụ cluster khi gọi portfolio trực tiếp.
 # Các tác vụ cluster phụ (nhân dư) chạy cùng tối ưu này với seed khác; "none" thì không có tác vụ phụ.
 cluster_optimizer = "sa"
 # Khoá thứ tự mảnh cho các tác vụ B phụ khi còn nhân dư.
@@ -321,17 +264,7 @@ cluster_box_weight = 0.4
 
 
 # -------------------------------------------------------------------------------------
-# [data] Sinh dữ liệu train. Dùng ở: tools/generate_data.py.
-# -------------------------------------------------------------------------------------
-[data]
-# Hai mảnh gần nhau dưới khoảng này trong lời giải tốt nhất coi là cặp ghép tốt (mm).
-pair_touch_mm = 3.0
-# Số ứng viên ghi lại mỗi lần đặt mảnh cho model chấm vị trí.
-candidate_top_k = 6
-
-
-# -------------------------------------------------------------------------------------
-# [ml] Tham số dò Optuna. Dùng ở: tools/optuna/tune.py.
+# [ml] Tham số dò Optuna. Dùng ở: tools/tune/tune.py.
 # -------------------------------------------------------------------------------------
 [ml]
 # Optuna: phạt mỗi giây chạy (đơn vị n), chỉ để phá hoà.

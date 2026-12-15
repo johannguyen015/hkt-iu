@@ -9,8 +9,8 @@ Solver xếp sơ đồ cắt vải cho IT Hackathon 2026: xếp nhiều bộ m�
 - [Lệnh CLI](#lệnh-cli)
 - [Chiến lược và engine](#chiến-lược-và-engine)
 - [Cấu hình](#cấu-hình)
-- [Công cụ (tools, scripts)](#công-cụ-tools-scripts)
-- [Chạy trên nhiều máy (infra)](#chạy-trên-nhiều-máy-infra)
+- [Công cụ (`tools/`)](#công-cụ-tools)
+- [Chạy trên nhiều máy (`tools/jobqueue/`)](#chạy-trên-nhiều-máy-toolsjobqueue)
 - [Cấu trúc thư mục](#cấu-trúc-thư-mục)
 - [Dữ liệu](#dữ-liệu)
 - [Kiểm thử](#kiểm-thử)
@@ -22,16 +22,16 @@ Cần [uv](https://docs.astral.sh/uv/) và Python 3.12.
 
 ```bash
 uv sync                          # solver + test
-uv sync --group tools            # thêm optuna, pandas, pyarrow (tools/: dữ liệu, dò tham số)
+uv sync --group tools            # thêm optuna, pandas (tools/: chọn tập file, dò tham số)
 uv sync --group app              # app Streamlit
 ```
 
-Chiến lược `chain` (và `split` với phần trong mặc định là `chain`) gọi chương trình dòng lệnh [sparrow](https://github.com/JeroenGar/sparrow) (MIT): build sparrow rồi đặt biến môi trường `SPARROW_BIN` trỏ tới file chạy. Cách build có trong [infra/label_remote.sh](infra/label_remote.sh). Các chiến lược khác không cần.
+Chiến lược `chain` (và `split` với phần trong mặc định là `chain`) gọi chương trình dòng lệnh [sparrow](https://github.com/JeroenGar/sparrow) (MIT): build sparrow rồi đặt biến môi trường `SPARROW_BIN` trỏ tới file chạy. Cách build có trong [tools/jobqueue/label_remote.sh](tools/jobqueue/label_remote.sh). Các chiến lược khác không cần.
 
 ## Chạy nhanh
 
 ```bash
-# Giải một đề theo cấu hình mặc định (nhóm [switches] trong constants.toml)
+# Giải một đề theo cấu hình mặc định (configs/final_config.json: strip, 100 s)
 uv run python -m nesting_core solve data/raw/set_000000.json -o output.json
 
 # Chọn chiến lược, engine, tùy chọn
@@ -54,8 +54,7 @@ Lời giải xuất ra luôn đi qua checker; lỗi thì lùi về tham lam B, r
 |---|---|
 | `list` | Liệt kê chiến lược và engine mỗi chiến lược hỗ trợ |
 | `run` | Giải một đề với `--strategy`, `--engine`, `--opt`, `--optimizer`, `--time` |
-| `solve` | Giải một đề theo `constants.toml` hoặc theo mã tổ hợp `--code` |
-| `bench` | Chạy một chiến lược / tổ hợp trên nhiều file, ghi CSV |
+| `solve` | Giải một đề theo `configs/final_config.json` hoặc `--config` |
 | `gen` | Sinh đề thử trong giới hạn của cuộc thi |
 | `optimize` | Chạy riêng GA / SA trên thứ tự và góc xoay |
 
@@ -70,18 +69,14 @@ uv run python -m nesting_core run input.json -o out.json --strategy greedy_b --e
 - `--optimizer none|sa|ga|ga_sa` chỉ có ở `greedy_b`, `tiling_a`, `hybrid`.
 - Không có `--time` thì lấy `run.time_limit_s` trong `constants.toml` (100 s).
 
-### `solve` và `bench`
+### `solve`
 
 ```bash
-# Một tổ hợp của bảng tổ hợp theo mã 9 chữ cái (docs/ma-to-hop.md)
-uv run python -m nesting_core solve data/raw/set_000000.json -o output.json --code NHmPrSbxT
-
-# Nhiều file theo mã tổ hợp: ghi results/combos/<mã>_e<engine>_s<chiến lược>.csv, bị ngắt thì chạy tiếp được
-uv run python -m nesting_core bench data/raw --files configs/eval50.txt --code NHmPrSbxT --workers 4
-
-# Nhiều file theo một chiến lược
-uv run python -m nesting_core bench data/raw --strategy greedy_b --files configs/eval50.txt --time 100 --workers 4 --opt restarts=true --csv results/bench/greedy_b.csv
+uv run python -m nesting_core solve data/raw/set_000000.json -o output.json                       # configs/final_config.json
+uv run python -m nesting_core solve data/raw/set_000000.json -o output.json --config my.json --time 60
 ```
+
+File cấu hình: `{"strategy", "options", "time_limit"}`. `--time` ghi đè `time_limit`.
 
 ### `optimize`
 
@@ -132,50 +127,46 @@ Engine version hiện tại: `003`. Đổi hành vi xếp thì tăng version tư
 
 ## Cấu hình
 
-- `constants.toml`: mọi tham số hằng; nhóm `[switches]` chọn tổ hợp mặc định của `solve`. Đổi file khác bằng biến `NESTING_CONSTANTS`.
+- `constants.toml`: mọi tham số hằng. Đổi file khác bằng biến `NESTING_CONSTANTS`.
 - `NESTING_CPUS=k`: ép solver coi máy có k lõi.
-- `configs/final_config.json`: cấu hình nộp.
+- `configs/final_config.json`: cấu hình mặc định của `solve` (strip, tùy chọn của config nhãn g25).
 - `configs/*.txt`: danh sách file (`eval20`, `eval50`, `hard9`, `val200`, ...).
 - `configs/labels/`: các cấu hình và stage của đợt chạy lấy nhãn.
 
-## Công cụ (tools, scripts)
+## Công cụ (`tools/`)
 
 ```bash
-# Sinh dữ liệu: chạy nhiều "arm" cho mỗi file
-uv run --group tools python tools/generate_data.py data/raw --files configs/gen_files.txt --arm-time 30 --out data/processed/gen --workers 4
+# Sinh đề thử (cũng là lệnh gen của CLI)
+uv run python tools/gen/gen_instances.py --count 3000 --out data/gen --seed 0
 
-# Bảng đặc trưng mảnh, chọn tập file đại diện
-uv run --group tools python tools/build_features.py
-uv run --group tools python tools/pick_subsets.py data/raw --sizes 20 100 500
+# Chọn tập file đại diện theo đặc trưng
+uv run --group tools python tools/subsets/pick_subsets.py data/raw --sizes 20 100 500
+uv run --group tools python tools/subsets/nest_subsets.py data/raw --small configs/eval20.txt --big configs/eval100.txt --sizes 40 60 80
 
 # Dò tham số bằng Optuna
-uv run --group tools python -m tools.optuna.tune data/raw --files configs/eval50.txt --limit 10 --trials 30 --time 40 --target hybrid
+uv run --group tools python -m tools.tune.tune data/raw --files configs/eval50.txt --limit 10 --trials 30 --time 40 --target hybrid
 
 # Gom kết quả đợt chạy lấy nhãn từ git tag ra JSON
 git fetch --tags
-uv run python tools/collect_tag_results.py --repo . --out ../results_all
+uv run python tools/jobqueue/collect_tag_results.py --repo . --out ../results_all
 ```
 
-`scripts/` chứa script phụ: đua tổ hợp (`race.py`, `notebook_runner.py`, xem [docs/chay-to-hop.md](docs/chay-to-hop.md)), tải và gộp kết quả benchmark (`fetch_bench.py`, `merge_bench.py`, `collect_results.py`), báo cáo (`gen_report.py`, `hard9_summary.py`), kiểm engine (`engine_smoke.py`).
-
-## Chạy trên nhiều máy (infra)
+## Chạy trên nhiều máy (`tools/jobqueue/`)
 
 Hàng đợi nhãn dùng git tag làm khóa, nên không đơn vị (cấu hình, file) nào bị chạy hai lần:
 
 ```bash
-uv run python infra/label_queue.py work --machine <tên máy duy nhất> --data data/raw --out results/labels
-uv run python infra/label_queue.py status
+uv run python tools/jobqueue/label_queue.py work --machine <tên máy duy nhất> --data data/raw --out results/labels
+uv run python tools/jobqueue/label_queue.py status
 ```
 
-Máy Linux / Colab / Kaggle: `LABEL_TOKEN=... bash infra/label_remote.sh <tên máy> <thư mục ra>`. Script mặc định đọc cấu hình từ nhánh `main` (đổi bằng `LABEL_BRANCH`). Token cần quyền ghi contents trên repo; không ghi token vào file.
+Máy Linux / Colab / Kaggle: `LABEL_TOKEN=... bash tools/jobqueue/label_remote.sh <tên máy> <thư mục ra>`. Script mặc định đọc cấu hình từ nhánh `main` (đổi bằng `LABEL_BRANCH`). Token cần quyền ghi contents trên repo; không ghi token vào file. `label_drain.py` dừng máy sau khi xong việc đang chạy; `label_poses.py` dựng lại bố cục từ tag.
 
 GitHub Actions (`.github/workflows/`):
 
 | File | Tên workflow | Việc làm |
 |---|---|---|
 | `bench.yml` | Benchmark | Đợt chạy lấy nhãn: mỗi job là một máy của hàng đợi |
-| `combos.yml` | Combination runs | Đua tổ hợp theo lịch |
-| `generate.yml` | Generate data | Sinh dữ liệu trên dữ liệu train |
 
 ## Cấu trúc thư mục
 
@@ -188,9 +179,7 @@ hkt-iu/
 │   ├── registry.py        # Engine mỗi chiến lược hỗ trợ
 │   └── __main__.py        # CLI
 ├── app/                   # App Streamlit và xuất SVG / DXF
-├── tools/                 # Sinh đề, sinh dữ liệu, chọn tập file, Optuna, gom kết quả từ tag
-├── scripts/               # Đua tổ hợp, gộp kết quả, báo cáo
-├── infra/                 # Hàng đợi nhãn và bảng tổ hợp
+├── tools/                 # gen/ (sinh đề), subsets/ (chọn tập file), tune/ (Optuna), jobqueue/ (hàng đợi tag, gom kết quả)
 ├── configs/               # Cấu hình và danh sách file
 ├── data/                  # Xem mục Dữ liệu
 ├── tests/                 # pytest
@@ -206,7 +195,7 @@ hkt-iu/
 | `data/raw/` | 1000 file train của cuộc thi (`set_000000.json` → `set_000999.json`), lấy từ [miqua2308/ITHackathon](https://github.com/miqua2308/ITHackathon) |
 | `data/gen/` | 3000 đề tự sinh (`gen --count 3000 --seed 0`) và `index.csv` ghi họ đề, số mảnh |
 | `data/label_results/` | Bảng kết quả eval và hard9 |
-| `data/processed/`, `results/` | Sinh ra khi chạy, không commit |
+| `results/` | Sinh ra khi chạy, không commit |
 
 Không được tối ưu riêng cho 1000 file train: bộ chấm dùng đường viền hoặc khoảng giá trị khác.
 

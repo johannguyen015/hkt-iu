@@ -1,11 +1,10 @@
-"""Command line: one entry for solving, benchmarks and data generation.
+"""Command line: one entry for solving, test file generation and the optimizers.
 
     uv run python -m nesting_core list
     uv run python -m nesting_core run input.json -o out.json --strategy strip --engine sparrow --opt prebuffer=true
     uv run python -m nesting_core run input.json --strategy greedy_b --engine blf --optimizer sa --time 60
-    uv run python -m nesting_core solve input.json -o out.json --code NHmPrSbxT     # old interface (nesting_core.solve)
-    uv run python -m nesting_core bench ...                                         # nesting_core.bench
-    uv run python -m nesting_core gen --count 3000 --out data/gen --seed 0          # tools/gen_instances.py
+    uv run python -m nesting_core solve input.json -o out.json                     # configs/final_config.json
+    uv run python -m nesting_core gen --count 3000 --out data/gen --seed 0          # tools/gen/gen_instances.py
     uv run python -m nesting_core optimize input.json --target order --optimizer sa --time 60   # GA / SA alone
 
 --opt key=value: value is read as JSON when it parses (true, 0.4, [0, 90], {"a": 1}), else kept as text.
@@ -35,7 +34,7 @@ def parseOption(text):
 
 def _toolMain(name):
     """main() of tools/<name>.py, loaded from its file (same as running the file directly)."""
-    spec = importlib.util.spec_from_file_location(f"tools.{name}", ROOT / "tools" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location("tools." + name.replace("/", "."), ROOT / "tools" / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.main
@@ -72,8 +71,7 @@ def runSolve(args):
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     passthrough = {"solve": lambda rest: __import__("nesting_core.solve", fromlist=["main"]).main(rest),
-                   "bench": lambda rest: __import__("nesting_core.bench", fromlist=["main"]).main(rest),
-                   "gen": lambda rest: _toolMain("gen_instances")(rest),
+                   "gen": lambda rest: _toolMain("gen/gen_instances")(rest),
                    "optimize": lambda rest: __import__("nesting_core.optimize.run", fromlist=["main"]).main(rest)}
     if argv and argv[0] in passthrough:  # old entry points, arguments unchanged
         return passthrough[argv[0]](argv[1:])

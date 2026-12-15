@@ -5,7 +5,6 @@ import time
 
 import pytest
 
-from nesting_core.bench import parseOptions
 from nesting_core.checker import check
 from nesting_core.output import _formatNumbers
 from nesting_core.preprocess import loadProblem
@@ -52,10 +51,6 @@ def test_deadline_respected():
     _, report = runStrategy("greedy_b", SMALL, seconds=0.3)
     assert time.perf_counter() - t0 < 3.0
     assert report["valid"]
-
-
-def test_parse_options():
-    assert parseOptions(["a=1,b=true", "c=hug", "d=0.5"]) == {"a": 1, "b": True, "c": "hug", "d": 0.5}
 
 
 @pytest.mark.parametrize("optimizer", ["sa", "ga"])
@@ -112,11 +107,11 @@ def test_greedy_b_optimizer_valid(optimizer):
     assert report["n"] >= 2
 
 
-def test_long_config_loads():
-    from nesting_core.solve import LONG_CONFIG, loadConfig
+def test_default_config_loads():
+    from nesting_core.solve import loadConfig
 
-    cfg = loadConfig(LONG_CONFIG)
-    assert cfg["time_limit"] >= 300 and cfg["strategy"] == "portfolio"
+    cfg = loadConfig()
+    assert cfg["strategy"] == "strip" and cfg["time_limit"] <= 120
 
 
 def test_strip_packs_more_sets_and_stays_valid():

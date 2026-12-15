@@ -1,5 +1,7 @@
 # Mã tổ hợp (bảng tổ hợp brute force)
 
+> **Lưu trữ (15/12/2026):** code của bảng tổ hợp (`nesting_core/combo.py`, `bench.py`, nhóm `[switches]`, `infra/list_combos.py`, `solve --code`) đã xóa. File này giữ lại để đọc kết quả cũ (`results_all/csv_*`). Các lệnh bên dưới không còn chạy được.
+
 Mỗi tổ hợp trong bảng tổ hợp (engine × tối ưu × chiến lược, không AI, không lấp khe cuối) có một mã
 **9 chữ cái tiếng Anh, phân biệt hoa / thường**. Mã đổi được qua lại với nhóm `[switches]` của
 `constants.toml` (`nesting_core/combo.py`). File này sinh bằng `uv run python infra/list_combos.py`.

@@ -136,7 +136,7 @@ Cập nhật: 2026-12-09 21:52 UTC. Nguồn: `configs/labels/configs.json`, tag 
 
 c41–c44 bị bỏ khỏi eval20 trước khi chạy xong (25 lượt mất vì máy chết do hết lượt gọi API); số liệu trong bảng trên là trên các file đã xong.
 
-12 tổ hợp vào vòng. Các tập lồng nhau: eval20 ⊂ eval40 ⊂ eval60 ⊂ eval80 ⊂ eval100 (`scripts/nest_subsets.py`, KS lớn nhất 0,076 / 0,059 / 0,045 / 0,041), nên mỗi mốc chỉ chạy 20 file mới.
+12 tổ hợp vào vòng. Các tập lồng nhau: eval20 ⊂ eval40 ⊂ eval60 ⊂ eval80 ⊂ eval100 (`tools/subsets/nest_subsets.py`, KS lớn nhất 0,076 / 0,059 / 0,045 / 0,041), nên mỗi mốc chỉ chạy 20 file mới.
 
 | Mốc | Tổ hợp chạy | Cách chọn | Lượt mới |
 |---|---|---|---|

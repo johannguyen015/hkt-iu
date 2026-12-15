@@ -1,6 +1,6 @@
 # Tra cứu kết quả theo tag
 
-Kết quả chạy hàng đợi nhãn nằm trong **git tag** của repo `tuongvii2327/back-to-name` (tạo bởi `infra/label_queue.py`). Tag có tên duy nhất nên dùng làm khóa.
+Kết quả chạy hàng đợi nhãn nằm trong **git tag** của repo `tuongvii2327/back-to-name` (tạo bởi `tools/jobqueue/label_queue.py`, trước 15/12 ở `infra/`). Tag có tên duy nhất nên dùng làm khóa.
 
 ## Lấy tag về
 
@@ -64,7 +64,7 @@ Tag của config không có trong `configs.json` của nhánh này (kết quả 
 ## Gom toàn bộ kết quả ra JSON
 
 ```bash
-uv run python tools/collect_tag_results.py --repo . --out ../results_all
+uv run python tools/jobqueue/collect_tag_results.py --repo . --out ../results_all
 ```
 
 Kết quả: `results_all/<stage>/<config>/<file>.json` (một file cho mỗi tag `ld/*`; bản trùng đơn vị có đuôi `__2`) và `results_all/<stage>/README.md`. Script không xóa file cũ.

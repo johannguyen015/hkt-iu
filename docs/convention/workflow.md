@@ -38,5 +38,4 @@
 ## Dữ liệu
 
 - Dữ liệu train của BTC: chép thư mục `train/` của dataset vào `data/raw/` (đã commit trong repo này).
-- Kết quả sinh ra lớn để ở `data/processed/` (không commit).
-- Chỉ commit lời giải tốt nhất nhỏ gọn trong `data/best_solutions/`.
+- Kết quả sinh ra khi chạy để ở `results/` (không commit).
