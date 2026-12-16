@@ -154,3 +154,23 @@ def test_heartbeats_count_machines_and_processes(remote, monkeypatch, tmp_path, 
     assert totals["processes"] == 2 and totals["threads"] == 4 and totals["by_group"] == {"mixed": 2}
     assert {r["host"]: r["state"] for r in rows} == {
         "gh1": "running", "gcp": "waiting", "kag2": "lost (no heartbeat)", "cs1": "stopped (time limit)"}
+
+
+def test_machines_without_heartbeat_are_counted_from_claims(remote, monkeypatch):
+    """Machines on code older than the heartbeats still show up, through the files they hold."""
+    _plan(monkeypatch, files_per_tier=3)
+    import json
+    tq.pushRef("gqt/mixed/v2t0/c/mixed0f0/a0", json.dumps({"host": "gh_q1_3", "slot": 0, "time": 1000}))
+    tq.pushRef("gqt/mixed/v2t0/c/mixed0f1/a0", json.dumps({"host": "gh_q1_3", "slot": 1, "time": 1100}))
+    tq.pushRef("gqt/mixed/v2t0/c/mixed0f2/a0", json.dumps({"host": "kag1", "slot": 0, "time": 1200}))
+    tq.pushRef("gqt/mixed/v2t0/d/mixed0f2", json.dumps({"host": "kag1", "rows": []}))  # kag1's file is done
+    board = tq.Queue(["v2t0"]).board(fresh=True)
+    claims = tq.readActiveClaims(board)
+    assert sorted((c["host"], c["file"]) for c in claims) == [("gh_q1_3", "mixed0f0"), ("gh_q1_3", "mixed0f1")]
+    beats = [{"host": "gcp", "platform": "gcp", "slots": 16, "threads": 2, "running": [], "time": 5000}]
+    rows, totals = tq.summarizeMachines(tq.addClaimMachines(beats, claims, now=5000), now=5000)
+    assert totals["machines"] == 2 and totals["processes"] == 2 and totals["threads"] == 4
+    assert {r["host"]: r["state"] for r in rows} == {"gcp": "waiting", "gh_q1_3": "running (claims only)"}
+    assert totals["by_platform"]["actions"]["processes"] == 2
+    assert [tq.guessPlatform(h) for h in ("kag-w3", "colab-n1", "cs2", "gcp", "my-pc")] == [
+        "kaggle", "colab", "codespace", "gcp", "?"]

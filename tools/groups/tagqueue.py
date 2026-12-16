@@ -484,6 +484,57 @@ def readMachines():
     return out
 
 
+def readActiveClaims(board):
+    """[{"host", "slot", "time", "group", "tier", "file"}] of the files claimed and not done yet (last attempt)."""
+    active = {}
+    for (group, tier, stem), tries in board.claims.items():
+        if stem in board.done.get((group, tier), {}):
+            continue
+        name = f"{prefix()}/{group}/{tier}/c/{stem}/a{max(tries)}"
+        if name in board.refs:
+            active.setdefault((group, tier), []).append((stem, board.refs[name]))
+    out = []
+    for (group, tier), items in active.items():
+        blobs = readBlobs(f"{prefix()}/{group}/{tier}/c/*", sorted({sha for _, sha in items}))
+        for stem, sha in items:
+            try:
+                info = json.loads(blobs[sha])
+            except (KeyError, ValueError):
+                info = {}
+            out.append({"host": info.get("host", "?"), "slot": info.get("slot"), "time": info.get("time", 0),
+                        "group": group, "tier": tier, "file": stem})
+    return out
+
+
+HOST_PLATFORMS = (("gh_", "actions"), ("kag", "kaggle"), ("colab", "colab"), ("cs", "codespace"), ("gcp", "gcp"),
+                  ("local", "local"))
+
+
+def guessPlatform(host):
+    """Platform from a host name of the guide (gh_q1_3, kag1, colab2, cs1, gcp, local); '?' otherwise."""
+    return next((p for start, p in HOST_PLATFORMS if host.lower().startswith(start)), "?")
+
+
+def addClaimMachines(beats, claims, now=None):
+    """Machines seen only through their claims (no heartbeat: older code, or a claim of a machine that died)."""
+    now = now if now is not None else time.time()
+    known = {b.get("host") for b in beats}
+    extra = {}
+    for c in claims:
+        if c["host"] in known:
+            continue
+        m = extra.setdefault(c["host"], {"host": c["host"], "platform": guessPlatform(c["host"]), "home": "",
+                                         "threads": 2,
+                                         "running": [], "time": 0, "from_claims": True})
+        m["running"].append({"group": c["group"], "tier": c["tier"], "file": c["file"], "since": c["time"]})
+        m["time"] = max(m["time"], c["time"])
+    for m in extra.values():
+        m["slots"] = len(m["running"])
+        m["seen_at"] = m["time"]  # last claim
+        m["time"] = now  # a claim has no heartbeat: count it as alive while it is not stale
+    return beats + list(extra.values())
+
+
 def summarizeMachines(beats, now=None):
     """(rows, totals): one row per machine with its state; totals over the machines alive."""
     now = now if now is not None else time.time()
@@ -498,6 +549,8 @@ def summarizeMachines(beats, now=None):
         else:
             alive = True
             state = "running" if b.get("running") else "waiting"
+            if b.get("from_claims"):
+                state = "running (claims only)"
         rows.append({**b, "age": age, "alive": alive, "state": state, "n_running": len(b.get("running", []))})
     rows.sort(key=lambda r: (not r["alive"], r.get("platform", ""), r.get("host", "")))
     live = [r for r in rows if r["alive"]]
@@ -521,17 +574,22 @@ def _ago(seconds):
 
 
 def runMachines(args):
-    rows, totals = summarizeMachines(readMachines())
+    queue = Queue(ALL_TIERS)
+    board = queue.board(fresh=True)
+    rows, totals = summarizeMachines(addClaimMachines(readMachines(), readActiveClaims(board)))
     now = time.time()
     shown = rows if args.all else [r for r in rows if r["alive"] or r["age"] < 3600]
     print(f"{'host':24s} {'platform':10s} {'home':10s} {'state':22s} {'proc':>4s} {'slots':>5s} {'done':>5s} "
-          f"{'seen':>6s}  files running now")
+          f"{'seen':>6s}  files running now (time on the file)")
     for r in shown:
-        files = ", ".join(f"{x['group']}/{x['tier']}/{x['file'][:8]} {_ago(now - x['since'])}"
-                          for x in r.get("running", [])) if r["alive"] else ""
+        running = r.get("running", []) if r["alive"] else []
+        files = ", ".join(f"{x['group']}/{x['tier']}/{x['file'][:8]} {_ago(now - x['since'])}" for x in running[:3])
+        if len(running) > 3:
+            files += f", ... ({len(running)} files, oldest {_ago(now - min(x['since'] for x in running))})"
+        seen = _ago(now - r["seen_at"]) if "seen_at" in r else _ago(r["age"])
         print(f"{r.get('host', '?')[:24]:24s} {r.get('platform', '?'):10s} {(r.get('home') or '-'):10s} "
               f"{r['state'][:22]:22s} {r['n_running'] if r['alive'] else 0:4d} {r.get('slots', 0):5d} "
-              f"{r.get('files_done', 0):5d} {_ago(r['age']):>6s}  {files}")
+              f"{r.get('files_done', 0):5d} {seen:>6s}  {files}")
     hidden = len(rows) - len(shown)
     print()
     for name, p in sorted(totals["by_platform"].items()):
@@ -541,6 +599,9 @@ def runMachines(args):
           f"({totals['threads']} threads) of {totals['slots']} slots; processes per group: {groups}")
     if hidden:
         print(f"({hidden} machines stopped or lost more than 1 h ago not shown; --all shows them)")
+    if any(r.get("from_claims") for r in shown):
+        print("'claims only' = machine without heartbeat (started before heartbeats existed, or dead and its claim "
+              "not stale yet): counted from the files it holds; slots unknown, shown as files held")
     return EXIT_DONE
 
 
