@@ -8,7 +8,7 @@
 #            t1 t2 t3 val test t0 = run this one tier only (sharded: several machines, each with its own shard)
 #     shard  i/K (default 0/1); out dir default ~/results_g25
 #   env: G25_MAX_HOURS (stop starting tests after this; use 11 on Kaggle), G25_SLOTS (default cores / 2),
-#        G25_HOST (label in the CSV, default hostname), G25_TIME (seconds per test, default 110)
+#        G25_REVERSE=1 (helper for a tier already running elsewhere: starts from the end), G25_HOST (label in the CSV, default hostname), G25_TIME (seconds per test, default 110)
 # First run from nothing:  curl -sSfL https://raw.githubusercontent.com/tuongvii2327/hkt-iu/feat/groups-g25/tools/groups/start.sh | bash -s -- max_mixed auto
 set -u
 group=${1:?group: mixed | irregular | max_mixed | tangent}
@@ -40,6 +40,7 @@ extra=()
 [ -n "${G25_TIME:-}" ] && extra+=(--time "$G25_TIME")
 host=${G25_HOST:-$(hostname)-s${shard%/*}}  # one label per machine and shard
 extra+=(--host "$host")
+[ -n "${G25_REVERSE:-}" ] && [ "$mode" != "auto" ] && extra+=(--reverse)  # helper machine: from the end of the list
 mkdir -p "$out"
 echo "g25: group=$group mode=$mode shard=$shard slots=$slots cores=$cores out=$out commit=$(git rev-parse --short HEAD)"
 

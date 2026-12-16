@@ -167,7 +167,10 @@ def unitsFor(args):
     files = shardFiles(readFileList(filesPath(args.group, args.tier)), args.shard)
     done = doneUnits(args.out, args.group, args.tier)
     units = [(c, f) for f in files for c in configs]  # file-major: a stopped run still has full pairs per file
-    return units, [u for u in units if (u[0]["id"], u[1]) not in done]
+    todo = [u for u in units if (u[0]["id"], u[1]) not in done]
+    if getattr(args, "reverse", False):
+        todo.reverse()  # helper machine: start from the end, so it meets the main machine in the middle
+    return units, todo
 
 
 def keepAwake(on):
@@ -355,6 +358,7 @@ def main(argv=None):
                 p.add_argument("--configs", nargs="*", help="only these config ids")
             p.add_argument("--max-hours", type=float, default=None, help="start no test that would end later")
             p.add_argument("--host", default=None, help="machine label in the CSV (default: env G25_HOST or hostname)")
+            p.add_argument("--reverse", action="store_true", help="helper machine: run the units from the end")
             p.add_argument("--keep-awake", action="store_true", help="Windows: no sleep while running")
             p.add_argument("--remaining-file", default=None, help="write the number of units left here")
 
