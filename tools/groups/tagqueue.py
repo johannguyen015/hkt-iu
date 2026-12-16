@@ -677,9 +677,11 @@ def buildSnapshot(queue, board, claims, beats, done_hosts, now=None, test_secs=N
     fallback = sum(every) / len(every) if every else float(queue.time_limit)
     groups = {}
     for group in QUEUE_GROUPS:
-        tiers = [t for t in queue.tiers if t in VIEW_TIERS or board.done.get((group, t)) or (group, t) in board.picks]
-        counts = {t: (len(board.done.get((group, t), {})), len(queue.files(group, t))) for t in tiers}
         stage = queue.view(group, board)["tier"]
+        # the stage is always shown, even val / test (a group past v2t3 waits there)
+        tiers = [t for t in queue.tiers if t in VIEW_TIERS or t == stage or board.done.get((group, t))
+                 or (group, t) in board.picks]
+        counts = {t: (len(board.done.get((group, t), {})), len(queue.files(group, t))) for t in tiers}
         holders = {}
         for m in machines.values():
             files = [c for c in m["live"] if c["group"] == group and c["tier"] == stage]
