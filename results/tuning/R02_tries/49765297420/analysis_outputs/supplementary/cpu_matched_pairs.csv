@@ -1,0 +1,13 @@
+family,candidate_id,baseline_id,cpu_match,pairs,delta_total_n,mean_delta,W/T/L
+concave,T1,G25,same_cpu_model,347,-3774,-10.8761,10/78/259
+concave,T1,G25,different_cpu_model,853,-9172,-10.7526,28/178/647
+concave,T2,G25,same_cpu_model,350,-840,-2.4,25/229/96
+concave,T2,G25,different_cpu_model,850,-2002,-2.3553,55/553/242
+concave,T4,G25,same_cpu_model,328,-20,-0.061,9/289/30
+concave,T4,G25,different_cpu_model,872,-67,-0.0768,42/722/108
+max_polygon,T1,G25,same_cpu_model,183,-2641,-14.4317,4/25/154
+max_polygon,T1,G25,different_cpu_model,417,-6136,-14.7146,7/55/355
+max_polygon,T2,G25,same_cpu_model,178,-790,-4.4382,18/108/52
+max_polygon,T2,G25,different_cpu_model,422,-2092,-4.9573,32/257/133
+max_polygon,T4,G25,same_cpu_model,174,-92,-0.5287,6/152/16
+max_polygon,T4,G25,different_cpu_model,426,-98,-0.23,18/357/51

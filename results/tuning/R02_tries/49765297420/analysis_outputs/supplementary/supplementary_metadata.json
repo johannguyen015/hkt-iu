@@ -1,0 +1,35 @@
+{
+  "script": "r02_tries_supplementary.py (copy stored next to this file)",
+  "report_dir": "results\\tuning\\R02_tries\\49765297420",
+  "r01_report_dir": "results\\tuning\\R01_angle_step\\49613561629",
+  "input_artifact_hashes": {
+    "manifest.json": "5b804efdf16717770aeaa30cf7ea045bdac4e47c937e7b485d6e962bfd08edd0",
+    "raw_results.jsonl": "98e69fca97f70038b291397981d03950ed9e537c7082ec3e3cdd30e778ae258a",
+    "raw_results.csv": "f926e0669d5c46b986d981706b8d9d105fd6e7086d38fe983ea6ab5bb7a8ec73",
+    "summary.csv": "96eef61de49defbfba5d5f4f0ae35817926e5812411180bd468e0c4cc89484ba",
+    "coverage.json": "3d8a7709efca4e8d009b4ac66c6cb8ba63e062c42910ec4ba04650f229802d91",
+    "paired_comparisons.json": "608259d1ceac3bb45462f0596f59aa772e789f6cbb4bcde6629f8f0ccd563d77",
+    "profiling_summary.csv": "d3706c044b2dad884f7ba3362fea9c5fcc9bb10aa83d93d48e1f98280e71f042",
+    "diagnostic_results.csv": "805b053efb2a5f2619b4a8c3a78e4392d16beb96154dbd28e24a400941b75ed4",
+    "oversize_report.json": "7229fcdb3ecef673f3435d1daae5c58e1f39aea4c83a1fbc03971e6117b445ee",
+    "excluded_results.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "analysis.md": "0e0ef9e7c540f78fcd28fff324bc790e4016ca898029a64f396c0064d0b68f34"
+  },
+  "integrity_passed": true,
+  "coverage_complete": true,
+  "tries_configs": [
+    "T1",
+    "T2",
+    "G25",
+    "T4"
+  ],
+  "families": [
+    "concave",
+    "max_polygon"
+  ],
+  "inputs_per_family": {
+    "concave": 1200,
+    "max_polygon": 600
+  },
+  "python_version": "3.12.16 (main, Dec 11 2026, 14:20:29) [MSC v.1944 64 bit (AMD64)]"
+}

@@ -1,0 +1,201 @@
+group_by,family,config_id,cpu_model,complexity_bin,metric_name,completed_count,sample_count,missing_count,mean,median_p50,p90,p95,p99,max,std_dev,over_budget_count,over_budget_rate,over_contest_limit_count,over_contest_limit_rate
+family_config,concave,G25,ALL,ALL,solver_runtime_s,1200,1200,0,91.8319,93.2443,94.7647,95.0495,95.1362,95.1638,7.099,0,0.0,0,0.0
+family_config,concave,G25,ALL,ALL,independent_checker_time_s,1200,1200,0,0.1214,0.1141,0.1642,0.1793,0.2219,0.2607,0.03,,,,
+family_config,concave,T1,ALL,ALL,solver_runtime_s,1200,1200,0,92.3356,93.5475,94.9857,95.0941,95.1356,95.1805,5.8728,0,0.0,0,0.0
+family_config,concave,T1,ALL,ALL,independent_checker_time_s,1200,1200,0,0.1069,0.1001,0.1303,0.1409,0.1752,0.2784,0.0211,,,,
+family_config,concave,T2,ALL,ALL,solver_runtime_s,1200,1200,0,92.3274,93.5238,94.8073,95.0273,95.1232,95.169,6.2817,0,0.0,0,0.0
+family_config,concave,T2,ALL,ALL,independent_checker_time_s,1200,1200,0,0.1199,0.1111,0.1616,0.1807,0.2328,0.2951,0.0312,,,,
+family_config,concave,T4,ALL,ALL,solver_runtime_s,1200,1200,0,91.7475,93.1082,94.6057,94.8373,95.1048,95.1687,7.1079,0,0.0,0,0.0
+family_config,concave,T4,ALL,ALL,independent_checker_time_s,1200,1200,0,0.1239,0.1177,0.1671,0.184,0.2344,0.254,0.031,,,,
+family_config,max_polygon,G25,ALL,ALL,solver_runtime_s,600,600,0,89.9442,91.526,94.5551,99.583,99.611,99.6177,7.7235,0,0.0,0,0.0
+family_config,max_polygon,G25,ALL,ALL,independent_checker_time_s,600,600,0,0.1544,0.1332,0.2487,0.2711,0.3516,0.4204,0.063,,,,
+family_config,max_polygon,T1,ALL,ALL,solver_runtime_s,600,600,0,91.5047,92.7218,94.9451,99.5854,99.613,99.6208,4.3359,0,0.0,0,0.0
+family_config,max_polygon,T1,ALL,ALL,independent_checker_time_s,600,600,0,0.1034,0.0968,0.1256,0.1335,0.1566,0.1996,0.018,,,,
+family_config,max_polygon,T2,ALL,ALL,solver_runtime_s,600,600,0,90.793,92.1282,94.5718,99.5838,99.6109,99.645,6.1405,0,0.0,0,0.0
+family_config,max_polygon,T2,ALL,ALL,independent_checker_time_s,600,600,0,0.1382,0.1204,0.2148,0.2561,0.3421,0.4271,0.0553,,,,
+family_config,max_polygon,T4,ALL,ALL,solver_runtime_s,600,600,0,89.6194,91.4574,94.5541,99.5845,99.6115,99.7016,8.8892,0,0.0,0,0.0
+family_config,max_polygon,T4,ALL,ALL,independent_checker_time_s,600,600,0,0.1548,0.1356,0.2439,0.2796,0.3488,0.4075,0.0627,,,,
+config_tuning_only,TUNING_ALL,G25,ALL,ALL,solver_runtime_s,1800,1800,0,91.2026,92.9447,94.7189,95.0879,99.5866,99.6177,7.3649,0,0.0,0,0.0
+config_tuning_only,TUNING_ALL,G25,ALL,ALL,independent_checker_time_s,1800,1800,0,0.1324,0.1197,0.1895,0.2361,0.2915,0.4204,0.0465,,,,
+config_tuning_only,TUNING_ALL,T1,ALL,ALL,solver_runtime_s,1800,1800,0,92.0586,93.3624,94.9616,95.1124,99.5938,99.6208,5.4222,0,0.0,0,0.0
+config_tuning_only,TUNING_ALL,T1,ALL,ALL,independent_checker_time_s,1800,1800,0,0.1057,0.0991,0.129,0.1378,0.1725,0.2784,0.0202,,,,
+config_tuning_only,TUNING_ALL,T2,ALL,ALL,solver_runtime_s,1800,1800,0,91.816,93.2689,94.7605,95.0649,99.589,99.645,6.2752,0,0.0,0,0.0
+config_tuning_only,TUNING_ALL,T2,ALL,ALL,independent_checker_time_s,1800,1800,0,0.126,0.1142,0.176,0.211,0.2874,0.4271,0.0417,,,,
+config_tuning_only,TUNING_ALL,T4,ALL,ALL,solver_runtime_s,1800,1800,0,91.0381,92.7819,94.5925,94.9374,99.5902,99.7016,7.8096,0,0.0,0,0.0
+config_tuning_only,TUNING_ALL,T4,ALL,ALL,independent_checker_time_s,1800,1800,0,0.1342,0.1219,0.1934,0.231,0.3112,0.4075,0.0465,,,,
+family_config_cpu,concave,G25,AMD EPYC 7763 64-Core Processor,ALL,solver_runtime_s,175,175,0,91.8687,93.1155,94.8181,95.1227,95.1519,95.1638,5.2192,0,0.0,0,0.0
+family_config_cpu,concave,G25,AMD EPYC 7763 64-Core Processor,ALL,independent_checker_time_s,175,175,0,0.1582,0.1459,0.2102,0.2372,0.2529,0.2607,0.0342,,,,
+family_config_cpu,concave,G25,AMD EPYC 9V45 96-Core Processor,ALL,solver_runtime_s,111,111,0,91.7093,93.4523,94.7,94.9611,95.0956,95.1321,9.084,0,0.0,0,0.0
+family_config_cpu,concave,G25,AMD EPYC 9V45 96-Core Processor,ALL,independent_checker_time_s,111,111,0,0.1021,0.098,0.1283,0.1387,0.1504,0.1508,0.0182,,,,
+family_config_cpu,concave,G25,AMD EPYC 9V74 80-Core Processor,ALL,solver_runtime_s,178,178,0,91.7884,93.07,94.6636,94.797,95.102,95.1582,7.2433,0,0.0,0,0.0
+family_config_cpu,concave,G25,AMD EPYC 9V74 80-Core Processor,ALL,independent_checker_time_s,178,178,0,0.1274,0.1187,0.1733,0.1841,0.2026,0.2219,0.0274,,,,
+family_config_cpu,concave,G25,INTEL(R) XEON(R) PLATINUM 8573C,ALL,solver_runtime_s,120,120,0,92.1099,93.2299,94.8575,95.124,95.1557,95.1591,5.7823,0,0.0,0,0.0
+family_config_cpu,concave,G25,INTEL(R) XEON(R) PLATINUM 8573C,ALL,independent_checker_time_s,120,120,0,0.1349,0.1316,0.1685,0.1747,0.2137,0.2211,0.0242,,,,
+family_config_cpu,concave,G25,Intel(R) Xeon(R) 6973P-C,ALL,solver_runtime_s,44,44,0,92.9813,93.3682,94.7938,95.0507,95.1095,95.1112,1.7572,0,0.0,0,0.0
+family_config_cpu,concave,G25,Intel(R) Xeon(R) 6973P-C,ALL,independent_checker_time_s,44,44,0,0.1086,0.1039,0.1351,0.1435,0.149,0.15,0.0171,,,,
+family_config_cpu,concave,G25,Intel(R) Xeon(R) 6975P-C,ALL,solver_runtime_s,562,562,0,91.6778,93.2636,94.7432,95.0224,95.1161,95.1362,7.6756,0,0.0,0,0.0
+family_config_cpu,concave,G25,Intel(R) Xeon(R) 6975P-C,ALL,independent_checker_time_s,562,562,0,0.1096,0.1028,0.1385,0.1525,0.1683,0.1803,0.0197,,,,
+family_config_cpu,concave,G25,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,ALL,solver_runtime_s,10,10,0,93.5862,94.1993,95.1186,95.1291,95.1376,95.1397,2.2263,0,0.0,0,0.0
+family_config_cpu,concave,G25,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,ALL,independent_checker_time_s,10,10,0,0.1391,0.1251,0.189,0.2053,0.2184,0.2217,0.0355,,,,
+family_config_cpu,concave,T1,AMD EPYC 7763 64-Core Processor,ALL,solver_runtime_s,200,200,0,92.6717,93.5241,95.0118,95.121,95.145,95.1683,2.7506,0,0.0,0,0.0
+family_config_cpu,concave,T1,AMD EPYC 7763 64-Core Processor,ALL,independent_checker_time_s,200,200,0,0.1321,0.1248,0.1564,0.1749,0.2461,0.2784,0.0243,,,,
+family_config_cpu,concave,T1,AMD EPYC 9V45 96-Core Processor,ALL,solver_runtime_s,63,63,0,91.7966,92.8295,94.5663,94.6895,94.9667,95.0128,3.128,0,0.0,0,0.0
+family_config_cpu,concave,T1,AMD EPYC 9V45 96-Core Processor,ALL,independent_checker_time_s,63,63,0,0.0866,0.083,0.102,0.1195,0.1288,0.1306,0.0134,,,,
+family_config_cpu,concave,T1,AMD EPYC 9V74 80-Core Processor,ALL,solver_runtime_s,211,211,0,92.8191,93.7134,95.047,95.1109,95.1463,95.1805,2.576,0,0.0,0,0.0
+family_config_cpu,concave,T1,AMD EPYC 9V74 80-Core Processor,ALL,independent_checker_time_s,211,211,0,0.1106,0.1045,0.1324,0.1417,0.1698,0.1791,0.0165,,,,
+family_config_cpu,concave,T1,INTEL(R) XEON(R) PLATINUM 8573C,ALL,solver_runtime_s,135,135,0,91.4177,93.7627,95.0033,95.0574,95.1274,95.1428,11.3614,0,0.0,0,0.0
+family_config_cpu,concave,T1,INTEL(R) XEON(R) PLATINUM 8573C,ALL,independent_checker_time_s,135,135,0,0.1156,0.1147,0.1302,0.136,0.1704,0.1829,0.0149,,,,
+family_config_cpu,concave,T1,Intel(R) Xeon(R) 6973P-C,ALL,solver_runtime_s,11,11,0,92.7498,93.0376,94.8512,94.9126,94.9618,94.9741,1.9997,0,0.0,0,0.0
+family_config_cpu,concave,T1,Intel(R) Xeon(R) 6973P-C,ALL,independent_checker_time_s,11,11,0,0.0908,0.0877,0.0966,0.1043,0.1105,0.112,0.0083,,,,
+family_config_cpu,concave,T1,Intel(R) Xeon(R) 6975P-C,ALL,solver_runtime_s,543,543,0,92.2265,93.5232,94.9341,95.0746,95.118,95.1508,6.0964,0,0.0,0,0.0
+family_config_cpu,concave,T1,Intel(R) Xeon(R) 6975P-C,ALL,independent_checker_time_s,543,543,0,0.0955,0.0922,0.1047,0.1165,0.1406,0.1644,0.0108,,,,
+family_config_cpu,concave,T1,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,ALL,solver_runtime_s,37,37,0,93.5061,93.7869,95.1008,95.1337,95.1516,95.1541,1.7012,0,0.0,0,0.0
+family_config_cpu,concave,T1,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,ALL,independent_checker_time_s,37,37,0,0.1237,0.1189,0.1361,0.1489,0.1719,0.1725,0.0145,,,,
+family_config_cpu,concave,T2,AMD EPYC 7763 64-Core Processor,ALL,solver_runtime_s,153,153,0,92.8944,93.5457,94.9179,95.1051,95.1512,95.169,2.1178,0,0.0,0,0.0
+family_config_cpu,concave,T2,AMD EPYC 7763 64-Core Processor,ALL,independent_checker_time_s,153,153,0,0.154,0.1382,0.2112,0.2353,0.2644,0.2951,0.0376,,,,
+family_config_cpu,concave,T2,AMD EPYC 9V45 96-Core Processor,ALL,solver_runtime_s,64,64,0,91.5588,93.8078,94.636,94.9566,95.0903,95.1072,11.7563,0,0.0,0,0.0
+family_config_cpu,concave,T2,AMD EPYC 9V45 96-Core Processor,ALL,independent_checker_time_s,64,64,0,0.0967,0.093,0.1194,0.1289,0.1433,0.1527,0.0174,,,,
+family_config_cpu,concave,T2,AMD EPYC 9V74 80-Core Processor,ALL,solver_runtime_s,227,227,0,92.4091,93.4788,94.7848,94.9505,95.1149,95.1255,4.526,0,0.0,0,0.0
+family_config_cpu,concave,T2,AMD EPYC 9V74 80-Core Processor,ALL,independent_checker_time_s,227,227,0,0.1276,0.1156,0.1715,0.1928,0.2251,0.2595,0.0304,,,,
+family_config_cpu,concave,T2,INTEL(R) XEON(R) PLATINUM 8573C,ALL,solver_runtime_s,122,122,0,91.7298,93.5528,94.863,95.0535,95.1451,95.1454,9.2187,0,0.0,0,0.0
+family_config_cpu,concave,T2,INTEL(R) XEON(R) PLATINUM 8573C,ALL,independent_checker_time_s,122,122,0,0.1302,0.1217,0.1751,0.1921,0.2303,0.2432,0.0299,,,,
+family_config_cpu,concave,T2,Intel(R) Xeon(R) 6973P-C,ALL,solver_runtime_s,9,9,0,92.6438,93.6353,94.7142,94.8667,94.9887,95.0192,3.4468,0,0.0,0,0.0
+family_config_cpu,concave,T2,Intel(R) Xeon(R) 6973P-C,ALL,independent_checker_time_s,9,9,0,0.1048,0.0953,0.1325,0.1519,0.1674,0.1713,0.0277,,,,
+family_config_cpu,concave,T2,Intel(R) Xeon(R) 6975P-C,ALL,solver_runtime_s,579,579,0,92.2587,93.4425,94.7155,94.9707,95.1167,95.1376,6.2534,0,0.0,0,0.0
+family_config_cpu,concave,T2,Intel(R) Xeon(R) 6975P-C,ALL,independent_checker_time_s,579,579,0,0.1068,0.0988,0.1368,0.1513,0.1676,0.177,0.0197,,,,
+family_config_cpu,concave,T2,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,ALL,solver_runtime_s,46,46,0,93.4964,93.832,94.8619,95.0435,95.1303,95.149,1.5962,0,0.0,0,0.0
+family_config_cpu,concave,T2,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,ALL,independent_checker_time_s,46,46,0,0.1402,0.1331,0.1773,0.1875,0.2218,0.234,0.0259,,,,
+family_config_cpu,concave,T4,AMD EPYC 7763 64-Core Processor,ALL,solver_runtime_s,200,200,0,90.9646,92.9728,94.4967,94.8621,95.1475,95.1687,9.7314,0,0.0,0,0.0
+family_config_cpu,concave,T4,AMD EPYC 7763 64-Core Processor,ALL,independent_checker_time_s,200,200,0,0.1557,0.1456,0.1987,0.2262,0.2489,0.254,0.0319,,,,
+family_config_cpu,concave,T4,AMD EPYC 9V45 96-Core Processor,ALL,solver_runtime_s,67,67,0,92.6367,93.2363,94.4236,94.8322,94.9831,95.0988,2.022,0,0.0,0,0.0
+family_config_cpu,concave,T4,AMD EPYC 9V45 96-Core Processor,ALL,independent_checker_time_s,67,67,0,0.0968,0.0936,0.1213,0.1329,0.1413,0.1415,0.0173,,,,
+family_config_cpu,concave,T4,AMD EPYC 9V74 80-Core Processor,ALL,solver_runtime_s,208,208,0,91.7999,92.7646,94.6782,94.8645,95.0981,95.1159,5.0837,0,0.0,0,0.0
+family_config_cpu,concave,T4,AMD EPYC 9V74 80-Core Processor,ALL,independent_checker_time_s,208,208,0,0.1324,0.1235,0.179,0.1938,0.2239,0.2471,0.0311,,,,
+family_config_cpu,concave,T4,INTEL(R) XEON(R) PLATINUM 8573C,ALL,solver_runtime_s,117,117,0,91.6766,93.0833,94.71,94.8125,95.0767,95.1149,8.6183,0,0.0,0,0.0
+family_config_cpu,concave,T4,INTEL(R) XEON(R) PLATINUM 8573C,ALL,independent_checker_time_s,117,117,0,0.1308,0.1238,0.1639,0.1804,0.204,0.2054,0.0245,,,,
+family_config_cpu,concave,T4,Intel(R) Xeon(R) 6973P-C,ALL,solver_runtime_s,12,12,0,92.1168,93.2847,94.3848,94.639,94.8497,94.9024,2.7754,0,0.0,0,0.0
+family_config_cpu,concave,T4,Intel(R) Xeon(R) 6973P-C,ALL,independent_checker_time_s,12,12,0,0.1083,0.1031,0.1373,0.1522,0.1647,0.1678,0.0239,,,,
+family_config_cpu,concave,T4,Intel(R) Xeon(R) 6975P-C,ALL,solver_runtime_s,552,552,0,91.8489,93.2184,94.5981,94.8204,95.103,95.139,6.9906,0,0.0,0,0.0
+family_config_cpu,concave,T4,Intel(R) Xeon(R) 6975P-C,ALL,independent_checker_time_s,552,552,0,0.1097,0.1025,0.1386,0.1479,0.1681,0.1806,0.0193,,,,
+family_config_cpu,concave,T4,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,ALL,solver_runtime_s,44,44,0,92.5216,93.4171,94.8011,94.8947,95.0907,95.1167,2.5278,0,0.0,0,0.0
+family_config_cpu,concave,T4,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,ALL,independent_checker_time_s,44,44,0,0.1448,0.1357,0.1935,0.2117,0.2383,0.2411,0.0313,,,,
+family_config_cpu,max_polygon,G25,AMD EPYC 7763 64-Core Processor,ALL,solver_runtime_s,96,96,0,89.9564,91.6923,94.6824,99.611,99.6177,99.6177,8.286,0,0.0,0,0.0
+family_config_cpu,max_polygon,G25,AMD EPYC 7763 64-Core Processor,ALL,independent_checker_time_s,96,96,0,0.2012,0.1745,0.3293,0.3588,0.4156,0.4204,0.0779,,,,
+family_config_cpu,max_polygon,G25,AMD EPYC 9V45 96-Core Processor,ALL,solver_runtime_s,67,67,0,90.8081,92.1065,94.5816,97.5768,99.5759,99.5764,4.6806,0,0.0,0,0.0
+family_config_cpu,max_polygon,G25,AMD EPYC 9V45 96-Core Processor,ALL,independent_checker_time_s,67,67,0,0.133,0.1157,0.2228,0.2457,0.2643,0.2682,0.0529,,,,
+family_config_cpu,max_polygon,G25,AMD EPYC 9V74 80-Core Processor,ALL,solver_runtime_s,95,95,0,90.2178,91.1437,94.3203,94.5475,99.5951,99.6176,6.2792,0,0.0,0,0.0
+family_config_cpu,max_polygon,G25,AMD EPYC 9V74 80-Core Processor,ALL,independent_checker_time_s,95,95,0,0.1668,0.1507,0.2659,0.2816,0.3109,0.3183,0.0597,,,,
+family_config_cpu,max_polygon,G25,INTEL(R) XEON(R) PLATINUM 8573C,ALL,solver_runtime_s,42,42,0,91.3877,91.6271,94.7502,99.606,99.6085,99.6089,4.0248,0,0.0,0,0.0
+family_config_cpu,max_polygon,G25,INTEL(R) XEON(R) PLATINUM 8573C,ALL,independent_checker_time_s,42,42,0,0.1675,0.1454,0.2652,0.2829,0.2878,0.2889,0.0589,,,,
+family_config_cpu,max_polygon,G25,Intel(R) Xeon(R) 6973P-C,ALL,solver_runtime_s,25,25,0,89.9124,91.8799,94.729,96.1897,98.8541,99.5813,9.704,0,0.0,0,0.0
+family_config_cpu,max_polygon,G25,Intel(R) Xeon(R) 6973P-C,ALL,independent_checker_time_s,25,25,0,0.1301,0.1201,0.1842,0.1891,0.2304,0.2433,0.0422,,,,
+family_config_cpu,max_polygon,G25,Intel(R) Xeon(R) 6975P-C,ALL,solver_runtime_s,268,268,0,89.4578,91.4535,94.5354,99.5828,99.5861,99.5885,8.82,0,0.0,0,0.0
+family_config_cpu,max_polygon,G25,Intel(R) Xeon(R) 6975P-C,ALL,independent_checker_time_s,268,268,0,0.1368,0.1201,0.2177,0.2426,0.2601,0.27,0.049,,,,
+family_config_cpu,max_polygon,G25,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,ALL,solver_runtime_s,7,7,0,87.8654,88.3604,92.154,92.6948,93.1275,93.2356,4.5438,0,0.0,0,0.0
+family_config_cpu,max_polygon,G25,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,ALL,independent_checker_time_s,7,7,0,0.2349,0.2649,0.3262,0.3273,0.3282,0.3285,0.0885,,,,
+family_config_cpu,max_polygon,T1,AMD EPYC 7763 64-Core Processor,ALL,solver_runtime_s,87,87,0,91.9833,93.1672,96.1147,99.6133,99.6166,99.6171,4.3068,0,0.0,0,0.0
+family_config_cpu,max_polygon,T1,AMD EPYC 7763 64-Core Processor,ALL,independent_checker_time_s,87,87,0,0.1271,0.1218,0.1451,0.1545,0.1794,0.1996,0.0148,,,,
+family_config_cpu,max_polygon,T1,AMD EPYC 9V45 96-Core Processor,ALL,solver_runtime_s,43,43,0,91.1817,92.7174,94.3845,94.9407,97.0749,98.4195,3.8397,0,0.0,0,0.0
+family_config_cpu,max_polygon,T1,AMD EPYC 9V45 96-Core Processor,ALL,independent_checker_time_s,43,43,0,0.0908,0.0851,0.1237,0.1284,0.1347,0.1357,0.0185,,,,
+family_config_cpu,max_polygon,T1,AMD EPYC 9V74 80-Core Processor,ALL,solver_runtime_s,101,101,0,91.562,92.7281,99.5907,99.5947,99.6093,99.6208,4.7036,0,0.0,0,0.0
+family_config_cpu,max_polygon,T1,AMD EPYC 9V74 80-Core Processor,ALL,independent_checker_time_s,101,101,0,0.1067,0.1013,0.1247,0.1307,0.1561,0.1565,0.0138,,,,
+family_config_cpu,max_polygon,T1,INTEL(R) XEON(R) PLATINUM 8573C,ALL,solver_runtime_s,54,54,0,92.2943,92.7257,94.9565,96.5917,99.6069,99.6071,3.2074,0,0.0,0,0.0
+family_config_cpu,max_polygon,T1,INTEL(R) XEON(R) PLATINUM 8573C,ALL,independent_checker_time_s,54,54,0,0.1131,0.1145,0.1292,0.137,0.1589,0.1696,0.015,,,,
+family_config_cpu,max_polygon,T1,Intel(R) Xeon(R) 6973P-C,ALL,solver_runtime_s,6,6,0,88.4587,89.4723,94.6458,94.699,94.7416,94.7522,6.1918,0,0.0,0,0.0
+family_config_cpu,max_polygon,T1,Intel(R) Xeon(R) 6973P-C,ALL,independent_checker_time_s,6,6,0,0.0882,0.0872,0.093,0.0942,0.0952,0.0954,0.0042,,,,
+family_config_cpu,max_polygon,T1,Intel(R) Xeon(R) 6975P-C,ALL,solver_runtime_s,283,283,0,91.3294,92.5403,94.9172,99.5835,99.5862,99.588,4.3608,0,0.0,0,0.0
+family_config_cpu,max_polygon,T1,Intel(R) Xeon(R) 6975P-C,ALL,independent_checker_time_s,283,283,0,0.0936,0.0901,0.1055,0.1142,0.1336,0.1746,0.0102,,,,
+family_config_cpu,max_polygon,T1,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,ALL,solver_runtime_s,26,26,0,91.1852,92.1042,97.1414,99.5292,99.6113,99.613,4.9366,0,0.0,0,0.0
+family_config_cpu,max_polygon,T1,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,ALL,independent_checker_time_s,26,26,0,0.1211,0.119,0.13,0.1333,0.1355,0.136,0.0074,,,,
+family_config_cpu,max_polygon,T2,AMD EPYC 7763 64-Core Processor,ALL,solver_runtime_s,82,82,0,90.4644,91.3373,94.3707,94.572,99.6142,99.6154,5.6843,0,0.0,0,0.0
+family_config_cpu,max_polygon,T2,AMD EPYC 7763 64-Core Processor,ALL,independent_checker_time_s,82,82,0,0.1796,0.1448,0.3288,0.3502,0.38,0.4271,0.0752,,,,
+family_config_cpu,max_polygon,T2,AMD EPYC 9V45 96-Core Processor,ALL,solver_runtime_s,30,30,0,89.6116,91.0989,94.1998,94.6245,98.1605,99.5697,8.1094,0,0.0,0,0.0
+family_config_cpu,max_polygon,T2,AMD EPYC 9V45 96-Core Processor,ALL,independent_checker_time_s,30,30,0,0.1215,0.1111,0.1814,0.2193,0.226,0.2276,0.0439,,,,
+family_config_cpu,max_polygon,T2,AMD EPYC 9V74 80-Core Processor,ALL,solver_runtime_s,99,99,0,89.9682,91.3582,94.543,99.5931,99.6182,99.645,7.0313,0,0.0,0,0.0
+family_config_cpu,max_polygon,T2,AMD EPYC 9V74 80-Core Processor,ALL,independent_checker_time_s,99,99,0,0.1536,0.1304,0.2692,0.2884,0.3173,0.3226,0.0617,,,,
+family_config_cpu,max_polygon,T2,INTEL(R) XEON(R) PLATINUM 8573C,ALL,solver_runtime_s,70,70,0,90.8494,92.3602,94.5845,94.7411,99.6039,99.605,6.7449,0,0.0,0,0.0
+family_config_cpu,max_polygon,T2,INTEL(R) XEON(R) PLATINUM 8573C,ALL,independent_checker_time_s,70,70,0,0.1415,0.1252,0.2048,0.2357,0.2705,0.2732,0.0431,,,,
+family_config_cpu,max_polygon,T2,Intel(R) Xeon(R) 6973P-C,ALL,solver_runtime_s,5,5,0,93.8271,93.964,94.3631,94.4399,94.5013,94.5166,0.5946,0,0.0,0,0.0
+family_config_cpu,max_polygon,T2,Intel(R) Xeon(R) 6973P-C,ALL,independent_checker_time_s,5,5,0,0.0952,0.0955,0.0992,0.1004,0.1013,0.1015,0.0041,,,,
+family_config_cpu,max_polygon,T2,Intel(R) Xeon(R) 6975P-C,ALL,solver_runtime_s,293,293,0,91.1676,92.3328,94.7028,99.5835,99.5885,99.5911,5.5944,0,0.0,0,0.0
+family_config_cpu,max_polygon,T2,Intel(R) Xeon(R) 6975P-C,ALL,independent_checker_time_s,293,293,0,0.1226,0.1041,0.1948,0.2243,0.25,0.281,0.042,,,,
+family_config_cpu,max_polygon,T2,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,ALL,solver_runtime_s,21,21,0,91.5149,92.3863,99.6069,99.6074,99.6111,99.612,6.0033,0,0.0,0,0.0
+family_config_cpu,max_polygon,T2,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,ALL,independent_checker_time_s,21,21,0,0.1463,0.1287,0.1634,0.2665,0.2893,0.2951,0.0478,,,,
+family_config_cpu,max_polygon,T4,AMD EPYC 7763 64-Core Processor,ALL,solver_runtime_s,78,78,0,90.0395,91.2021,94.5588,99.6117,99.6444,99.7016,6.7741,0,0.0,0,0.0
+family_config_cpu,max_polygon,T4,AMD EPYC 7763 64-Core Processor,ALL,independent_checker_time_s,78,78,0,0.2049,0.1772,0.3277,0.3531,0.3906,0.4075,0.0782,,,,
+family_config_cpu,max_polygon,T4,AMD EPYC 9V45 96-Core Processor,ALL,solver_runtime_s,34,34,0,85.3741,89.4981,93.9299,96.2901,99.5761,99.5768,14.9831,0,0.0,0,0.0
+family_config_cpu,max_polygon,T4,AMD EPYC 9V45 96-Core Processor,ALL,independent_checker_time_s,34,34,0,0.1403,0.1087,0.2336,0.2427,0.2462,0.2473,0.0597,,,,
+family_config_cpu,max_polygon,T4,AMD EPYC 9V74 80-Core Processor,ALL,solver_runtime_s,104,104,0,89.0292,91.2021,96.0334,99.594,99.6165,99.6716,9.9125,0,0.0,0,0.0
+family_config_cpu,max_polygon,T4,AMD EPYC 9V74 80-Core Processor,ALL,independent_checker_time_s,104,104,0,0.1713,0.1521,0.272,0.311,0.3359,0.3613,0.0645,,,,
+family_config_cpu,max_polygon,T4,INTEL(R) XEON(R) PLATINUM 8573C,ALL,solver_runtime_s,51,51,0,90.588,91.4111,94.3901,94.7188,99.5934,99.5966,4.1718,0,0.0,0,0.0
+family_config_cpu,max_polygon,T4,INTEL(R) XEON(R) PLATINUM 8573C,ALL,independent_checker_time_s,51,51,0,0.1726,0.1478,0.2709,0.2805,0.3193,0.3388,0.0612,,,,
+family_config_cpu,max_polygon,T4,Intel(R) Xeon(R) 6973P-C,ALL,solver_runtime_s,7,7,0,92.1239,93.3287,94.0109,94.0618,94.1026,94.1127,2.4267,0,0.0,0,0.0
+family_config_cpu,max_polygon,T4,Intel(R) Xeon(R) 6973P-C,ALL,independent_checker_time_s,7,7,0,0.1229,0.1085,0.1702,0.1747,0.1783,0.1792,0.0342,,,,
+family_config_cpu,max_polygon,T4,Intel(R) Xeon(R) 6975P-C,ALL,solver_runtime_s,300,300,0,89.8923,91.6531,94.5328,99.5833,99.5862,99.5874,8.6888,0,0.0,0,0.0
+family_config_cpu,max_polygon,T4,Intel(R) Xeon(R) 6975P-C,ALL,independent_checker_time_s,300,300,0,0.1331,0.1182,0.2088,0.229,0.2492,0.2769,0.044,,,,
+family_config_cpu,max_polygon,T4,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,ALL,solver_runtime_s,26,26,0,90.549,91.4957,99.5422,99.6078,99.6086,99.6088,8.9261,0,0.0,0,0.0
+family_config_cpu,max_polygon,T4,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,ALL,independent_checker_time_s,26,26,0,0.1823,0.1469,0.2911,0.3292,0.3559,0.3616,0.0768,,,,
+family_config_total_pieces_at_area_bound,concave,G25,ALL,"[6, 160)",solver_runtime_s,293,293,0,91.4998,94.1827,94.9789,95.1191,95.1582,95.1638,13.6392,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,concave,G25,ALL,"[6, 160)",independent_checker_time_s,293,293,0,0.1004,0.094,0.1239,0.1271,0.1316,0.1337,0.0138,,,,
+family_config_total_pieces_at_area_bound,concave,G25,ALL,"[160, 427)",solver_runtime_s,307,307,0,93.5055,93.7862,94.7003,95.0948,95.1391,95.1464,1.2249,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,concave,G25,ALL,"[160, 427)",independent_checker_time_s,307,307,0,0.1084,0.1015,0.1346,0.1391,0.1424,0.1464,0.0161,,,,
+family_config_total_pieces_at_area_bound,concave,G25,ALL,"[427, 961)",solver_runtime_s,299,299,0,92.6155,92.8104,94.3819,95.0469,95.0956,95.1223,1.4989,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,concave,G25,ALL,"[427, 961)",independent_checker_time_s,299,299,0,0.1207,0.1134,0.1504,0.1602,0.1697,0.1733,0.019,,,,
+family_config_total_pieces_at_area_bound,concave,G25,ALL,"[961, 3160]",solver_runtime_s,301,301,0,89.6698,89.2049,93.4988,93.7888,94.8747,95.0228,2.8827,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,concave,G25,ALL,"[961, 3160]",independent_checker_time_s,301,301,0,0.1558,0.1493,0.1994,0.2193,0.251,0.2607,0.0316,,,,
+family_config_total_pieces_at_area_bound,concave,T1,ALL,"[6, 160)",solver_runtime_s,293,293,0,93.0811,94.5178,94.9998,95.1212,95.1483,95.1683,10.6987,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,concave,T1,ALL,"[6, 160)",independent_checker_time_s,293,293,0,0.1023,0.096,0.1233,0.1276,0.136,0.2461,0.0169,,,,
+family_config_total_pieces_at_area_bound,concave,T1,ALL,"[160, 427)",solver_runtime_s,307,307,0,93.9402,94.0076,95.0146,95.1152,95.1424,95.1805,0.7126,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,concave,T1,ALL,"[160, 427)",independent_checker_time_s,307,307,0,0.1048,0.0991,0.1286,0.1337,0.1436,0.1711,0.0162,,,,
+family_config_total_pieces_at_area_bound,concave,T1,ALL,"[427, 961)",solver_runtime_s,299,299,0,92.9296,92.835,95.057,95.0817,95.1259,95.1296,1.2628,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,concave,T1,ALL,"[427, 961)",independent_checker_time_s,299,299,0,0.1085,0.1043,0.1336,0.1468,0.1696,0.2469,0.0214,,,,
+family_config_total_pieces_at_area_bound,concave,T1,ALL,"[961, 3160]",solver_runtime_s,301,301,0,89.3832,89.7315,93.8559,94.998,95.0381,95.0488,3.4725,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,concave,T1,ALL,"[961, 3160]",independent_checker_time_s,301,301,0,0.1119,0.1032,0.141,0.1631,0.2088,0.2784,0.027,,,,
+family_config_total_pieces_at_area_bound,concave,T2,ALL,"[6, 160)",solver_runtime_s,293,293,0,92.1854,94.2639,94.9514,95.1076,95.1456,95.169,12.0271,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,concave,T2,ALL,"[6, 160)",independent_checker_time_s,293,293,0,0.1028,0.0964,0.1241,0.1297,0.1399,0.1854,0.0155,,,,
+family_config_total_pieces_at_area_bound,concave,T2,ALL,"[160, 427)",solver_runtime_s,307,307,0,93.8005,94.0272,94.6516,95.0922,95.1296,95.1547,0.9625,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,concave,T2,ALL,"[160, 427)",independent_checker_time_s,307,307,0,0.1076,0.1016,0.1344,0.1389,0.1478,0.1676,0.0163,,,,
+family_config_total_pieces_at_area_bound,concave,T2,ALL,"[427, 961)",solver_runtime_s,299,299,0,93.0015,93.2087,94.7043,95.058,95.1,95.1207,1.4424,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,concave,T2,ALL,"[427, 961)",independent_checker_time_s,299,299,0,0.1171,0.1121,0.1472,0.1571,0.171,0.2596,0.0222,,,,
+family_config_total_pieces_at_area_bound,concave,T2,ALL,"[961, 3160]",solver_runtime_s,301,301,0,90.2937,90.4175,93.4788,94.0888,95.0192,95.0509,2.6574,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,concave,T2,ALL,"[961, 3160]",independent_checker_time_s,301,301,0,0.1518,0.1466,0.1994,0.2272,0.2538,0.2951,0.0379,,,,
+family_config_total_pieces_at_area_bound,concave,T4,ALL,"[6, 160)",solver_runtime_s,293,293,0,91.4967,94.1411,94.8524,94.9495,95.132,95.1687,13.7424,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,concave,T4,ALL,"[6, 160)",independent_checker_time_s,293,293,0,0.1026,0.0963,0.1253,0.129,0.1359,0.177,0.0158,,,,
+family_config_total_pieces_at_area_bound,concave,T4,ALL,"[160, 427)",solver_runtime_s,307,307,0,93.4671,93.7393,94.5293,95.0743,95.1166,95.1473,1.1157,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,concave,T4,ALL,"[160, 427)",independent_checker_time_s,307,307,0,0.1101,0.1028,0.1369,0.1395,0.1476,0.1835,0.0177,,,,
+family_config_total_pieces_at_area_bound,concave,T4,ALL,"[427, 961)",solver_runtime_s,299,299,0,92.2836,92.6856,94.0893,94.4453,95.0866,95.0984,1.6477,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,concave,T4,ALL,"[427, 961)",independent_checker_time_s,299,299,0,0.1255,0.118,0.1567,0.1647,0.1723,0.1985,0.0212,,,,
+family_config_total_pieces_at_area_bound,concave,T4,ALL,"[961, 3160]",solver_runtime_s,301,301,0,89.7053,89.5462,93.0761,93.3383,94.0813,94.8196,2.565,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,concave,T4,ALL,"[961, 3160]",independent_checker_time_s,301,301,0,0.1571,0.1471,0.2039,0.2248,0.2484,0.254,0.0329,,,,
+family_config_total_pieces_at_area_bound,max_polygon,G25,ALL,"[40, 320)",solver_runtime_s,146,146,0,89.0421,94.1437,94.7562,99.585,99.6122,99.6176,13.904,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,max_polygon,G25,ALL,"[40, 320)",independent_checker_time_s,146,146,0,0.1057,0.1008,0.1321,0.1401,0.1441,0.1463,0.0162,,,,
+family_config_total_pieces_at_area_bound,max_polygon,G25,ALL,"[320, 760)",solver_runtime_s,147,147,0,93.2635,93.072,93.8284,99.5819,99.611,99.6163,2.1038,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,max_polygon,G25,ALL,"[320, 760)",independent_checker_time_s,147,147,0,0.124,0.1191,0.1622,0.1699,0.1788,0.1822,0.0242,,,,
+family_config_total_pieces_at_area_bound,max_polygon,G25,ALL,"[760, 1560)",solver_runtime_s,155,155,0,91.1557,90.793,92.2906,99.5852,99.6106,99.6177,2.7214,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,max_polygon,G25,ALL,"[760, 1560)",independent_checker_time_s,155,155,0,0.1568,0.1507,0.2097,0.2373,0.2577,0.2829,0.0401,,,,
+family_config_total_pieces_at_area_bound,max_polygon,G25,ALL,"[1560, 3200]",solver_runtime_s,152,152,0,86.365,86.0944,89.0215,92.0445,99.5953,99.6177,3.6397,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,max_polygon,G25,ALL,"[1560, 3200]",independent_checker_time_s,152,152,0,0.2282,0.2333,0.3102,0.3417,0.3998,0.4204,0.0677,,,,
+family_config_total_pieces_at_area_bound,max_polygon,T1,ALL,"[40, 320)",solver_runtime_s,146,146,0,94.9349,94.5565,94.9762,99.5856,99.6082,99.6165,1.3248,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,max_polygon,T1,ALL,"[40, 320)",independent_checker_time_s,146,146,0,0.1004,0.0952,0.1216,0.1246,0.1345,0.1376,0.0144,,,,
+family_config_total_pieces_at_area_bound,max_polygon,T1,ALL,"[320, 760)",solver_runtime_s,147,147,0,93.8645,93.3927,94.0042,99.5907,99.6097,99.6128,1.9124,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,max_polygon,T1,ALL,"[320, 760)",independent_checker_time_s,147,147,0,0.1025,0.0968,0.1241,0.1293,0.1524,0.1725,0.0176,,,,
+family_config_total_pieces_at_area_bound,max_polygon,T1,ALL,"[760, 1560)",solver_runtime_s,155,155,0,91.2756,90.9195,92.1424,99.5843,99.6143,99.6171,2.7141,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,max_polygon,T1,ALL,"[760, 1560)",independent_checker_time_s,155,155,0,0.1062,0.0989,0.1308,0.1428,0.1625,0.1996,0.0203,,,,
+family_config_total_pieces_at_area_bound,max_polygon,T1,ALL,"[1560, 3200]",solver_runtime_s,152,152,0,86.1613,85.3628,88.9488,97.3187,99.6143,99.6208,4.0311,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,max_polygon,T1,ALL,"[1560, 3200]",independent_checker_time_s,152,152,0,0.1041,0.0975,0.127,0.1362,0.172,0.1761,0.0187,,,,
+family_config_total_pieces_at_area_bound,max_polygon,T2,ALL,"[40, 320)",solver_runtime_s,146,146,0,91.2379,94.1844,94.7426,99.5829,99.611,99.6154,10.4584,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,max_polygon,T2,ALL,"[40, 320)",independent_checker_time_s,146,146,0,0.1082,0.1021,0.1319,0.1394,0.1474,0.1589,0.0165,,,,
+family_config_total_pieces_at_area_bound,max_polygon,T2,ALL,"[320, 760)",solver_runtime_s,147,147,0,93.4501,93.1897,94.144,99.5844,99.6026,99.6176,1.987,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,max_polygon,T2,ALL,"[320, 760)",independent_checker_time_s,147,147,0,0.1191,0.1136,0.1525,0.1614,0.1747,0.1807,0.0213,,,,
+family_config_total_pieces_at_area_bound,max_polygon,T2,ALL,"[760, 1560)",solver_runtime_s,155,155,0,91.5119,91.0033,92.4358,99.5858,99.6041,99.612,2.4864,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,max_polygon,T2,ALL,"[760, 1560)",independent_checker_time_s,155,155,0,0.1372,0.1346,0.1899,0.2057,0.2361,0.2411,0.0367,,,,
+family_config_total_pieces_at_area_bound,max_polygon,T2,ALL,"[1560, 3200]",solver_runtime_s,152,152,0,87.0629,86.6016,89.3555,95.1076,99.608,99.645,3.5802,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,max_polygon,T2,ALL,"[1560, 3200]",independent_checker_time_s,152,152,0,0.1865,0.1804,0.295,0.3318,0.3678,0.4271,0.0804,,,,
+family_config_total_pieces_at_area_bound,max_polygon,T4,ALL,"[40, 320)",solver_runtime_s,146,146,0,87.7186,93.9277,94.7449,99.5832,99.6158,99.6274,16.3382,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,max_polygon,T4,ALL,"[40, 320)",independent_checker_time_s,146,146,0,0.1089,0.1015,0.1355,0.1425,0.1477,0.155,0.0179,,,,
+family_config_total_pieces_at_area_bound,max_polygon,T4,ALL,"[320, 760)",solver_runtime_s,147,147,0,93.3872,93.1273,96.357,99.5929,99.6439,99.7016,2.2981,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,max_polygon,T4,ALL,"[320, 760)",independent_checker_time_s,147,147,0,0.1243,0.1183,0.1589,0.1649,0.1999,0.2239,0.0247,,,,
+family_config_total_pieces_at_area_bound,max_polygon,T4,ALL,"[760, 1560)",solver_runtime_s,155,155,0,91.1492,90.676,92.1795,99.5841,99.5899,99.597,2.7231,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,max_polygon,T4,ALL,"[760, 1560)",independent_checker_time_s,155,155,0,0.157,0.1533,0.207,0.2293,0.2611,0.2737,0.039,,,,
+family_config_total_pieces_at_area_bound,max_polygon,T4,ALL,"[1560, 3200]",solver_runtime_s,152,152,0,86.2414,85.8754,89.0058,90.1407,99.5886,99.5902,3.6407,0,0.0,0,0.0
+family_config_total_pieces_at_area_bound,max_polygon,T4,ALL,"[1560, 3200]",independent_checker_time_s,152,152,0,0.2262,0.2291,0.3168,0.3404,0.3842,0.4075,0.0711,,,,

@@ -1,0 +1,10 @@
+family,config_id,same_n_as_R01,different,absent_in_R01,differences
+concave,G25,1200,0,0,
+concave,A45,1200,0,0,
+concave,A30,1200,0,0,
+concave,A15,1200,0,0,
+max_polygon,G25,600,0,0,
+max_polygon,A45,600,0,0,
+max_polygon,A30,600,0,0,
+max_polygon,A15,600,0,0,
+oversize,G25,100,0,0,

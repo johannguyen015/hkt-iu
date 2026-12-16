@@ -1,0 +1,16 @@
+family,config_id,tasks,reused_true,workflow_run_ids,workflow_run_attempts,commit_shas,source_round_ids
+concave,G25,1200,1200,49613561629,1;2,d93cbc2,R01_angle_step
+concave,A45,1200,1200,49613561629,1;2,d93cbc2,R01_angle_step
+concave,A30,1200,1200,49613561629,1;2,d93cbc2,R01_angle_step
+concave,A15,1200,1200,49613561629,1;2,d93cbc2,R01_angle_step
+concave,T1,1200,0,49765297420,1,0f1ed49,None
+concave,T2,1200,0,49765297420,1,0f1ed49,None
+concave,T4,1200,0,49765297420,1,0f1ed49,None
+max_polygon,G25,600,600,49613561629,1;2,d93cbc2,R01_angle_step
+max_polygon,A45,600,600,49613561629,1;2,d93cbc2,R01_angle_step
+max_polygon,A30,600,600,49613561629,1;2,d93cbc2,R01_angle_step
+max_polygon,A15,600,599,49613561629;49765297420,1;2,0f1ed49;d93cbc2,None;R01_angle_step
+max_polygon,T1,600,0,49765297420,1,0f1ed49,None
+max_polygon,T2,600,0,49765297420,1,0f1ed49,None
+max_polygon,T4,600,0,49765297420,1,0f1ed49,None
+oversize,G25,100,100,49613561629,1;2,d93cbc2,R01_angle_step

@@ -1,0 +1,2360 @@
+{
+  "source_round_id": "R02_tries",
+  "source_mode": "full",
+  "source_workflow_run_ids": [
+    "49613561629",
+    "49765297420"
+  ],
+  "source_workflow_run_attempts": [
+    1,
+    2
+  ],
+  "source_commit_shas": [
+    "0f1ed4963c36dd07c21687c505947a17f51b5d5c",
+    "d93cbc2b39a2ceed36a6bcd815d5f9b098fd04aa"
+  ],
+  "input_artifact_hashes": {
+    "manifest.json": "5b804efdf16717770aeaa30cf7ea045bdac4e47c937e7b485d6e962bfd08edd0",
+    "raw_results.jsonl": "98e69fca97f70038b291397981d03950ed9e537c7082ec3e3cdd30e778ae258a",
+    "raw_results.csv": "f926e0669d5c46b986d981706b8d9d105fd6e7086d38fe983ea6ab5bb7a8ec73",
+    "summary.csv": "96eef61de49defbfba5d5f4f0ae35817926e5812411180bd468e0c4cc89484ba",
+    "coverage.json": "3d8a7709efca4e8d009b4ac66c6cb8ba63e062c42910ec4ba04650f229802d91",
+    "paired_comparisons.json": "608259d1ceac3bb45462f0596f59aa772e789f6cbb4bcde6629f8f0ccd563d77",
+    "profiling_summary.csv": "d3706c044b2dad884f7ba3362fea9c5fcc9bb10aa83d93d48e1f98280e71f042",
+    "diagnostic_results.csv": "805b053efb2a5f2619b4a8c3a78e4392d16beb96154dbd28e24a400941b75ed4",
+    "oversize_report.json": "7229fcdb3ecef673f3435d1daae5c58e1f39aea4c83a1fbc03971e6117b445ee",
+    "excluded_results.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "analysis.md": "0e0ef9e7c540f78fcd28fff324bc790e4016ca898029a64f396c0064d0b68f34"
+  },
+  "dataset_hash": "bccfaa8fe5c600d711e57f734aa181a216c38e11147b0699e27855ed78d06d44",
+  "solver_fingerprint": "4de2633de3dc6a489c30d23a8d530419d813d47c525e22eb4cfba299fdf0af30",
+  "dependency_lock_hash": "64bd0f0a6f207d5995cd1c5c348d33b70200e43738093306c0262b52161f7485",
+  "analysis_script_version": "1.1.0",
+  "analysis_parameters": {
+    "baseline": "G25",
+    "parameter": "tries",
+    "n_bins": 4,
+    "min_bin_samples": 15,
+    "skip_figures": false
+  },
+  "python_version": "3.12.16 (main, Dec 11 2026, 14:20:29) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "dependency_versions": {
+    "numpy": "2.5.5",
+    "pandas": null,
+    "matplotlib": "3.11.2",
+    "scipy": null
+  },
+  "coverage_status": {
+    "expected_tasks": 12700,
+    "completed_tasks": 12700,
+    "missing_count": 0,
+    "unexpected_count": 0,
+    "conflicting_count": 0,
+    "incompatible_count": 0,
+    "duplicate_collapsed_count": 0,
+    "raw_duplicate_collapsed_count": 0,
+    "aggregator_duplicate_collapsed_count": 0,
+    "duplicate_count_source": "coverage.json (historical aggregator)",
+    "retried_count": 0,
+    "coverage_complete": true,
+    "provenance_compatible": true,
+    "integrity_passed": true
+  },
+  "excluded_summary": {
+    "incompatible": 0,
+    "conflict": 0,
+    "superseded": 0,
+    "total": 0
+  },
+  "cross_validation": {
+    "all_matched": true,
+    "artifacts": {
+      "coverage.json": {
+        "present": true,
+        "matched": true,
+        "diff_count": 0,
+        "diffs": {}
+      },
+      "summary.csv": {
+        "present": true,
+        "matched": true,
+        "diff_count": 0,
+        "diffs": []
+      },
+      "diagnostic_results.csv": {
+        "present": true,
+        "matched": true,
+        "diff_count": 0,
+        "diffs": []
+      },
+      "paired_comparisons.json": {
+        "present": true,
+        "matched": true,
+        "diff_count": 0,
+        "diffs": []
+      },
+      "oversize_report.json": {
+        "present": true,
+        "matched": true,
+        "diff_count": 0,
+        "diffs": []
+      },
+      "profiling_summary.csv": {
+        "present": true,
+        "matched": true,
+        "diff_count": 0,
+        "diffs": []
+      }
+    }
+  },
+  "parameter_sensitivity_confounding": {
+    "concave": {
+      "target_parameter": "tries",
+      "varying_parameters": [
+        "angle_step",
+        "tries"
+      ],
+      "confounding_parameters": [
+        "angle_step"
+      ],
+      "is_confounded": true,
+      "sensitivity_interpretation": "confounded_multi_parameter"
+    },
+    "max_polygon": {
+      "target_parameter": "tries",
+      "varying_parameters": [
+        "angle_step",
+        "tries"
+      ],
+      "confounding_parameters": [
+        "angle_step"
+      ],
+      "is_confounded": true,
+      "sensitivity_interpretation": "confounded_multi_parameter"
+    }
+  },
+  "provisional": false,
+  "applied_filters": {
+    "oversize_excluded_from_quality_rankings": true,
+    "crash_flagged_valid_solutions_retained": true,
+    "missing_or_invalid_excluded_from_quality_metrics": true
+  },
+  "binning_definitions": {
+    "concave": {
+      "piece_types": {
+        "feature": "piece_types",
+        "method": "quantile",
+        "edges": [
+          1.0,
+          5.0,
+          11.0,
+          19.0,
+          30.0
+        ],
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "[1, 5)",
+            "low": 1.0,
+            "high": 5.0,
+            "count": 280
+          },
+          {
+            "bin_index": 1,
+            "label": "[5, 11)",
+            "low": 5.0,
+            "high": 11.0,
+            "count": 308
+          },
+          {
+            "bin_index": 2,
+            "label": "[11, 19)",
+            "low": 11.0,
+            "high": 19.0,
+            "count": 307
+          },
+          {
+            "bin_index": 3,
+            "label": "[19, 30]",
+            "low": 19.0,
+            "high": 30.0,
+            "count": 305
+          }
+        ],
+        "is_proxy": false
+      },
+      "pieces_per_set": {
+        "feature": "pieces_per_set",
+        "method": "quantile",
+        "edges": [
+          1.0,
+          19.0,
+          28.0,
+          34.0,
+          40.0
+        ],
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "[1, 19)",
+            "low": 1.0,
+            "high": 19.0,
+            "count": 274
+          },
+          {
+            "bin_index": 1,
+            "label": "[19, 28)",
+            "low": 19.0,
+            "high": 28.0,
+            "count": 312
+          },
+          {
+            "bin_index": 2,
+            "label": "[28, 34)",
+            "low": 28.0,
+            "high": 34.0,
+            "count": 279
+          },
+          {
+            "bin_index": 3,
+            "label": "[34, 40]",
+            "low": 34.0,
+            "high": 40.0,
+            "count": 335
+          }
+        ],
+        "is_proxy": false
+      },
+      "max_vertices": {
+        "feature": "max_vertices",
+        "method": "quantile",
+        "edges": [
+          6.0,
+          26.0,
+          36.0,
+          42.0,
+          44.0
+        ],
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "[6, 26)",
+            "low": 6.0,
+            "high": 26.0,
+            "count": 299
+          },
+          {
+            "bin_index": 1,
+            "label": "[26, 36)",
+            "low": 26.0,
+            "high": 36.0,
+            "count": 242
+          },
+          {
+            "bin_index": 2,
+            "label": "[36, 42)",
+            "low": 36.0,
+            "high": 42.0,
+            "count": 279
+          },
+          {
+            "bin_index": 3,
+            "label": "[42, 44]",
+            "low": 42.0,
+            "high": 44.0,
+            "count": 380
+          }
+        ],
+        "is_proxy": false
+      },
+      "total_polygon_vertices": {
+        "feature": "total_polygon_vertices",
+        "method": "quantile",
+        "edges": [
+          8.0,
+          222.0,
+          336.0,
+          462.0,
+          1554.0
+        ],
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "[8, 222)",
+            "low": 8.0,
+            "high": 222.0,
+            "count": 299
+          },
+          {
+            "bin_index": 1,
+            "label": "[222, 336)",
+            "low": 222.0,
+            "high": 336.0,
+            "count": 297
+          },
+          {
+            "bin_index": 2,
+            "label": "[336, 462)",
+            "low": 336.0,
+            "high": 462.0,
+            "count": 302
+          },
+          {
+            "bin_index": 3,
+            "label": "[462, 1554]",
+            "low": 462.0,
+            "high": 1554.0,
+            "count": 302
+          }
+        ],
+        "is_proxy": false
+      },
+      "circle_count": {
+        "feature": "circle_count",
+        "method": "constant",
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "constant=0",
+            "low": 0.0,
+            "high": 0.0,
+            "count": 1200
+          }
+        ],
+        "is_proxy": false
+      },
+      "n_area": {
+        "feature": "n_area",
+        "method": "quantile",
+        "edges": [
+          1.0,
+          7.75,
+          19.0,
+          38.25,
+          80.0
+        ],
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "[1, 7.750)",
+            "low": 1.0,
+            "high": 7.75,
+            "count": 300
+          },
+          {
+            "bin_index": 1,
+            "label": "[7.750, 19)",
+            "low": 7.75,
+            "high": 19.0,
+            "count": 293
+          },
+          {
+            "bin_index": 2,
+            "label": "[19, 38.250)",
+            "low": 19.0,
+            "high": 38.25,
+            "count": 307
+          },
+          {
+            "bin_index": 3,
+            "label": "[38.250, 80]",
+            "low": 38.25,
+            "high": 80.0,
+            "count": 300
+          }
+        ],
+        "is_proxy": false
+      },
+      "set_area": {
+        "feature": "set_area",
+        "method": "quantile",
+        "edges": [
+          111290.812162,
+          230890.6964955,
+          467300.685879,
+          1123343.107627,
+          6061366.145145
+        ],
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "[111290.81, 230890.70)",
+            "low": 111290.812162,
+            "high": 230890.6964955,
+            "count": 300
+          },
+          {
+            "bin_index": 1,
+            "label": "[230890.70, 467300.69)",
+            "low": 230890.6964955,
+            "high": 467300.685879,
+            "count": 300
+          },
+          {
+            "bin_index": 2,
+            "label": "[467300.69, 1123343.11)",
+            "low": 467300.685879,
+            "high": 1123343.107627,
+            "count": 300
+          },
+          {
+            "bin_index": 3,
+            "label": "[1123343.11, 6061366.15]",
+            "low": 1123343.107627,
+            "high": 6061366.145145,
+            "count": 300
+          }
+        ],
+        "is_proxy": false
+      },
+      "fabric_area": {
+        "feature": "fabric_area",
+        "method": "constant",
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "constant=9000000",
+            "low": 9000000.0,
+            "high": 9000000.0,
+            "count": 1200
+          }
+        ],
+        "is_proxy": false
+      },
+      "set_to_fabric_area_ratio": {
+        "feature": "set_to_fabric_area_ratio",
+        "method": "quantile",
+        "edges": [
+          0.012365645795777779,
+          0.025654521832833333,
+          0.051922298431000005,
+          0.12481590084744444,
+          0.6734851272383333
+        ],
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "[0.01237, 0.02565)",
+            "low": 0.012365645795777779,
+            "high": 0.025654521832833333,
+            "count": 300
+          },
+          {
+            "bin_index": 1,
+            "label": "[0.02565, 0.05192)",
+            "low": 0.025654521832833333,
+            "high": 0.051922298431000005,
+            "count": 300
+          },
+          {
+            "bin_index": 2,
+            "label": "[0.05192, 0.1248)",
+            "low": 0.051922298431000005,
+            "high": 0.12481590084744444,
+            "count": 300
+          },
+          {
+            "bin_index": 3,
+            "label": "[0.1248, 0.6735]",
+            "low": 0.12481590084744444,
+            "high": 0.6734851272383333,
+            "count": 300
+          }
+        ],
+        "is_proxy": true
+      },
+      "total_pieces_at_area_bound": {
+        "feature": "total_pieces_at_area_bound",
+        "method": "quantile",
+        "edges": [
+          6.0,
+          160.0,
+          427.0,
+          961.0,
+          3160.0
+        ],
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "[6, 160)",
+            "low": 6.0,
+            "high": 160.0,
+            "count": 293
+          },
+          {
+            "bin_index": 1,
+            "label": "[160, 427)",
+            "low": 160.0,
+            "high": 427.0,
+            "count": 307
+          },
+          {
+            "bin_index": 2,
+            "label": "[427, 961)",
+            "low": 427.0,
+            "high": 961.0,
+            "count": 299
+          },
+          {
+            "bin_index": 3,
+            "label": "[961, 3160]",
+            "low": 961.0,
+            "high": 3160.0,
+            "count": 301
+          }
+        ],
+        "is_proxy": true
+      },
+      "total_vertices_at_area_bound": {
+        "feature": "total_vertices_at_area_bound",
+        "method": "quantile",
+        "edges": [
+          36.0,
+          1973.0,
+          5290.0,
+          12485.5,
+          93912.0
+        ],
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "[36, 1973)",
+            "low": 36.0,
+            "high": 1973.0,
+            "count": 300
+          },
+          {
+            "bin_index": 1,
+            "label": "[1973, 5290)",
+            "low": 1973.0,
+            "high": 5290.0,
+            "count": 300
+          },
+          {
+            "bin_index": 2,
+            "label": "[5290, 12485.50)",
+            "low": 5290.0,
+            "high": 12485.5,
+            "count": 300
+          },
+          {
+            "bin_index": 3,
+            "label": "[12485.50, 93912]",
+            "low": 12485.5,
+            "high": 93912.0,
+            "count": 300
+          }
+        ],
+        "is_proxy": true
+      },
+      "circle_fraction": {
+        "feature": "circle_fraction",
+        "method": "constant",
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "constant=0",
+            "low": 0.0,
+            "high": 0.0,
+            "count": 1200
+          }
+        ],
+        "is_proxy": true
+      }
+    },
+    "max_polygon": {
+      "piece_types": {
+        "feature": "piece_types",
+        "method": "constant",
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "constant=30",
+            "low": 30.0,
+            "high": 30.0,
+            "count": 600
+          }
+        ],
+        "is_proxy": false
+      },
+      "pieces_per_set": {
+        "feature": "pieces_per_set",
+        "method": "constant",
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "constant=40",
+            "low": 40.0,
+            "high": 40.0,
+            "count": 600
+          }
+        ],
+        "is_proxy": false
+      },
+      "max_vertices": {
+        "feature": "max_vertices",
+        "method": "constant",
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "constant=256",
+            "low": 256.0,
+            "high": 256.0,
+            "count": 600
+          }
+        ],
+        "is_proxy": false
+      },
+      "total_polygon_vertices": {
+        "feature": "total_polygon_vertices",
+        "method": "quantile",
+        "edges": [
+          865.0,
+          1151.0,
+          1300.0,
+          1481.5,
+          2431.0
+        ],
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "[865, 1151)",
+            "low": 865.0,
+            "high": 1151.0,
+            "count": 149
+          },
+          {
+            "bin_index": 1,
+            "label": "[1151, 1300)",
+            "low": 1151.0,
+            "high": 1300.0,
+            "count": 150
+          },
+          {
+            "bin_index": 2,
+            "label": "[1300, 1481.50)",
+            "low": 1300.0,
+            "high": 1481.5,
+            "count": 151
+          },
+          {
+            "bin_index": 3,
+            "label": "[1481.50, 2431]",
+            "low": 1481.5,
+            "high": 2431.0,
+            "count": 150
+          }
+        ],
+        "is_proxy": false
+      },
+      "circle_count": {
+        "feature": "circle_count",
+        "method": "constant",
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "constant=0",
+            "low": 0.0,
+            "high": 0.0,
+            "count": 600
+          }
+        ],
+        "is_proxy": false
+      },
+      "n_area": {
+        "feature": "n_area",
+        "method": "quantile",
+        "edges": [
+          1.0,
+          8.0,
+          19.0,
+          39.0,
+          80.0
+        ],
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "[1, 8)",
+            "low": 1.0,
+            "high": 8.0,
+            "count": 146
+          },
+          {
+            "bin_index": 1,
+            "label": "[8, 19)",
+            "low": 8.0,
+            "high": 19.0,
+            "count": 147
+          },
+          {
+            "bin_index": 2,
+            "label": "[19, 39)",
+            "low": 19.0,
+            "high": 39.0,
+            "count": 155
+          },
+          {
+            "bin_index": 3,
+            "label": "[39, 80]",
+            "low": 39.0,
+            "high": 80.0,
+            "count": 152
+          }
+        ],
+        "is_proxy": false
+      },
+      "set_area": {
+        "feature": "set_area",
+        "method": "quantile",
+        "edges": [
+          111353.549,
+          229442.768647,
+          460174.30746100005,
+          1086013.44201075,
+          5855123.356786
+        ],
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "[111353.55, 229442.77)",
+            "low": 111353.549,
+            "high": 229442.768647,
+            "count": 150
+          },
+          {
+            "bin_index": 1,
+            "label": "[229442.77, 460174.31)",
+            "low": 229442.768647,
+            "high": 460174.30746100005,
+            "count": 150
+          },
+          {
+            "bin_index": 2,
+            "label": "[460174.31, 1086013.44)",
+            "low": 460174.30746100005,
+            "high": 1086013.44201075,
+            "count": 150
+          },
+          {
+            "bin_index": 3,
+            "label": "[1086013.44, 5855123.36]",
+            "low": 1086013.44201075,
+            "high": 5855123.356786,
+            "count": 150
+          }
+        ],
+        "is_proxy": false
+      },
+      "fabric_area": {
+        "feature": "fabric_area",
+        "method": "constant",
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "constant=9000000",
+            "low": 9000000.0,
+            "high": 9000000.0,
+            "count": 600
+          }
+        ],
+        "is_proxy": false
+      },
+      "set_to_fabric_area_ratio": {
+        "feature": "set_to_fabric_area_ratio",
+        "method": "quantile",
+        "edges": [
+          0.012372616555555556,
+          0.025493640960777775,
+          0.05113047860677778,
+          0.12066816022341667,
+          0.6505692618651111
+        ],
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "[0.01237, 0.02549)",
+            "low": 0.012372616555555556,
+            "high": 0.025493640960777775,
+            "count": 150
+          },
+          {
+            "bin_index": 1,
+            "label": "[0.02549, 0.05113)",
+            "low": 0.025493640960777775,
+            "high": 0.05113047860677778,
+            "count": 150
+          },
+          {
+            "bin_index": 2,
+            "label": "[0.05113, 0.1207)",
+            "low": 0.05113047860677778,
+            "high": 0.12066816022341667,
+            "count": 150
+          },
+          {
+            "bin_index": 3,
+            "label": "[0.1207, 0.6506]",
+            "low": 0.12066816022341667,
+            "high": 0.6505692618651111,
+            "count": 150
+          }
+        ],
+        "is_proxy": true
+      },
+      "total_pieces_at_area_bound": {
+        "feature": "total_pieces_at_area_bound",
+        "method": "quantile",
+        "edges": [
+          40.0,
+          320.0,
+          760.0,
+          1560.0,
+          3200.0
+        ],
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "[40, 320)",
+            "low": 40.0,
+            "high": 320.0,
+            "count": 146
+          },
+          {
+            "bin_index": 1,
+            "label": "[320, 760)",
+            "low": 320.0,
+            "high": 760.0,
+            "count": 147
+          },
+          {
+            "bin_index": 2,
+            "label": "[760, 1560)",
+            "low": 760.0,
+            "high": 1560.0,
+            "count": 155
+          },
+          {
+            "bin_index": 3,
+            "label": "[1560, 3200]",
+            "low": 1560.0,
+            "high": 3200.0,
+            "count": 152
+          }
+        ],
+        "is_proxy": true
+      },
+      "total_vertices_at_area_bound": {
+        "feature": "total_vertices_at_area_bound",
+        "method": "quantile",
+        "edges": [
+          865.0,
+          9650.75,
+          24209.0,
+          49850.0,
+          138072.0
+        ],
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "[865, 9650.75)",
+            "low": 865.0,
+            "high": 9650.75,
+            "count": 150
+          },
+          {
+            "bin_index": 1,
+            "label": "[9650.75, 24209)",
+            "low": 9650.75,
+            "high": 24209.0,
+            "count": 150
+          },
+          {
+            "bin_index": 2,
+            "label": "[24209, 49850)",
+            "low": 24209.0,
+            "high": 49850.0,
+            "count": 150
+          },
+          {
+            "bin_index": 3,
+            "label": "[49850, 138072]",
+            "low": 49850.0,
+            "high": 138072.0,
+            "count": 150
+          }
+        ],
+        "is_proxy": true
+      },
+      "circle_fraction": {
+        "feature": "circle_fraction",
+        "method": "constant",
+        "bins": [
+          {
+            "bin_index": 0,
+            "label": "constant=0",
+            "low": 0.0,
+            "high": 0.0,
+            "count": 600
+          }
+        ],
+        "is_proxy": true
+      }
+    }
+  },
+  "spearman_correlations": [
+    {
+      "family": "concave",
+      "feature": "piece_types",
+      "is_proxy": false,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.015527,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "piece_types",
+      "is_proxy": false,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.00065,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "piece_types",
+      "is_proxy": false,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.007179,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "piece_types",
+      "is_proxy": false,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.332442,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "piece_types",
+      "is_proxy": false,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.132063,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "piece_types",
+      "is_proxy": false,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.045235,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "pieces_per_set",
+      "is_proxy": false,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.119119,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "pieces_per_set",
+      "is_proxy": false,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.125156,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "pieces_per_set",
+      "is_proxy": false,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.119973,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "pieces_per_set",
+      "is_proxy": false,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.091848,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "pieces_per_set",
+      "is_proxy": false,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.016533,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "pieces_per_set",
+      "is_proxy": false,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.021245,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "max_vertices",
+      "is_proxy": false,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.015386,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "max_vertices",
+      "is_proxy": false,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.004483,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "max_vertices",
+      "is_proxy": false,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.016453,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "max_vertices",
+      "is_proxy": false,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.383232,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "max_vertices",
+      "is_proxy": false,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.265827,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "max_vertices",
+      "is_proxy": false,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.003751,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_polygon_vertices",
+      "is_proxy": false,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.087062,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_polygon_vertices",
+      "is_proxy": false,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.093443,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_polygon_vertices",
+      "is_proxy": false,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.081522,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_polygon_vertices",
+      "is_proxy": false,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.279337,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_polygon_vertices",
+      "is_proxy": false,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.16643,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_polygon_vertices",
+      "is_proxy": false,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.024202,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "circle_count",
+      "is_proxy": false,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "circle_count",
+      "is_proxy": false,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "circle_count",
+      "is_proxy": false,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "circle_count",
+      "is_proxy": false,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "circle_count",
+      "is_proxy": false,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "circle_count",
+      "is_proxy": false,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "n_area",
+      "is_proxy": false,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.533155,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "n_area",
+      "is_proxy": false,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.619471,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "n_area",
+      "is_proxy": false,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.683129,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "n_area",
+      "is_proxy": false,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.702818,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "n_area",
+      "is_proxy": false,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.109714,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "n_area",
+      "is_proxy": false,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.201286,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "set_area",
+      "is_proxy": false,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.532843,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "set_area",
+      "is_proxy": false,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.619086,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "set_area",
+      "is_proxy": false,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.683211,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "set_area",
+      "is_proxy": false,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.702317,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "set_area",
+      "is_proxy": false,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.109395,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "set_area",
+      "is_proxy": false,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.201778,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "fabric_area",
+      "is_proxy": false,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "fabric_area",
+      "is_proxy": false,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "fabric_area",
+      "is_proxy": false,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "fabric_area",
+      "is_proxy": false,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "fabric_area",
+      "is_proxy": false,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "fabric_area",
+      "is_proxy": false,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "set_to_fabric_area_ratio",
+      "is_proxy": true,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.532843,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "set_to_fabric_area_ratio",
+      "is_proxy": true,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.619086,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "set_to_fabric_area_ratio",
+      "is_proxy": true,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.683211,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "set_to_fabric_area_ratio",
+      "is_proxy": true,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.702317,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "set_to_fabric_area_ratio",
+      "is_proxy": true,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.109395,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "set_to_fabric_area_ratio",
+      "is_proxy": true,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": 0.201778,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_pieces_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.544388,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_pieces_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.631538,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_pieces_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.684371,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_pieces_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.703466,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_pieces_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.104157,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_pieces_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.200048,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_vertices_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.523976,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_vertices_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.606465,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_vertices_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.654171,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_vertices_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.783626,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_vertices_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.189677,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "total_vertices_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": -0.172432,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "circle_fraction",
+      "is_proxy": true,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "circle_fraction",
+      "is_proxy": true,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "circle_fraction",
+      "is_proxy": true,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "circle_fraction",
+      "is_proxy": true,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "circle_fraction",
+      "is_proxy": true,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "concave",
+      "feature": "circle_fraction",
+      "is_proxy": true,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 1200,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "piece_types",
+      "is_proxy": false,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "piece_types",
+      "is_proxy": false,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "piece_types",
+      "is_proxy": false,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "piece_types",
+      "is_proxy": false,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "piece_types",
+      "is_proxy": false,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "piece_types",
+      "is_proxy": false,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "pieces_per_set",
+      "is_proxy": false,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "pieces_per_set",
+      "is_proxy": false,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "pieces_per_set",
+      "is_proxy": false,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "pieces_per_set",
+      "is_proxy": false,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "pieces_per_set",
+      "is_proxy": false,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "pieces_per_set",
+      "is_proxy": false,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "max_vertices",
+      "is_proxy": false,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "max_vertices",
+      "is_proxy": false,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "max_vertices",
+      "is_proxy": false,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "max_vertices",
+      "is_proxy": false,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "max_vertices",
+      "is_proxy": false,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "max_vertices",
+      "is_proxy": false,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_polygon_vertices",
+      "is_proxy": false,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.005083,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_polygon_vertices",
+      "is_proxy": false,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": 0.048957,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_polygon_vertices",
+      "is_proxy": false,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": 0.011211,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_polygon_vertices",
+      "is_proxy": false,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.027906,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_polygon_vertices",
+      "is_proxy": false,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.012493,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_polygon_vertices",
+      "is_proxy": false,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": 0.010372,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "circle_count",
+      "is_proxy": false,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "circle_count",
+      "is_proxy": false,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "circle_count",
+      "is_proxy": false,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "circle_count",
+      "is_proxy": false,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "circle_count",
+      "is_proxy": false,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "circle_count",
+      "is_proxy": false,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "n_area",
+      "is_proxy": false,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.586719,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "n_area",
+      "is_proxy": false,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.661292,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "n_area",
+      "is_proxy": false,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.722548,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "n_area",
+      "is_proxy": false,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.744276,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "n_area",
+      "is_proxy": false,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.20833,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "n_area",
+      "is_proxy": false,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.033465,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "set_area",
+      "is_proxy": false,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": 0.585944,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "set_area",
+      "is_proxy": false,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": 0.660082,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "set_area",
+      "is_proxy": false,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": 0.721427,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "set_area",
+      "is_proxy": false,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": 0.744428,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "set_area",
+      "is_proxy": false,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": 0.206181,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "set_area",
+      "is_proxy": false,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": 0.031721,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "fabric_area",
+      "is_proxy": false,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "fabric_area",
+      "is_proxy": false,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "fabric_area",
+      "is_proxy": false,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "fabric_area",
+      "is_proxy": false,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "fabric_area",
+      "is_proxy": false,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "fabric_area",
+      "is_proxy": false,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "set_to_fabric_area_ratio",
+      "is_proxy": true,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": 0.585944,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "set_to_fabric_area_ratio",
+      "is_proxy": true,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": 0.660082,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "set_to_fabric_area_ratio",
+      "is_proxy": true,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": 0.721427,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "set_to_fabric_area_ratio",
+      "is_proxy": true,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": 0.744428,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "set_to_fabric_area_ratio",
+      "is_proxy": true,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": 0.206181,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "set_to_fabric_area_ratio",
+      "is_proxy": true,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": 0.031721,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_pieces_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.586719,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_pieces_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.661292,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_pieces_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.722548,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_pieces_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.744276,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_pieces_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.20833,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_pieces_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.033465,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_vertices_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.569307,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_vertices_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.634924,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_vertices_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.703597,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_vertices_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.733618,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_vertices_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.208178,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "total_vertices_at_area_bound",
+      "is_proxy": true,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": -0.030428,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "circle_fraction",
+      "is_proxy": true,
+      "candidate_id": "A45",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "circle_fraction",
+      "is_proxy": true,
+      "candidate_id": "A30",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "circle_fraction",
+      "is_proxy": true,
+      "candidate_id": "A15",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "circle_fraction",
+      "is_proxy": true,
+      "candidate_id": "T1",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "circle_fraction",
+      "is_proxy": true,
+      "candidate_id": "T2",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    },
+    {
+      "family": "max_polygon",
+      "feature": "circle_fraction",
+      "is_proxy": true,
+      "candidate_id": "T4",
+      "baseline_id": "G25",
+      "sample_count": 600,
+      "spearman_rho_delta_n": null,
+      "note": "non-causal association only"
+    }
+  ],
+  "figures_generated": [
+    "quality_by_configuration.png",
+    "win_tie_loss.png",
+    "delta_n_distribution.png",
+    "packing_ratio_distribution.png",
+    "quality_by_complexity.png",
+    "runtime_distribution.png",
+    "runtime_by_cpu.png",
+    "reliability_comparison.png",
+    "parameter_sensitivity.png",
+    "oracle_comparison.png"
+  ],
+  "figures_skipped": []
+}

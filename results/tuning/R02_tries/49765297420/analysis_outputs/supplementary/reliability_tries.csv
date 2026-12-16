@@ -1,0 +1,9 @@
+family,config_id,tries,tasks,attempts_observed,attempts_mean_observed,attempts_eq_tries,attempts_gt_tries,attempts_lt_tries,fallback,fallback_n0,fallback_eq_greedy,supervisor_timeout,st_and_fallback,st_n0,st_attempts_null,n0,greedy_observed,greedy_sum,greedy_positive,sparrow_observed,sparrow_sum,final_sum,final_minus_greedy_sum_on_greedy_obs
+concave,T1,1,1200,1196,1.0,1196,0,0,657,442,657,0,0,0,0,442,1200,4067,414,543,4540,6788,2721
+concave,T2,2,1200,1196,1.9958,1191,0,5,105,14,105,0,0,0,0,14,1200,4114,423,1095,16087,16892,12778
+concave,G25,3,1200,1196,2.9883,1188,0,8,85,0,85,0,0,0,0,0,1200,4092,423,1115,18978,19734,15642
+concave,T4,4,1200,1196,3.9849,1189,0,7,94,0,94,0,0,0,0,0,1200,4092,417,1106,18652,19647,15555
+max_polygon,T1,1,600,543,1.0,543,0,0,434,434,434,41,15,41,41,460,574,0,0,140,769,769,769
+max_polygon,T2,2,600,546,1.9615,525,0,21,62,62,62,38,13,38,38,87,575,0,0,513,6664,6664,6664
+max_polygon,G25,3,600,545,2.8789,504,0,41,38,38,38,39,15,39,39,62,576,0,0,538,9546,9546,9546
+max_polygon,T4,4,600,542,3.7601,488,0,54,41,41,41,43,16,43,43,68,573,0,0,532,9356,9356,9356

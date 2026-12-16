@@ -1,0 +1,7 @@
+family,candidate_id,collapse_inputs,collapse_delta_total_n,collapse_cand_fallback,collapse_cand_st,collapse_cand_attempts,rest_inputs,rest_delta_total_n
+concave,T1,618,-12071,429,0,"{""1"": 618}",582,-875
+concave,T2,179,-2566,10,0,"{""2"": 179}",1021,-276
+concave,T4,0,0,0,0,{},1200,-87
+max_polygon,T1,404,-8554,316,2,"{""1"": 399, ""None"": 5}",196,-223
+max_polygon,T2,122,-2945,30,2,"{""2"": 116, ""None"": 4, ""1"": 2}",478,63
+max_polygon,T4,11,-243,6,2,"{""1"": 8, ""None"": 3}",589,53
