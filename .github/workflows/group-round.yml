@@ -49,6 +49,8 @@ jobs:
           name: g25-${{ inputs.group }}-${{ inputs.tier }}-r${{ inputs.prev_round }}-${{ matrix.slot }}
           path: out
       - name: Run shard ${{ matrix.slot }}/${{ inputs.machines }}
+        env:
+          G25_DONE_DIR: configs/groups/${{ inputs.group }}/done_${{ inputs.tier }}
         run: |
           rm -f out/remaining.txt
           code=0

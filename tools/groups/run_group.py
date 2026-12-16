@@ -151,7 +151,10 @@ def shardFiles(files, shard):
 def doneUnits(out_dir, group, tier):
     """(config_id, file) already written in any CSV of out_dir (any machine, any shard)."""
     done = set()
-    for path in Path(out_dir).glob("*.csv"):
+    dirs = [Path(out_dir)]
+    if os.environ.get("G25_DONE_DIR"):  # extra folder of finished results (e.g. committed from another machine)
+        dirs.append(Path(os.environ["G25_DONE_DIR"]))
+    for path in (p for d in dirs for p in d.glob("*.csv")):
         with path.open(encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
                 if r.get("group") == group and r.get("tier") == tier:
