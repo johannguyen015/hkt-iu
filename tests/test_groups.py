@@ -179,10 +179,10 @@ def test_read_rows_takes_pasted_logs(tmp_path):
     assert rows["irregular-g25"]["train/a.json"]["n"] == 5
 
 
-def test_plan_v2_keeps_4_configs_after_t2():
+def test_plan_v2_keeps_3_configs_after_t2():
     from tools.groups.run_group import V2_KEEP
 
-    assert V2_KEEP["v2t2"] == 4 and V2_KEEP["v2t3"] == 4 and V2_KEEP["val"] == 1
+    assert V2_KEEP["v2t2"] == 3 and V2_KEEP["v2t3"] == 3 and V2_KEEP["val"] == 1
 
 
 def test_weighted_shards_cover_every_file_once():
