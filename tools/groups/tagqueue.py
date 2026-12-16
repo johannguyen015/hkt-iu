@@ -65,6 +65,7 @@ WAIT_S = 60.0  # nothing to claim right now: look again after this
 STALE_MARGIN_S = 600.0
 HEARTBEAT_S = 300.0  # a working machine moves its heartbeat tag this often
 LOST_S = 3 * HEARTBEAT_S + 120  # no heartbeat for this long: the machine is gone (killed, session over)
+FETCH_TRIES = 6  # tries of one blob fetch before giving up
 EXIT_DONE, EXIT_MORE = 0, 10
 
 
@@ -165,9 +166,14 @@ def readBlobs(pattern, shas):
     if not shas:
         return {}
     local = pattern.replace(f"{prefix()}/", f"{prefix()}f/", 1)
-    r = git(["fetch", "--quiet", "--no-tags", remoteUrl(), f"+refs/tags/{pattern}:refs/{local}"])
-    if r.returncode != 0:
-        raise RuntimeError(f"cannot fetch {pattern}: {_clean(r.stderr).strip()[-300:]}")
+    for attempt in range(FETCH_TRIES):  # GitHub sometimes drops a connection ("Empty reply from server")
+        r = git(["fetch", "--quiet", "--no-tags", remoteUrl(), f"+refs/tags/{pattern}:refs/{local}"])
+        if r.returncode == 0:
+            break
+        if attempt + 1 == FETCH_TRIES:
+            raise RuntimeError(f"cannot fetch {pattern}: {_clean(r.stderr).strip()[-300:]}")
+        print(f"fetch {pattern} failed (try {attempt + 1}), trying again", flush=True)
+        time.sleep(5 * (attempt + 1))
     r = subprocess.run(["git", "cat-file", "--batch"], cwd=ROOT, input=("\n".join(shas) + "\n").encode(), capture_output=True,
                        check=False)
     out, data, pos = {}, r.stdout, 0
