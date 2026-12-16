@@ -21,21 +21,30 @@ METRICS = [("area_ratio", "dien tich dung / vai"), ("n_ratio", "n/n_max"), ("WA"
 
 
 def readRows(dirs, group, tiers):
-    """{config_id: {file: row}} of the group / tiers, from every *.csv under the folders."""
+    """{config_id: {file: row}} of the group / tiers, from every *.csv under the folders and every pasted run log
+    (*.txt / *.log with CSV| lines, e.g. a Kaggle log copied by hand)."""
+    from .log_to_csv import parseLog
+
     out = {}
     for d in dirs:
-        for path in sorted(Path(d).rglob("*.csv")):
-            with path.open(encoding="utf-8") as fh:
-                for r in csv.DictReader(fh):
-                    if r.get("group") != group or r.get("tier") not in tiers:
-                        continue
-                    n, n_max = int(r["n"]), int(r["n_max"])
-                    row = {
-                        "n": n, "n_max": n_max, "n_ratio": n / n_max if n_max else 0.0,
-                        "area_ratio": float(r["area_ratio"]), "WA": float(r["WA"]), "time_s": float(r["time_s"]),
-                        "valid": r["valid"] in ("True", "true", "1"),
-                    }
-                    out.setdefault(r["config_id"], {}).setdefault(r["file"], row)
+        for path in sorted(Path(d).rglob("*")):
+            if path.suffix == ".csv":
+                with path.open(encoding="utf-8") as fh:
+                    raw = list(csv.DictReader(fh))
+            elif path.suffix in (".txt", ".log"):
+                raw = parseLog(path.read_text(encoding="utf-8", errors="replace"))
+            else:
+                continue
+            for r in raw:
+                if r.get("group") != group or r.get("tier") not in tiers or not r.get("config_id"):
+                    continue
+                n, n_max = int(r["n"]), int(r["n_max"])
+                row = {
+                    "n": n, "n_max": n_max, "n_ratio": n / n_max if n_max else 0.0,
+                    "area_ratio": float(r["area_ratio"]), "WA": float(r["WA"]), "time_s": float(r["time_s"]),
+                    "valid": r["valid"] in ("True", "true", "1"),
+                }
+                out.setdefault(r["config_id"], {}).setdefault(r["file"], row)
     return out
 
 

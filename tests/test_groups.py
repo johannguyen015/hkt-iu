@@ -167,3 +167,13 @@ def test_plan_v2_file_lists_are_1_5_1_4_1_3_of_train_and_disjoint():
             assert files <= train and not files & seen, (group, tier)
             seen |= files
         assert set(readFileList(filesPath(group, "v2t3"))) == train
+
+
+def test_read_rows_takes_pasted_logs(tmp_path):
+    row = {k: "" for k in CSV_FIELDS}
+    row.update(group="irregular", tier="v2t0", config_id="irregular-g25", file="train/a.json", n="5", n_max="9",
+               area_ratio="0.5", WA="1", time_s="100", valid="1")
+    line = "CSV|" + "|".join(str(row[k]) for k in CSV_FIELDS)
+    (tmp_path / "kaggle.txt").write_text(f"noise\n{line}\nmore noise\n", encoding="utf-8")
+    rows = merge_group.readRows([tmp_path], "irregular", {"v2t0"})
+    assert rows["irregular-g25"]["train/a.json"]["n"] == 5
