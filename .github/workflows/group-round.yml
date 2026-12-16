@@ -14,6 +14,7 @@ on:
       round: {type: string, required: true}
       prev_round: {type: string, required: true}
       reverse: {type: string, required: false, default: "false"}
+      ref: {type: string, required: false, default: ""}  # commit to run (auto mode: the one with the configs of this tier)
     outputs:
       left:
         description: Units left after this round (missing machine reports count as work left)
@@ -40,6 +41,8 @@ jobs:
         slot: ${{ fromJSON(needs.plan.outputs.slots) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --frozen
       - name: CSVs of the previous round
@@ -54,9 +57,12 @@ jobs:
           G25_DONE_DIR: configs/groups/${{ inputs.group }}/done_${{ inputs.tier }}
         run: |
           rm -f out/remaining.txt
+          slots="${{ inputs.slots }}"
+          if [ "$slots" = "auto" ]; then slots=$(( $(nproc) / 2 )); [ "$slots" -lt 1 ] && slots=1; fi  # 2 threads per test
+          echo "runner: $(nproc) vCPU, $slots tests at once"
           code=0
           uv run python -m tools.groups.run_group run --group "${{ inputs.group }}" --tier "${{ inputs.tier }}" \
-            --shard "${{ matrix.slot }}/${{ inputs.machines }}" --slots "${{ inputs.slots }}" --out out \
+            --shard "${{ matrix.slot }}/${{ inputs.machines }}" --slots "$slots" --out out \
             --max-hours "${{ inputs.max_hours }}" --host "gh_r${{ inputs.round }}_${{ matrix.slot }}" \
             --remaining-file out/remaining.txt $([ "${{ inputs.reverse }}" = "true" ] && echo --reverse) || code=$?
           if [ "$code" -ne 0 ] && [ "$code" -ne 10 ]; then exit "$code"; fi

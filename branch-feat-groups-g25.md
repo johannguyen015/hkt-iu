@@ -6,6 +6,8 @@ Tinh chỉnh tham số g25 (chiến lược `strip`) riêng cho 4 nhóm dữ li�
 
 Cấp `v2t0` (1/5 train, cấu hình theo phân tích hình học: `configs.v2T0`), `v2t1` (1/4), `v2t2` (1/3), rời nhau; `v2t3` toàn train với g25 + 4; `val` chọn 1; `test` một lần. `run_group plan2` ghi danh sách file và cấu hình v2t0; `advance` giữ 8 → 5 → 4 → 4 → 1 (`pickTop`); `auto` mặc định chạy v2. `--reverse` / `G25_REVERSE=1` / `"reverse": true` trong `actions_run.json`: máy phụ chạy từ cuối danh sách. Log có dòng `CSV|` (đủ một dòng kết quả) để dựng lại CSV khi không tải được file (`log_to_csv`). `report.py` gom mọi CSV / log dưới một thư mục ra một file Markdown 4 nhóm. Tangent: không dò (n ≤ 3 vì 4 đĩa cần 6003 mm), chỉ val + test.
 
+Actions tự qua cấp (16/12): `actions_run.json` với `"tier": "auto"` (và `"from"`) chạy v2t0 → v2t3 trong một run: mỗi cấp tối đa 2 vòng (`group-round.yml`), giữa hai cấp `group-advance.yml` chạy `run_group advance` trên mọi CSV của cấp và commit `configs_<cấp sau>.json` lên nhánh (`github-actions[bot]`); cấp sau checkout đúng commit đó (đầu vào `ref`). `"slots": "auto"` = vCPU / 2. Chia file có trọng số: `--shard i,j/K` (máy gấp đôi vCPU nhận hai phần), dùng cho irregular trên Kaggle (15 × `2k,2k+1/40`) + Colab (6 × `30..35/40`) + Codespaces (`36,37/40`, `38,39/40`). Chưa chạy thật chuỗi auto trên Actions (sẽ thấy ở lần chạy mixed v2 đầu tiên).
+
 Đã kiểm: `pytest tests/test_groups.py` 12 đạt, `ruff` sạch, `actionlint` sạch, `report` chạy trên kết quả v1. Chưa kiểm: sửa treo irregular qua worker (chỉ chạy `strip` riêng: 5 bộ thay vì 0), 2 slot mỗi máy Actions, bộ test đầy đủ (máy đang bận).
 
 ## Có gì

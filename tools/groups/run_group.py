@@ -163,11 +163,21 @@ def cmdPick(args):
     writeConfigs(args.group, args.tier, out)
 
 
-def shardFiles(files, shard):
-    i, k = (int(x) for x in shard.split("/"))
-    if not 0 <= i < k:
+def shardParts(shard):
+    """'i/K' or 'i,j,.../K' (a machine with twice the cores takes two parts) -> ({i, j, ...}, K)."""
+    try:
+        head, k = shard.split("/")
+        parts, k = {int(x) for x in head.split(",")}, int(k)
+    except ValueError:
+        raise SystemExit(f"bad shard {shard}") from None
+    if not parts or not all(0 <= i < k for i in parts):
         raise SystemExit(f"bad shard {shard}")
-    return [f for j, f in enumerate(sorted(files)) if j % k == i]
+    return parts, k
+
+
+def shardFiles(files, shard):
+    parts, k = shardParts(shard)
+    return [f for j, f in enumerate(sorted(files)) if j % k in parts]
 
 
 def doneUnits(out_dir, group, tier):
@@ -211,7 +221,7 @@ def keepAwake(on):
 def cmdRun(args):
     units, todo = unitsFor(args)
     host = args.host or os.environ.get("G25_HOST") or __import__("platform").node()
-    i, k = args.shard.split("/")
+    i, k = args.shard.replace(",", "-").split("/")
     csv_path = Path(args.out) / (
         f"{args.group}_{args.tier}_shard{i}of{k}_{host}_e{ENGINE_VERSION}_s{STRATEGY_VERSION}.csv"
     )

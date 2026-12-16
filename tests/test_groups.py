@@ -183,3 +183,13 @@ def test_plan_v2_keeps_4_configs_after_t2():
     from tools.groups.run_group import V2_KEEP
 
     assert V2_KEEP["v2t2"] == 4 and V2_KEEP["v2t3"] == 4 and V2_KEEP["val"] == 1
+
+
+def test_weighted_shards_cover_every_file_once():
+    from tools.groups.run_group import shardFiles
+
+    files = [f"train/f{i:03d}.json" for i in range(126)]
+    shards = [f"{2 * n},{2 * n + 1}/40" for n in range(15)] + [f"{30 + m}/40" for m in range(10)]
+    taken = [f for s in shards for f in shardFiles(files, s)]
+    assert sorted(taken) == files
+    assert len(shardFiles(files, "0,1/40")) == len(shardFiles(files, "0/40")) + len(shardFiles(files, "1/40"))

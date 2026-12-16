@@ -1,0 +1,67 @@
+# Between two tiers of the auto mode of group.yml (never on its own): take every CSV of the tier (all rounds of
+# this run), pick the configs kept for the next tier with `run_group advance` (same rule as the GCP auto mode),
+# commit configs/groups/<group>/configs_<next tier>.json on the branch and give that commit to the next tier.
+name: Group g25 advance
+
+on:
+  workflow_call:
+    inputs:
+      group: {type: string, required: true}
+      tier: {type: string, required: true}
+    outputs:
+      sha:
+        description: Commit that holds the configs of the next tier
+        value: ${{ jobs.advance.outputs.sha }}
+
+jobs:
+  advance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      sha: ${{ steps.push.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - name: CSVs of the tier (every round of this run)
+        uses: actions/download-artifact@v4
+        with:
+          pattern: g25-${{ inputs.group }}-${{ inputs.tier }}-r*
+          path: results
+      - name: Pick the configs of the next tier
+        env:
+          GROUP: ${{ inputs.group }}
+          TIER: ${{ inputs.tier }}
+        run: |
+          uv run python -m tools.groups.run_group advance --group "$GROUP" --tier "$TIER" --out results | tee advance.txt
+          {
+            echo "### $GROUP $TIER: configs kept for the next tier"
+            echo '```'
+            cat advance.txt
+            uv run python -m tools.groups.merge_group --group "$GROUP" --tier "$TIER" --dir results || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the configs on the branch
+        id: push
+        env:
+          GROUP: ${{ inputs.group }}
+          TIER: ${{ inputs.tier }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "configs/groups/$GROUP"
+          if ! git diff --cached --quiet; then
+            git commit -q -m "chore(groups): $GROUP configs after $TIER (auto, Actions run $GITHUB_RUN_ID)"
+            pushed=0
+            for i in 1 2 3 4 5; do
+              if git pull -q --rebase origin "$BRANCH" && git push -q origin "HEAD:$BRANCH"; then pushed=1; break; fi
+              sleep $((i * 15))
+            done
+            [ "$pushed" -eq 1 ] || { echo "cannot push the configs to $BRANCH"; exit 1; }
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "configs of the next tier are in commit $(git rev-parse --short HEAD)"
