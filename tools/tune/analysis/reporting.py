@@ -1,4 +1,4 @@
-"""Output generation: 13 CSV tables, 10 PNG figures (optional matplotlib), evaluation.md, and analysis_metadata.json."""
+"""Output generation: atomic staged 13 CSV tables, 10 PNG figures (optional matplotlib), evaluation.md, and metadata."""
 
 from __future__ import annotations
 
@@ -6,8 +6,11 @@ import csv
 import importlib.metadata
 import json
 import platform
+import shutil
 import statistics
 import sys
+import tempfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +18,7 @@ from .complexity import PRIMARY_COMPLEXITY_FEATURE, compute_complexity_analysis
 from .data import ANALYSIS_SCRIPT_VERSION, ArtifactBundle
 from .performance import (
     compute_hardware_summary,
+    compute_parameter_confounding,
     compute_parameter_sensitivity,
     compute_profiling_analysis,
     compute_reliability_summary,
@@ -105,8 +109,10 @@ def _generate_figures(
     reliability_rows: list[dict[str, Any]],
     sensitivity_rows: list[dict[str, Any]],
     oracle_rows: list[dict[str, Any]],
+    confounding_by_fam: dict[str, dict[str, Any]],
     baseline_id: str,
     parameter_name: str | None,
+    on_figure_created: Callable[[str, Any], None] | None = None,
 ) -> tuple[list[str], list[dict[str, str]]]:
     """Generate up to 10 2D PNG figures using matplotlib Agg backend when available."""
     try:
@@ -124,6 +130,8 @@ def _generate_figures(
 
     def _save(fig: Any, name: str) -> None:
         fig.tight_layout()
+        if on_figure_created is not None:
+            on_figure_created(name, fig)
         fig.savefig(figures_dir / name, dpi=150)
         plt.close(fig)
         generated.append(name)
@@ -237,9 +245,11 @@ def _generate_figures(
     else:
         skipped.append({"figure": "packing_ratio_distribution.png", "reason": "no valid packing_ratio values"})
 
-    # 5. quality_by_complexity.png
+    # 5. quality_by_complexity.png (MUST use common-cohort quality per bin — F03)
     prim_comp = [
-        r for r in complexity_rows if r["feature"] == PRIMARY_COMPLEXITY_FEATURE and r.get("mean_packing_ratio") is not None
+        r
+        for r in complexity_rows
+        if r["feature"] == PRIMARY_COMPLEXITY_FEATURE and r.get("common_mean_packing_ratio") is not None
     ]
     if prim_comp and families:
         fig, axes = plt.subplots(1, len(families), figsize=(6.0 * len(families), 4.2), squeeze=False)
@@ -248,23 +258,25 @@ def _generate_figures(
             ax = axes[0, idx]
             f_rows = [r for r in prim_comp if r["family"] == fam]
             if not f_rows:
-                ax.set_title(f"{fam} (no complexity bins)")
+                ax.set_title(f"{fam} (no common-cohort complexity bins)")
                 continue
             plotted = True
             for cid in get_family_configs(validation, fam):
                 c_rows = sorted((r for r in f_rows if r["config_id"] == cid), key=lambda x: x["bin_index"])
                 if c_rows:
-                    ax.plot([r["bin_label"] for r in c_rows], [r["mean_packing_ratio"] for r in c_rows], marker="o", label=cid)
-            ax.set_title(f"{fam} by {PRIMARY_COMPLEXITY_FEATURE}")
+                    ax.plot(
+                        [r["bin_label"] for r in c_rows], [r["common_mean_packing_ratio"] for r in c_rows], marker="o", label=cid
+                    )
+            ax.set_title(f"{fam} by {PRIMARY_COMPLEXITY_FEATURE} (common cohort)")
             ax.set_xlabel("Complexity bin (proxy)")
-            ax.set_ylabel("Mean packing_ratio")
+            ax.set_ylabel("Common-cohort mean packing_ratio")
             ax.tick_params(axis="x", rotation=20)
             ax.legend()
         if plotted:
             _save(fig, "quality_by_complexity.png")
         else:
             plt.close(fig)
-            skipped.append({"figure": "quality_by_complexity.png", "reason": "no complexity rows"})
+            skipped.append({"figure": "quality_by_complexity.png", "reason": "no common-cohort complexity rows"})
     else:
         skipped.append({"figure": "quality_by_complexity.png", "reason": "no complexity data"})
 
@@ -315,30 +327,38 @@ def _generate_figures(
     else:
         skipped.append({"figure": "runtime_by_cpu.png", "reason": "no hardware runtime rows"})
 
-    # 8. reliability_comparison.png
+    # 8. reliability_comparison.png (never coerce None -> 0.0; R01-F06)
     rel_tuning = [r for r in reliability_rows if r["family"] in families and r["completed_tasks"] > 0]
     if rel_tuning:
-        fig, ax = plt.subplots(figsize=(8.5, 4.5))
-        labels = [f"{r['family']}:{r['config_id']}" for r in rel_tuning]
-        fb = [(r["fallback_rate"] or 0.0) * 100.0 for r in rel_tuning]
-        sup = [(r["supervisor_timeout_rate"] or 0.0) * 100.0 for r in rel_tuning]
-        inv = [(r["invalid_rate"] or 0.0) * 100.0 for r in rel_tuning]
-        x = list(range(len(labels)))
-        w = 0.28
-        ax.bar([i - w for i in x], fb, width=w, label="Fallback %")
-        ax.bar(x, sup, width=w, label="Supervisor timeout %")
-        ax.bar([i + w for i in x], inv, width=w, label="Invalid %")
-        ax.set_xticks(x)
-        ax.set_xticklabels(labels, rotation=25)
-        ax.set_ylabel("Rate (% of completed)")
-        ax.set_xlabel("Family : Configuration")
-        ax.set_title("Reliability & timeout rates")
-        ax.legend()
-        _save(fig, "reliability_comparison.png")
+        has_any_rate = any(
+            r.get(k) is not None for r in rel_tuning for k in ("fallback_rate", "supervisor_timeout_rate", "invalid_rate")
+        )
+        if has_any_rate:
+            fig, ax = plt.subplots(figsize=(8.5, 4.5))
+            labels = [f"{r['family']}:{r['config_id']}" for r in rel_tuning]
+            x = list(range(len(labels)))
+            w = 0.28
+            for offset, col_name, lbl in (
+                (-w, "fallback_rate", "Fallback %"),
+                (0.0, "supervisor_timeout_rate", "Supervisor timeout %"),
+                (w, "invalid_rate", "Invalid %"),
+            ):
+                pts = [(i + offset, float(r[col_name]) * 100.0) for i, r in enumerate(rel_tuning) if r.get(col_name) is not None]
+                if pts:
+                    ax.bar([p[0] for p in pts], [p[1] for p in pts], width=w, label=lbl)
+            ax.set_xticks(x)
+            ax.set_xticklabels(labels, rotation=25)
+            ax.set_ylabel("Rate (% of completed)")
+            ax.set_xlabel("Family : Configuration")
+            ax.set_title("Reliability & timeout rates")
+            ax.legend()
+            _save(fig, "reliability_comparison.png")
+        else:
+            skipped.append({"figure": "reliability_comparison.png", "reason": "all reliability rates are null"})
     else:
         skipped.append({"figure": "reliability_comparison.png", "reason": "no reliability rows"})
 
-    # 9. parameter_sensitivity.png
+    # 9. parameter_sensitivity.png (annotate confounding — F05)
     sens_overall = [
         r
         for r in sensitivity_rows
@@ -355,7 +375,11 @@ def _generate_figures(
                 continue
             plotted = True
             ax.plot([str(r["parameter_value"]) for r in f_rows], [r["total_n"] for r in f_rows], marker="o")
-            ax.set_title(f"{fam}: total_n vs {parameter_name}")
+            c_info = confounding_by_fam.get(fam) or {}
+            title = f"{fam}: total_n vs {parameter_name}"
+            if c_info.get("is_confounded"):
+                title += f" (CONFOUNDED: {','.join(c_info.get('confounding_parameters') or [])})"
+            ax.set_title(title)
             ax.set_xlabel(parameter_name)
             ax.set_ylabel("Common cohort total_n (sets)")
         if plotted:
@@ -366,19 +390,25 @@ def _generate_figures(
     else:
         skipped.append({"figure": "parameter_sensitivity.png", "reason": "no varying parameter or sensitivity data"})
 
-    # 10. oracle_comparison.png
+    # 10. oracle_comparison.png (never coerce None -> 0; distinguish null as N/A vs true 0; R01-F06)
     oracle_valid = [r for r in oracle_rows if r.get("oracle_total_n") is not None]
     if oracle_valid:
         fig, ax = plt.subplots(figsize=(7.5, 4.5))
         fams = [r["family"] for r in oracle_valid]
         x = list(range(len(fams)))
         w = 0.25
-        base_vals = [r["baseline_total_n"] or 0 for r in oracle_valid]
-        best_vals = [r["best_fixed_total_n"] or 0 for r in oracle_valid]
-        ora_vals = [r["oracle_total_n"] or 0 for r in oracle_valid]
-        ax.bar([i - w for i in x], base_vals, width=w, label=f"Baseline ({baseline_id})")
-        ax.bar(x, best_vals, width=w, label="Best fixed config")
-        ax.bar([i + w for i in x], ora_vals, width=w, label="Oracle upper bound")
+        base_pts = [(i - w, r["baseline_total_n"]) for i, r in enumerate(oracle_valid) if r.get("baseline_total_n") is not None]
+        best_pts = [(i, r["best_fixed_total_n"]) for i, r in enumerate(oracle_valid) if r.get("best_fixed_total_n") is not None]
+        ora_pts = [(i + w, r["oracle_total_n"]) for i, r in enumerate(oracle_valid) if r.get("oracle_total_n") is not None]
+        if base_pts:
+            ax.bar([p[0] for p in base_pts], [p[1] for p in base_pts], width=w, label=f"Baseline ({baseline_id})")
+        if best_pts:
+            ax.bar([p[0] for p in best_pts], [p[1] for p in best_pts], width=w, label="Best fixed config")
+        if ora_pts:
+            ax.bar([p[0] for p in ora_pts], [p[1] for p in ora_pts], width=w, label="Oracle upper bound")
+        for i, r in enumerate(oracle_valid):
+            if r.get("baseline_total_n") is None:
+                ax.text(i - w, 0.0, "N/A", ha="center", va="bottom", fontsize=8)
         ax.set_xticks(x)
         ax.set_xticklabels(fams)
         ax.set_ylabel("Total packed sets (n)")
@@ -398,6 +428,7 @@ def _render_evaluation_markdown(
     provisional: bool,
     baseline_id: str,
     parameter_name: str | None,
+    confounding_by_fam: dict[str, dict[str, Any]],
     data_quality: list[dict[str, Any]],
     oversize_rows: list[dict[str, Any]],
     config_summary: list[dict[str, Any]],
@@ -436,7 +467,10 @@ def _render_evaluation_markdown(
                 f"`{validation.missing_count}` missing, `{validation.conflicting_count}` conflicts, "
                 f"`{validation.incompatible_count}` incompatible, `coverage_complete={validation.coverage_complete}`"
             ),
-            f"- Metric consistency errors: `{len(validation.metric_consistency_errors)}`",
+            (
+                f"- Integrity passed: `{validation.integrity_passed}`; "
+                f"metric consistency errors: `{len(validation.metric_consistency_errors)}`"
+            ),
             f"- Figures generated: `{len(figures_generated)}`, skipped: `{len(figures_skipped)}`",
             "",
             "## 2. Experiment configuration and provenance",
@@ -472,11 +506,22 @@ def _render_evaluation_markdown(
     ]
     lines.extend(_md_table(cfg_table, ["config_id", "families", "overrides", "param_value", "effective_config_hash"]))
 
+    cv_summary = {name: entry.get("matched") for name, entry in (validation.cross_validation.get("artifacts") or {}).items()}
     lines.extend(
         [
             "## 3. Data integrity and coverage",
-            f"- `coverage.json` cross-check: `{json.dumps(validation.coverage_crosscheck)}`",
-            f"- Duplicates collapsed: `{validation.duplicate_collapsed_count}`, Retries resolved: `{validation.retried_count}`",
+            f"- Cross-validation (`all_matched={validation.cross_validation.get('all_matched')}`): `{json.dumps(cv_summary)}`",
+            (
+                "- Excluded records summary (`superseded` vs `conflict` vs `incompatible`): "
+                f"`{json.dumps(validation.excluded_summary)}`"
+            ),
+            (
+                f"- Duplicates collapsed: `{validation.duplicate_collapsed_count}` "
+                f"(raw=`{validation.raw_duplicate_collapsed_count}`, "
+                f"aggregator=`{validation.aggregator_duplicate_collapsed_count}`, "
+                f"source=`{validation.duplicate_count_source}`), "
+                f"Retries resolved: `{validation.retried_count}`"
+            ),
             f"- `metadata_n_area_mismatch` count: `{validation.metadata_n_area_mismatch_count}`",
             f"- Status counts: `{json.dumps(validation.status_counts)}`",
             "",
@@ -600,7 +645,8 @@ def _render_evaluation_markdown(
         [
             "## 8. Input complexity analysis",
             "Derived complexity features are proxies (marked `is_proxy=True`). "
-            f"Primary binning feature: `{PRIMARY_COMPLEXITY_FEATURE}`.",
+            f"Primary binning feature: `{PRIMARY_COMPLEXITY_FEATURE}`. "
+            "Cross-configuration quality comparisons use `common_mean_packing_ratio` on the equal common-valid cohort.",
             "",
         ]
     )
@@ -612,13 +658,15 @@ def _render_evaluation_markdown(
                 "family",
                 "bin_label",
                 "config_id",
-                "unique_inputs_in_bin",
+                "expected_tasks",
+                "completed_tasks",
+                "valid_tasks",
+                "common_valid_count",
+                "paired_valid_count",
+                "common_mean_packing_ratio",
                 "small_sample_warning",
-                "mean_packing_ratio",
                 "delta_total_n",
                 "improvement_percent",
-                "mean_runtime_s",
-                "fallback_rate",
             ],
         )
     )
@@ -675,7 +723,15 @@ def _render_evaluation_markdown(
         _md_table(prof_all, ["metric", "observed_count", "missing_count", "observed_rate", "mean", "median_p50", "p95", "status"])
     )
 
-    lines.extend(["## 11. Parameter sensitivity", ""])
+    lines.extend(
+        [
+            "## 11. Parameter sensitivity",
+            f"Confounding assessment (`{parameter_name}`): `{json.dumps(confounding_by_fam)}`",
+            "",
+            "Quality metrics use `common_valid`; reliability and runtime metrics use `all_completed_in_slice`.",
+            "",
+        ]
+    )
     sens_overall = [r for r in sensitivity_rows if r["slice_type"] == "overall"]
     lines.extend(
         _md_table(
@@ -685,13 +741,15 @@ def _render_evaluation_markdown(
                 "parameter_name",
                 "parameter_value",
                 "config_id",
+                "is_confounded",
                 "common_valid_count",
                 "total_n",
                 "mean_packing_ratio",
-                "delta_total_n",
-                "improvement_percent",
+                "completed_tasks",
+                "runtime_sample_count",
                 "mean_runtime_s",
                 "fallback_rate",
+                "outer_timeout_rate",
             ],
         )
     )
@@ -738,6 +796,63 @@ def _render_evaluation_markdown(
     return "\n".join(lines)
 
 
+def _move_path(src: Path, dst: Path) -> None:
+    """Move a file or directory (isolated helper for testability)."""
+    shutil.move(str(src), str(dst))
+
+
+def _publish_staged_outputs(stage_dir: Path, output_dir: Path) -> None:
+    """Transactionally replace analysis_outputs/ and evaluation.md with backup & rollback (R01-F05)."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    target_outputs = output_dir / "analysis_outputs"
+    target_eval = output_dir / "evaluation.md"
+    stage_outputs = stage_dir / "analysis_outputs"
+    stage_eval = stage_dir / "evaluation.md"
+
+    has_existing = target_outputs.exists() or target_eval.exists()
+    backup_dir: Path | None = Path(tempfile.mkdtemp(prefix=".analysis_backup_", dir=output_dir.parent)) if has_existing else None
+    backed_up_outputs = False
+    backed_up_eval = False
+    moved_new_outputs = False
+    moved_new_eval = False
+
+    try:
+        if backup_dir is not None:
+            if target_outputs.exists():
+                _move_path(target_outputs, backup_dir / "analysis_outputs")
+                backed_up_outputs = True
+            if target_eval.exists():
+                _move_path(target_eval, backup_dir / "evaluation.md")
+                backed_up_eval = True
+
+        _move_path(stage_outputs, target_outputs)
+        moved_new_outputs = True
+        _move_path(stage_eval, target_eval)
+        moved_new_eval = True
+    except Exception as publish_exc:
+        try:
+            if moved_new_eval and target_eval.exists():
+                target_eval.unlink()
+            if moved_new_outputs and target_outputs.exists():
+                shutil.rmtree(target_outputs)
+            if backup_dir is not None:
+                if backed_up_outputs and not target_outputs.exists() and (backup_dir / "analysis_outputs").exists():
+                    _move_path(backup_dir / "analysis_outputs", target_outputs)
+                if backed_up_eval and not target_eval.exists() and (backup_dir / "evaluation.md").exists():
+                    _move_path(backup_dir / "evaluation.md", target_eval)
+        except Exception as rollback_exc:
+            raise RuntimeError(
+                f"Publish failed ({publish_exc}) and rollback failed ({rollback_exc}); "
+                f"prior outputs preserved in backup directory: {backup_dir}"
+            ) from publish_exc
+        if backup_dir is not None and backup_dir.exists():
+            shutil.rmtree(backup_dir, ignore_errors=True)
+        raise
+
+    if backup_dir is not None and backup_dir.exists():
+        shutil.rmtree(backup_dir, ignore_errors=True)
+
+
 def run_analysis_pipeline(
     *,
     bundle: ArtifactBundle,
@@ -749,14 +864,11 @@ def run_analysis_pipeline(
     skip_figures: bool = False,
     n_bins: int = 4,
     min_bin_samples: int = 15,
+    on_figure_created: Callable[[str, Any], None] | None = None,
 ) -> dict[str, Any]:
-    """Run all 9 analysis modules and write tables, figures, evaluation.md, and analysis_metadata.json."""
-    tables_dir = output_dir / "analysis_outputs" / "tables"
-    figures_dir = output_dir / "analysis_outputs" / "figures"
-    tables_dir.mkdir(parents=True, exist_ok=True)
-    figures_dir.mkdir(parents=True, exist_ok=True)
-
+    """Run all 9 analysis modules into a staging directory and commit atomically (F04)."""
     resolved_param = resolve_sensitivity_parameter(validation.manifest, parameter_name)
+    confounding_by_fam = compute_parameter_confounding(validation, resolved_param)
     data_quality = compute_data_quality_rows(validation)
     oversize_rows = compute_oversize_validation_rows(validation)
     config_summary = compute_configuration_summary(validation)
@@ -794,103 +906,130 @@ def run_analysis_pipeline(
         ),
     }
 
-    for fname, (rows, fallback_cols) in table_payloads.items():
-        _write_csv_table(tables_dir / fname, rows, fallback_cols)
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
+    stage_dir = Path(tempfile.mkdtemp(prefix=".analysis_stage_", dir=output_dir.parent))
+    try:
+        stage_outputs = stage_dir / "analysis_outputs"
+        stage_tables = stage_outputs / "tables"
+        stage_figures = stage_outputs / "figures"
+        stage_tables.mkdir(parents=True, exist_ok=True)
+        stage_figures.mkdir(parents=True, exist_ok=True)
 
-    if skip_figures:
-        figures_generated: list[str] = []
-        figures_skipped: list[dict[str, str]] = [
-            {"figure": name, "reason": "skipped via --skip-figures"} for name in FIGURE_FILES
-        ]
-    else:
-        figures_generated, figures_skipped = _generate_figures(
-            figures_dir=figures_dir,
+        for fname, (rows, fallback_cols) in table_payloads.items():
+            _write_csv_table(stage_tables / fname, rows, fallback_cols)
+
+        if skip_figures:
+            figures_generated: list[str] = []
+            figures_skipped: list[dict[str, str]] = [
+                {"figure": name, "reason": "skipped via --skip-figures"} for name in FIGURE_FILES
+            ]
+        else:
+            figures_generated, figures_skipped = _generate_figures(
+                figures_dir=stage_figures,
+                validation=validation,
+                common_cohort=common_cohort,
+                paired_rows=paired_rows,
+                delta_dist=delta_dist,
+                complexity_rows=complexity_rows,
+                hardware_rows=hardware_rows,
+                reliability_rows=reliability_rows,
+                sensitivity_rows=sensitivity_rows,
+                oracle_rows=oracle_rows,
+                confounding_by_fam=confounding_by_fam,
+                baseline_id=baseline_id,
+                parameter_name=resolved_param,
+                on_figure_created=on_figure_created,
+            )
+
+        eval_md = _render_evaluation_markdown(
             validation=validation,
-            common_cohort=common_cohort,
-            paired_rows=paired_rows,
-            delta_dist=delta_dist,
-            complexity_rows=complexity_rows,
-            hardware_rows=hardware_rows,
-            reliability_rows=reliability_rows,
-            sensitivity_rows=sensitivity_rows,
-            oracle_rows=oracle_rows,
+            provisional=provisional,
             baseline_id=baseline_id,
             parameter_name=resolved_param,
+            confounding_by_fam=confounding_by_fam,
+            data_quality=data_quality,
+            oversize_rows=oversize_rows,
+            config_summary=config_summary,
+            common_cohort=common_cohort,
+            paired_rows=paired_rows,
+            complexity_rows=complexity_rows,
+            spearman_rows=spearman_rows,
+            runtime_rows=runtime_rows,
+            hardware_rows=hardware_rows,
+            reliability_rows=reliability_rows,
+            profiling_rows=profiling_rows,
+            sensitivity_rows=sensitivity_rows,
+            oracle_rows=oracle_rows,
+            figures_generated=figures_generated,
+            figures_skipped=figures_skipped,
+        )
+        (stage_dir / "evaluation.md").write_text(eval_md, encoding="utf-8")
+
+        metadata = {
+            "source_round_id": validation.manifest.get("round_id"),
+            "source_mode": validation.manifest.get("mode"),
+            "source_workflow_run_ids": validation.workflow_run_ids,
+            "source_workflow_run_attempts": validation.workflow_run_attempts,
+            "source_commit_shas": validation.commit_shas,
+            "input_artifact_hashes": bundle.artifact_hashes,
+            "dataset_hash": validation.manifest.get("dataset_hash"),
+            "solver_fingerprint": validation.manifest.get("solver_fingerprint"),
+            "dependency_lock_hash": validation.manifest.get("dependency_lock_hash"),
+            "analysis_script_version": ANALYSIS_SCRIPT_VERSION,
+            "analysis_parameters": {
+                "baseline": baseline_id,
+                "parameter": resolved_param,
+                "n_bins": n_bins,
+                "min_bin_samples": min_bin_samples,
+                "skip_figures": skip_figures,
+            },
+            "python_version": sys.version,
+            "platform": platform.platform(),
+            "dependency_versions": {
+                "numpy": _package_version("numpy"),
+                "pandas": _package_version("pandas"),
+                "matplotlib": _package_version("matplotlib"),
+                "scipy": _package_version("scipy"),
+            },
+            "coverage_status": {
+                "expected_tasks": validation.expected_tasks,
+                "completed_tasks": validation.completed_tasks,
+                "missing_count": validation.missing_count,
+                "unexpected_count": validation.unexpected_count,
+                "conflicting_count": validation.conflicting_count,
+                "incompatible_count": validation.incompatible_count,
+                "duplicate_collapsed_count": validation.duplicate_collapsed_count,
+                "raw_duplicate_collapsed_count": validation.raw_duplicate_collapsed_count,
+                "aggregator_duplicate_collapsed_count": validation.aggregator_duplicate_collapsed_count,
+                "duplicate_count_source": validation.duplicate_count_source,
+                "retried_count": validation.retried_count,
+                "coverage_complete": validation.coverage_complete,
+                "provenance_compatible": validation.provenance_compatible,
+                "integrity_passed": validation.integrity_passed,
+            },
+            "excluded_summary": validation.excluded_summary,
+            "cross_validation": validation.cross_validation,
+            "parameter_sensitivity_confounding": confounding_by_fam,
+            "provisional": provisional,
+            "applied_filters": {
+                "oversize_excluded_from_quality_rankings": True,
+                "crash_flagged_valid_solutions_retained": True,
+                "missing_or_invalid_excluded_from_quality_metrics": True,
+            },
+            "binning_definitions": binning_defs,
+            "spearman_correlations": spearman_rows,
+            "figures_generated": figures_generated,
+            "figures_skipped": figures_skipped,
+        }
+        (stage_outputs / "analysis_metadata.json").write_text(
+            json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8"
         )
 
-    eval_md = _render_evaluation_markdown(
-        validation=validation,
-        provisional=provisional,
-        baseline_id=baseline_id,
-        parameter_name=resolved_param,
-        data_quality=data_quality,
-        oversize_rows=oversize_rows,
-        config_summary=config_summary,
-        common_cohort=common_cohort,
-        paired_rows=paired_rows,
-        complexity_rows=complexity_rows,
-        spearman_rows=spearman_rows,
-        runtime_rows=runtime_rows,
-        hardware_rows=hardware_rows,
-        reliability_rows=reliability_rows,
-        profiling_rows=profiling_rows,
-        sensitivity_rows=sensitivity_rows,
-        oracle_rows=oracle_rows,
-        figures_generated=figures_generated,
-        figures_skipped=figures_skipped,
-    )
-    (output_dir / "evaluation.md").write_text(eval_md, encoding="utf-8")
-
-    metadata = {
-        "source_round_id": validation.manifest.get("round_id"),
-        "source_mode": validation.manifest.get("mode"),
-        "source_workflow_run_ids": validation.workflow_run_ids,
-        "source_workflow_run_attempts": validation.workflow_run_attempts,
-        "source_commit_shas": validation.commit_shas,
-        "input_artifact_hashes": bundle.artifact_hashes,
-        "dataset_hash": validation.manifest.get("dataset_hash"),
-        "solver_fingerprint": validation.manifest.get("solver_fingerprint"),
-        "dependency_lock_hash": validation.manifest.get("dependency_lock_hash"),
-        "analysis_script_version": ANALYSIS_SCRIPT_VERSION,
-        "analysis_parameters": {
-            "baseline": baseline_id,
-            "parameter": resolved_param,
-            "n_bins": n_bins,
-            "min_bin_samples": min_bin_samples,
-            "skip_figures": skip_figures,
-        },
-        "python_version": sys.version,
-        "platform": platform.platform(),
-        "dependency_versions": {
-            "numpy": _package_version("numpy"),
-            "pandas": _package_version("pandas"),
-            "matplotlib": _package_version("matplotlib"),
-            "scipy": _package_version("scipy"),
-        },
-        "coverage_status": {
-            "expected_tasks": validation.expected_tasks,
-            "completed_tasks": validation.completed_tasks,
-            "missing_count": validation.missing_count,
-            "unexpected_count": validation.unexpected_count,
-            "conflicting_count": validation.conflicting_count,
-            "incompatible_count": validation.incompatible_count,
-            "coverage_complete": validation.coverage_complete,
-            "provenance_compatible": validation.provenance_compatible,
-        },
-        "provisional": provisional,
-        "applied_filters": {
-            "oversize_excluded_from_quality_rankings": True,
-            "crash_flagged_valid_solutions_retained": True,
-            "missing_or_invalid_excluded_from_quality_metrics": True,
-        },
-        "binning_definitions": binning_defs,
-        "spearman_correlations": spearman_rows,
-        "figures_generated": figures_generated,
-        "figures_skipped": figures_skipped,
-    }
-    (output_dir / "analysis_outputs" / "analysis_metadata.json").write_text(
-        json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
+        # Transactional commit: replace only analysis_outputs/ and evaluation.md with rollback protection.
+        _publish_staged_outputs(stage_dir, output_dir)
+    finally:
+        if stage_dir.exists():
+            shutil.rmtree(stage_dir, ignore_errors=True)
 
     return {
         "output_dir": str(output_dir),

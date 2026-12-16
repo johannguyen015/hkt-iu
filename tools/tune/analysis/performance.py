@@ -6,7 +6,7 @@ import statistics
 from typing import Any
 
 from ..limits_aggregate import PROFILING_FIELDS
-from ..limits_schema import OVERSIZE_FAMILY
+from ..limits_schema import OVERSIZE_FAMILY, canonical_sha256
 from .complexity import PRIMARY_COMPLEXITY_FEATURE
 from .data import is_finite_number, percentile
 from .quality import get_common_valid_input_keys, get_family_configs, get_tuning_families
@@ -118,7 +118,6 @@ def compute_runtime_summary(
     rows: list[dict[str, Any]] = []
     completed_tasks = [jt for jt in validation.joined_tasks if jt["record"] is not None]
 
-    # 1. Per (family, config_id) including oversize separately.
     by_fam_cfg: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for jt in completed_tasks:
         by_fam_cfg.setdefault((jt["family"], jt["config_id"]), []).append(jt)
@@ -134,7 +133,6 @@ def compute_runtime_summary(
             )
         )
 
-    # 2. Per config across tuning families only (excluding oversize).
     by_cfg_tuning: dict[str, list[dict[str, Any]]] = {}
     for jt in completed_tasks:
         if jt["family"] != OVERSIZE_FAMILY:
@@ -151,7 +149,6 @@ def compute_runtime_summary(
             )
         )
 
-    # 3. Per (family, config_id, cpu_model).
     by_cpu: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
     for jt in completed_tasks:
         cpu = str(jt["record"].get("cpu_model") or "unknown")
@@ -168,7 +165,6 @@ def compute_runtime_summary(
             )
         )
 
-    # 4. Per (family, config_id, primary complexity bin).
     by_comp: dict[tuple[str, str, int, str], list[dict[str, Any]]] = {}
     for jt in completed_tasks:
         fam = jt["family"]
@@ -400,8 +396,31 @@ def compute_profiling_analysis(validation: ValidationResult) -> list[dict[str, A
     return rows
 
 
+def _verify_manifest_configs_integrity(manifest: dict[str, Any]) -> None:
+    """Verify manifest config hashes, strategy, and time_limit before sensitivity analysis (R01-F01)."""
+    configs = manifest.get("configs") or {}
+    manifest_strategy = manifest.get("strategy")
+    manifest_budget = manifest.get("time_budget_s")
+    for cid, cfg in configs.items():
+        if not isinstance(cfg, dict):
+            raise ValueError(f"Manifest config {cid!r} is not an object")
+        eff_cfg = cfg.get("effective_config")
+        eff_hash = cfg.get("effective_config_hash")
+        if not isinstance(eff_cfg, dict) or not isinstance(eff_cfg.get("options"), dict) or not eff_hash:
+            raise ValueError(f"Manifest config {cid!r} missing verified effective_config or effective_config_hash")
+        if manifest_strategy is not None and eff_cfg.get("strategy") != manifest_strategy:
+            raise ValueError(f"Manifest config {cid!r} strategy={eff_cfg.get('strategy')!r} != {manifest_strategy!r}")
+        if is_finite_number(manifest_budget) and is_finite_number(eff_cfg.get("time_limit")):
+            if float(eff_cfg["time_limit"]) != float(manifest_budget):
+                raise ValueError(f"Manifest config {cid!r} time_limit={eff_cfg.get('time_limit')!r} != {manifest_budget!r}")
+        recomputed = canonical_sha256({"strategy": eff_cfg.get("strategy"), "options": eff_cfg["options"]})
+        if recomputed != eff_hash:
+            raise ValueError(f"Manifest config {cid!r} effective_config_hash mismatch: expected {recomputed}, got {eff_hash}")
+
+
 def resolve_sensitivity_parameter(manifest: dict[str, Any], requested_param: str | None) -> str | None:
-    """Resolve parameter name strictly from manifest effective_config.options (never from config_id)."""
+    """Resolve parameter name strictly from verified manifest effective_config.options (never from config_id)."""
+    _verify_manifest_configs_integrity(manifest)
     configs = manifest.get("configs") or {}
     all_keys: set[str] = set()
     values_by_key: dict[str, list[Any]] = {}
@@ -422,6 +441,47 @@ def resolve_sensitivity_parameter(manifest: dict[str, Any], requested_param: str
     return varying[0] if varying else None
 
 
+def compute_parameter_confounding(
+    validation: ValidationResult,
+    parameter_name: str | None,
+) -> dict[str, dict[str, Any]]:
+    """Detect all varying effective options across configurations per tuning family (F05)."""
+    _verify_manifest_configs_integrity(validation.manifest)
+    configs_meta = validation.manifest.get("configs") or {}
+    result: dict[str, dict[str, Any]] = {}
+    for fam in get_tuning_families(validation):
+        configs = get_family_configs(validation, fam)
+        values_by_key: dict[str, dict[str, Any]] = {}
+        for cid in configs:
+            eff_cfg = (configs_meta.get(cid) or {}).get("effective_config") or {}
+            opts = eff_cfg.get("options") or {}
+            for k, v in opts.items():
+                values_by_key.setdefault(k, {})[cid] = v
+            if "strategy" in eff_cfg:
+                values_by_key.setdefault("strategy", {})[cid] = eff_cfg["strategy"]
+            if "time_limit" in eff_cfg:
+                values_by_key.setdefault("time_limit", {})[cid] = eff_cfg["time_limit"]
+
+        varying_all = [k for k, by_cid in sorted(values_by_key.items()) if len({repr(by_cid.get(c)) for c in configs}) > 1]
+        confounding = [k for k in varying_all if k != parameter_name]
+        is_confounded = len(confounding) > 0
+        if is_confounded:
+            interp = "confounded_multi_parameter"
+        elif parameter_name is not None and parameter_name in varying_all:
+            interp = "single_parameter_controlled"
+        else:
+            interp = "no_variation_in_target_parameter"
+
+        result[fam] = {
+            "target_parameter": parameter_name,
+            "varying_parameters": varying_all,
+            "confounding_parameters": confounding,
+            "is_confounded": is_confounded,
+            "sensitivity_interpretation": interp,
+        }
+    return result
+
+
 def _param_sort_key(val: Any) -> tuple[int, float, str]:
     if is_finite_number(val):
         return (0, float(val), "")
@@ -436,7 +496,8 @@ def compute_parameter_sensitivity(
     baseline_id: str,
     primary_complexity_bins: dict[str, dict[tuple[str, str, str], tuple[int, str]]],
 ) -> list[dict[str, Any]]:
-    """Module 8: Sensitivity of quality, runtime, and reliability to effective parameter values."""
+    """Module 8: Quality on common-valid cohort; reliability/runtime on full execution cohort; confounding reported (F02, F05)."""
+    _verify_manifest_configs_integrity(validation.manifest)
     if parameter_name is None:
         return []
 
@@ -444,6 +505,7 @@ def compute_parameter_sensitivity(
     param_by_cfg = {
         cid: ((cfg.get("effective_config") or {}).get("options") or {}).get(parameter_name) for cid, cfg in configs_meta.items()
     }
+    confounding_by_fam = compute_parameter_confounding(validation, parameter_name)
 
     rows: list[dict[str, Any]] = []
     for fam in get_tuning_families(validation):
@@ -451,61 +513,91 @@ def compute_parameter_sensitivity(
         if not configs:
             continue
         _, common_valid, _ = get_common_valid_input_keys(validation, fam)
+        conf_info = confounding_by_fam[fam]
+        conf_str = ",".join(conf_info["confounding_parameters"])
 
-        by_cfg_key: dict[str, dict[tuple[str, str, str], dict[str, Any]]] = {c: {} for c in configs}
+        all_fam_keys: set[tuple[str, str, str]] = set()
+        all_tasks_by_cfg_key: dict[tuple[str, tuple[str, str, str]], dict[str, Any]] = {}
+        valid_by_cfg_key: dict[str, dict[tuple[str, str, str], dict[str, Any]]] = {c: {} for c in configs}
         for jt in validation.joined_tasks:
-            if jt["family"] == fam and jt["is_valid_solution"] and jt["input_key"] in common_valid:
-                by_cfg_key[jt["config_id"]][jt["input_key"]] = jt
+            if jt["family"] != fam:
+                continue
+            ikey = jt["input_key"]
+            all_fam_keys.add(ikey)
+            all_tasks_by_cfg_key[(jt["config_id"], ikey)] = jt
+            if jt["is_valid_solution"] and ikey in common_valid:
+                valid_by_cfg_key[jt["config_id"]][ikey] = jt
 
         ordered_configs = sorted(configs, key=lambda c: (_param_sort_key(param_by_cfg.get(c)), c))
         bmap = primary_complexity_bins.get(fam) or {}
-        slices: list[tuple[str, str, set[tuple[str, str, str]]]] = [("overall", "ALL", common_valid)]
+        slices: list[tuple[str, str, set[tuple[str, str, str]]]] = [("overall", "ALL", all_fam_keys)]
 
         keys_by_bin: dict[tuple[int, str], set[tuple[str, str, str]]] = {}
-        for k in common_valid:
+        for k in all_fam_keys:
             if k in bmap:
                 keys_by_bin.setdefault(bmap[k], set()).add(k)
         for (_b_idx, b_lbl), s_keys in sorted(keys_by_bin.items()):
             slices.append((f"complexity:{PRIMARY_COMPLEXITY_FEATURE}", b_lbl, s_keys))
 
         has_base = baseline_id in configs
-        for slice_type, slice_label, s_keys in slices:
-            if not s_keys:
+        for slice_type, slice_label, slice_expected_keys in slices:
+            if not slice_expected_keys:
                 continue
+            quality_keys = slice_expected_keys & common_valid
             for cid in ordered_configs:
-                tasks = [by_cfg_key[cid][k] for k in sorted(s_keys) if k in by_cfg_key[cid]]
-                ns = [int(t["record"]["n"]) for t in tasks]
-                prs = [float(t["record"]["packing_ratio"]) for t in tasks if t["record"].get("packing_ratio") is not None]
+                # Execution-level cohort for coverage, reliability, and full runtime (F02).
+                slice_all_tasks = [
+                    all_tasks_by_cfg_key[(cid, k)] for k in sorted(slice_expected_keys) if (cid, k) in all_tasks_by_cfg_key
+                ]
+                slice_completed = [t for t in slice_all_tasks if t["record"] is not None]
+                slice_valid = [t for t in slice_all_tasks if t["is_valid_solution"]]
+                n_exp = len(slice_all_tasks)
+                n_comp = len(slice_completed)
+
+                exec_rts = [
+                    float(t["record"]["solver_runtime_s"])
+                    for t in slice_completed
+                    if t["record"].get("solver_runtime_s") is not None
+                ]
+                fb_cnt = sum(1 for t in slice_completed if t["is_fallback"])
+                sup_cnt = sum(1 for t in slice_completed if t["is_supervisor_timeout"])
+                out_cnt = sum(1 for t in slice_completed if t["is_outer_timeout"])
+                crash_cnt = sum(1 for t in slice_completed if t["is_solver_crash"])
+                inv_cnt = sum(1 for t in slice_completed if t["is_invalid_solution"])
+
+                # Common-valid cohort for fair quality comparison (F02).
+                q_tasks = [valid_by_cfg_key[cid][k] for k in sorted(quality_keys) if k in valid_by_cfg_key[cid]]
+                ns = [int(t["record"]["n"]) for t in q_tasks]
+                prs = [float(t["record"]["packing_ratio"]) for t in q_tasks if t["record"].get("packing_ratio") is not None]
                 n_areas = [
                     int(t["record"]["n_area"])
-                    for t in tasks
+                    for t in q_tasks
                     if isinstance(t["record"].get("n_area"), int) and t["record"]["n_area"] > 0
                 ]
                 norm_score = (
                     sum(
                         int(t["record"]["n"])
-                        for t in tasks
+                        for t in q_tasks
                         if isinstance(t["record"].get("n_area"), int) and t["record"]["n_area"] > 0
                     )
                     / sum(n_areas)
                     if n_areas and sum(n_areas) > 0
                     else None
                 )
-                rts = [float(t["record"]["solver_runtime_s"]) for t in tasks if t["record"].get("solver_runtime_s") is not None]
-                fb_rate = sum(1 for t in tasks if t["is_fallback"]) / len(tasks) if tasks else None
-                sup_to_rate = sum(1 for t in tasks if t["is_supervisor_timeout"]) / len(tasks) if tasks else None
-                out_to_rate = sum(1 for t in tasks if t["is_outer_timeout"]) / len(tasks) if tasks else None
+                common_rts = [
+                    float(t["record"]["solver_runtime_s"]) for t in q_tasks if t["record"].get("solver_runtime_s") is not None
+                ]
 
                 wins = ties = losses = None
                 delta_total = None
                 imp_pct = None
-                if has_base and cid != baseline_id:
+                if has_base and cid != baseline_id and quality_keys:
                     wins = ties = losses = 0
                     base_sum = 0
                     cand_sum = 0
-                    for k in s_keys:
-                        cn = int(by_cfg_key[cid][k]["record"]["n"])
-                        bn = int(by_cfg_key[baseline_id][k]["record"]["n"])
+                    for k in quality_keys:
+                        cn = int(valid_by_cfg_key[cid][k]["record"]["n"])
+                        bn = int(valid_by_cfg_key[baseline_id][k]["record"]["n"])
                         cand_sum += cn
                         base_sum += bn
                         if cn > bn:
@@ -526,8 +618,12 @@ def compute_parameter_sensitivity(
                         "parameter_value": param_by_cfg.get(cid),
                         "config_id": cid,
                         "baseline_id": baseline_id if has_base else None,
-                        "common_valid_count": len(tasks),
-                        "total_n": sum(ns) if tasks else None,
+                        "is_confounded": conf_info["is_confounded"],
+                        "confounding_parameters": conf_str,
+                        "sensitivity_interpretation": conf_info["sensitivity_interpretation"],
+                        "quality_cohort": "common_valid",
+                        "common_valid_count": len(q_tasks),
+                        "total_n": sum(ns) if q_tasks else None,
                         "mean_n": round(statistics.mean(ns), 6) if ns else None,
                         "mean_packing_ratio": round(statistics.mean(prs), 6) if prs else None,
                         "normalized_score": round(norm_score, 6) if norm_score is not None else None,
@@ -536,11 +632,28 @@ def compute_parameter_sensitivity(
                         "loss_count": losses,
                         "delta_total_n": delta_total,
                         "improvement_percent": round(imp_pct, 4) if imp_pct is not None else None,
-                        "mean_runtime_s": round(statistics.mean(rts), 4) if rts else None,
-                        "median_runtime_s": round(float(statistics.median(rts)), 4) if rts else None,
-                        "fallback_rate": round(fb_rate, 6) if fb_rate is not None else None,
-                        "supervisor_timeout_rate": round(sup_to_rate, 6) if sup_to_rate is not None else None,
-                        "outer_timeout_rate": round(out_to_rate, 6) if out_to_rate is not None else None,
+                        "reliability_cohort": "all_completed_in_slice",
+                        "expected_tasks": n_exp,
+                        "completed_tasks": n_comp,
+                        "valid_tasks": len(slice_valid),
+                        "coverage_rate": round(n_comp / n_exp, 6) if n_exp > 0 else None,
+                        "reliability_denominator": n_comp,
+                        "runtime_cohort": "all_completed_in_slice",
+                        "runtime_sample_count": len(exec_rts),
+                        "mean_runtime_s": round(statistics.mean(exec_rts), 4) if exec_rts else None,
+                        "median_runtime_s": round(float(statistics.median(exec_rts)), 4) if exec_rts else None,
+                        "common_valid_runtime_sample_count": len(common_rts),
+                        "common_valid_mean_runtime_s": round(statistics.mean(common_rts), 4) if common_rts else None,
+                        "fallback_count": fb_cnt,
+                        "fallback_rate": round(fb_cnt / n_comp, 6) if n_comp > 0 else None,
+                        "supervisor_timeout_count": sup_cnt,
+                        "supervisor_timeout_rate": round(sup_cnt / n_comp, 6) if n_comp > 0 else None,
+                        "outer_timeout_count": out_cnt,
+                        "outer_timeout_rate": round(out_cnt / n_comp, 6) if n_comp > 0 else None,
+                        "solver_crash_count": crash_cnt,
+                        "solver_crash_rate": round(crash_cnt / n_comp, 6) if n_comp > 0 else None,
+                        "invalid_count": inv_cnt,
+                        "invalid_rate": round(inv_cnt / n_comp, 6) if n_comp > 0 else None,
                     }
                 )
 

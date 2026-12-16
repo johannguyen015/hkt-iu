@@ -67,29 +67,33 @@ def _resolve_baseline(manifest: dict[str, Any], requested: str | None) -> str:
     return "G25" if "G25" in configs else next(iter(configs))
 
 
-def _print_validation_summary(validation: ValidationResult, baseline_id: str, parameter_name: str | None) -> None:
-    xc = validation.coverage_crosscheck
-    if not xc.get("coverage_json_present"):
-        xc_str = "NOT PRESENT"
-    elif xc.get("matched"):
-        xc_str = "MATCHED"
-    else:
-        xc_str = f"MISMATCH ({json.dumps(xc.get('diffs'))})"
-
+def _print_validation_summary(validation: ValidationResult, baseline_id: str | None, parameter_name: str | None) -> None:
+    cv = validation.cross_validation or {}
+    artifacts_cv = {
+        name: ("MATCHED" if info.get("matched") is True else ("MISMATCH" if info.get("matched") is False else "NOT PRESENT"))
+        for name, info in (cv.get("artifacts") or {}).items()
+    }
     print(f"Round ID: {validation.manifest.get('round_id')} ({validation.manifest.get('mode')})")
     print(f"Baseline: {baseline_id} | Parameter: {parameter_name}")
     print(f"Expected tasks: {validation.expected_tasks}")
     print(f"Completed tasks: {validation.completed_tasks}")
     print(f"Missing tasks: {validation.missing_count}")
     print(f"Unexpected tasks: {validation.unexpected_count}")
-    print(f"Duplicates collapsed: {validation.duplicate_collapsed_count}")
+    print(
+        f"Duplicates collapsed: {validation.duplicate_collapsed_count} "
+        f"(raw={validation.raw_duplicate_collapsed_count}, "
+        f"aggregator={validation.aggregator_duplicate_collapsed_count}, "
+        f"source={validation.duplicate_count_source})"
+    )
     print(f"Retries resolved: {validation.retried_count}")
     print(f"Conflicts: {validation.conflicting_count}")
     print(f"Incompatible: {validation.incompatible_count}")
+    print(f"Excluded summary: {json.dumps(validation.excluded_summary)}")
     print(f"Reused results: {validation.reused_count}")
     print(f"Coverage complete: {validation.coverage_complete}")
     print(f"Provenance compatible: {validation.provenance_compatible}")
-    print(f"coverage.json cross-check: {xc_str}")
+    print(f"Integrity passed: {validation.integrity_passed}")
+    print(f"Cross-validation: {json.dumps(artifacts_cv)}")
     print(f"Metric consistency errors: {len(validation.metric_consistency_errors)}")
     print(f"metadata_n_area_mismatch: {validation.metadata_n_area_mismatch_count}")
     print(f"valid_despite_crash: {sum(1 for jt in validation.joined_tasks if jt['is_valid_solution'] and jt['is_solver_crash'])}")
@@ -115,6 +119,11 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     validation = validate_benchmark_data(bundle)
+    if validation.manifest_errors:
+        if args.validate_only:
+            _print_validation_summary(validation, None, None)
+        print(f"Error: malformed manifest: {validation.manifest_errors}", file=sys.stderr)
+        return 2
 
     try:
         baseline_id = _resolve_baseline(validation.manifest, args.baseline)
@@ -125,31 +134,27 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.validate_only:
         _print_validation_summary(validation, baseline_id, parameter_name)
-        if validation.manifest_errors:
-            print(f"Manifest errors: {validation.manifest_errors}", file=sys.stderr)
+        if not validation.integrity_passed:
+            print(
+                f"Integrity checks failed: load_errors={validation.artifact_load_errors}, "
+                f"integrity_errors={validation.integrity_errors}, "
+                f"cross_validation_matched={validation.cross_validation.get('all_matched')}",
+                file=sys.stderr,
+            )
             return 2
-        if args.require_complete and (
-            not validation.coverage_complete or not validation.provenance_compatible or bool(validation.metric_consistency_errors)
-        ):
+        if args.require_complete and not validation.coverage_complete:
             print("Validation gate failed under --require-complete.", file=sys.stderr)
             return 2
         return 0
 
-    if validation.manifest_errors:
-        print(f"Refusing analysis due to manifest errors: {validation.manifest_errors}", file=sys.stderr)
-        return 2
-
-    if not validation.provenance_compatible:
+    # Fail-closed integrity gate (F01, F06, F08): --allow-incomplete NEVER bypasses integrity errors.
+    if not validation.integrity_passed:
         print(
-            f"Refusing analysis: incompatible={validation.incompatible_count}, "
-            f"conflicts={validation.conflicting_count}, unexpected={validation.unexpected_count}.",
-            file=sys.stderr,
-        )
-        return 2
-
-    if validation.metric_consistency_errors:
-        print(
-            f"Refusing analysis: {len(validation.metric_consistency_errors)} metric consistency error(s) detected.",
+            f"Refusing analysis due to integrity failure: incompatible={validation.incompatible_count}, "
+            f"conflicts={validation.conflicting_count}, unexpected={validation.unexpected_count}, "
+            f"metric_errors={len(validation.metric_consistency_errors)}, "
+            f"load_errors={len(validation.artifact_load_errors)}, "
+            f"cross_validation_matched={validation.cross_validation.get('all_matched')}.",
             file=sys.stderr,
         )
         return 2
@@ -175,17 +180,22 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
-    result = run_analysis_pipeline(
-        bundle=bundle,
-        validation=validation,
-        output_dir=output_dir,
-        baseline_id=baseline_id,
-        parameter_name=parameter_name,
-        provisional=provisional,
-        skip_figures=args.skip_figures,
-        n_bins=args.bins,
-        min_bin_samples=args.min_bin_samples,
-    )
+    try:
+        result = run_analysis_pipeline(
+            bundle=bundle,
+            validation=validation,
+            output_dir=output_dir,
+            baseline_id=baseline_id,
+            parameter_name=parameter_name,
+            provisional=provisional,
+            skip_figures=args.skip_figures,
+            n_bins=args.bins,
+            min_bin_samples=args.min_bin_samples,
+        )
+    except (OSError, RuntimeError, ValueError) as exc:
+        print(f"Error generating analysis outputs: {exc}", file=sys.stderr)
+        return 2
+
     print(
         f"Analysis complete (provisional={result['provisional']}): "
         f"{len(result['tables_written'])} tables, {len(result['figures_generated'])} figures -> {result['output_dir']}"

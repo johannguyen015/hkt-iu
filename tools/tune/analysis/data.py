@@ -12,7 +12,7 @@ from typing import Any
 from ..limits_aggregate import _percentile
 from ..limits_schema import file_sha256
 
-ANALYSIS_SCRIPT_VERSION = "1.0.0"
+ANALYSIS_SCRIPT_VERSION = "1.1.0"
 
 KNOWN_ARTIFACT_FILES = (
     "manifest.json",
@@ -39,9 +39,14 @@ class ArtifactBundle:
     raw_parse_errors: list[dict[str, Any]] = field(default_factory=list)
     raw_records: list[dict[str, Any]] = field(default_factory=list)
     excluded_records: list[dict[str, Any]] = field(default_factory=list)
+    excluded_parse_errors: list[dict[str, Any]] = field(default_factory=list)
     coverage_artifact: dict[str, Any] | None = None
     summary_artifact: list[dict[str, Any]] | None = None
+    diagnostic_artifact: list[dict[str, Any]] | None = None
+    paired_artifact: list[dict[str, Any]] | None = None
     oversize_artifact: dict[str, Any] | None = None
+    profiling_artifact: list[dict[str, Any]] | None = None
+    artifact_load_errors: list[dict[str, Any]] = field(default_factory=list)
     artifact_hashes: dict[str, str] = field(default_factory=dict)
 
 
@@ -91,6 +96,49 @@ def _read_jsonl(path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]],
     return records, errors, lines_read
 
 
+def _read_optional_json_dict(path: Path, load_errors: list[dict[str, Any]]) -> dict[str, Any] | None:
+    if not path.is_file():
+        return None
+    try:
+        obj = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError, UnicodeDecodeError) as exc:
+        load_errors.append({"file": path.name, "error": f"failed to parse JSON: {exc}"})
+        return None
+    if not isinstance(obj, dict):
+        load_errors.append({"file": path.name, "error": "expected JSON object at root"})
+        return None
+    return obj
+
+
+def _read_optional_json_list_of_dicts(path: Path, load_errors: list[dict[str, Any]]) -> list[dict[str, Any]] | None:
+    if not path.is_file():
+        return None
+    try:
+        obj = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError, UnicodeDecodeError) as exc:
+        load_errors.append({"file": path.name, "error": f"failed to parse JSON: {exc}"})
+        return None
+    if not isinstance(obj, list) or any(not isinstance(item, dict) for item in obj):
+        load_errors.append({"file": path.name, "error": "expected JSON array of objects at root"})
+        return None
+    return obj
+
+
+def _read_optional_csv(path: Path, load_errors: list[dict[str, Any]]) -> list[dict[str, Any]] | None:
+    if not path.is_file():
+        return None
+    try:
+        with path.open("r", encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle)
+            if not reader.fieldnames:
+                load_errors.append({"file": path.name, "error": "CSV missing header row"})
+                return None
+            return list(reader)
+    except (csv.Error, OSError, UnicodeDecodeError) as exc:
+        load_errors.append({"file": path.name, "error": f"failed to parse CSV: {exc}"})
+        return None
+
+
 def load_benchmark_artifacts(report_dir: Path) -> ArtifactBundle:
     """Load manifest, raw_results.jsonl, and optional reference artifacts from report_dir."""
     if not report_dir.is_dir():
@@ -109,32 +157,28 @@ def load_benchmark_artifacts(report_dir: Path) -> ArtifactBundle:
         if candidate.is_file():
             artifact_hashes[name] = file_sha256(candidate)
 
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise ValueError(f"Invalid JSON in manifest.json: {exc}") from exc
     if not isinstance(manifest, dict):
         raise ValueError(f"manifest.json in {report_dir} must be a JSON object")
 
     raw_records, raw_parse_errors, raw_lines_read = _read_jsonl(raw_jsonl_path)
 
     excluded_records: list[dict[str, Any]] = []
+    excluded_parse_errors: list[dict[str, Any]] = []
     excluded_path = report_dir / "excluded_results.jsonl"
     if excluded_path.is_file():
-        excluded_records, _, _ = _read_jsonl(excluded_path)
+        excluded_records, excluded_parse_errors, _ = _read_jsonl(excluded_path)
 
-    coverage_artifact: dict[str, Any] | None = None
-    coverage_path = report_dir / "coverage.json"
-    if coverage_path.is_file():
-        coverage_artifact = json.loads(coverage_path.read_text(encoding="utf-8"))
-
-    summary_artifact: list[dict[str, Any]] | None = None
-    summary_path = report_dir / "summary.csv"
-    if summary_path.is_file():
-        with summary_path.open("r", encoding="utf-8", newline="") as handle:
-            summary_artifact = list(csv.DictReader(handle))
-
-    oversize_artifact: dict[str, Any] | None = None
-    oversize_path = report_dir / "oversize_report.json"
-    if oversize_path.is_file():
-        oversize_artifact = json.loads(oversize_path.read_text(encoding="utf-8"))
+    artifact_load_errors: list[dict[str, Any]] = []
+    coverage_artifact = _read_optional_json_dict(report_dir / "coverage.json", artifact_load_errors)
+    oversize_artifact = _read_optional_json_dict(report_dir / "oversize_report.json", artifact_load_errors)
+    paired_artifact = _read_optional_json_list_of_dicts(report_dir / "paired_comparisons.json", artifact_load_errors)
+    summary_artifact = _read_optional_csv(report_dir / "summary.csv", artifact_load_errors)
+    diagnostic_artifact = _read_optional_csv(report_dir / "diagnostic_results.csv", artifact_load_errors)
+    profiling_artifact = _read_optional_csv(report_dir / "profiling_summary.csv", artifact_load_errors)
 
     return ArtifactBundle(
         report_dir=report_dir,
@@ -143,8 +187,13 @@ def load_benchmark_artifacts(report_dir: Path) -> ArtifactBundle:
         raw_parse_errors=raw_parse_errors,
         raw_records=raw_records,
         excluded_records=excluded_records,
+        excluded_parse_errors=excluded_parse_errors,
         coverage_artifact=coverage_artifact,
         summary_artifact=summary_artifact,
+        diagnostic_artifact=diagnostic_artifact,
+        paired_artifact=paired_artifact,
         oversize_artifact=oversize_artifact,
+        profiling_artifact=profiling_artifact,
+        artifact_load_errors=artifact_load_errors,
         artifact_hashes=artifact_hashes,
     )

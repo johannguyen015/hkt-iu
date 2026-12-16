@@ -7,7 +7,12 @@ import statistics
 from typing import Any
 
 from .data import is_finite_number, percentile, safe_div
-from .quality import compute_quality_metrics, get_family_configs, get_tuning_families
+from .quality import (
+    compute_quality_metrics,
+    get_common_valid_input_keys,
+    get_family_configs,
+    get_tuning_families,
+)
 from .validation import ValidationResult
 
 RAW_COMPLEXITY_FEATURES = (
@@ -101,7 +106,15 @@ def build_feature_bins(
         return assignments, {
             "feature": feature,
             "method": "constant",
-            "bins": [{"bin_index": 0, "label": const_label, "count": len(valid_items)}],
+            "bins": [
+                {
+                    "bin_index": 0,
+                    "label": const_label,
+                    "low": distinct_vals[0],
+                    "high": distinct_vals[0],
+                    "count": len(valid_items),
+                }
+            ],
         }
 
     assignments: dict[tuple[str, str, str], tuple[int, str]] = {}
@@ -111,33 +124,67 @@ def build_feature_bins(
         edges = sorted(set(float(x) for x in fixed_edges))
         if len(edges) < 2:
             raise ValueError(f"fixed_edges for {feature} must have at least 2 distinct values")
+
+        underflow_keys = [k for k, v in valid_items if float(v) < edges[0]]  # type: ignore[arg-type]
+        overflow_keys = [k for k, v in valid_items if float(v) > edges[-1]]  # type: ignore[arg-type]
+        interior_buckets: list[list[tuple[str, str, str]]] = [[] for _ in range(len(edges) - 1)]
+
         for k, v in valid_items:
             fv = float(v)  # type: ignore[arg-type]
-            b_idx = len(edges) - 2
+            if fv < edges[0] or fv > edges[-1]:
+                continue
+            placed = False
             for idx in range(len(edges) - 1):
-                if idx == len(edges) - 2:
-                    if fv <= edges[idx + 1] or fv > edges[idx + 1]:
-                        b_idx = idx
-                        break
-                elif fv < edges[idx + 1]:
-                    b_idx = idx
+                is_last = idx == len(edges) - 2
+                if (fv <= edges[idx + 1]) if is_last else (fv < edges[idx + 1]):
+                    interior_buckets[idx].append(k)
+                    placed = True
                     break
-            if fv < edges[0]:
-                b_idx = 0
-            label = f"[{_fmt_num(edges[b_idx])}, {_fmt_num(edges[b_idx + 1])}{']' if b_idx == len(edges) - 2 else ')'}"
-            assignments[k] = (b_idx, label)
+            if not placed:
+                interior_buckets[-1].append(k)
+
+        next_idx = 0
+        if underflow_keys:
+            lbl = f"(-inf, {_fmt_num(edges[0])})"
+            for k in underflow_keys:
+                assignments[k] = (next_idx, lbl)
+            bins_meta.append({"bin_index": next_idx, "label": lbl, "low": None, "high": edges[0], "count": len(underflow_keys)})
+            next_idx += 1
+
         for idx in range(len(edges) - 1):
-            label = f"[{_fmt_num(edges[idx])}, {_fmt_num(edges[idx + 1])}{']' if idx == len(edges) - 2 else ')'}"
+            is_last = idx == len(edges) - 2
+            lbl = f"[{_fmt_num(edges[idx])}, {_fmt_num(edges[idx + 1])}{']' if is_last else ')'}"
+            for k in interior_buckets[idx]:
+                assignments[k] = (next_idx, lbl)
             bins_meta.append(
                 {
-                    "bin_index": idx,
-                    "label": label,
+                    "bin_index": next_idx,
+                    "label": lbl,
                     "low": edges[idx],
                     "high": edges[idx + 1],
-                    "count": sum(1 for b, _ in assignments.values() if b == idx),
+                    "count": len(interior_buckets[idx]),
                 }
             )
+            next_idx += 1
+
+        if overflow_keys:
+            lbl = f"({_fmt_num(edges[-1])}, +inf)"
+            for k in overflow_keys:
+                assignments[k] = (next_idx, lbl)
+            bins_meta.append({"bin_index": next_idx, "label": lbl, "low": edges[-1], "high": None, "count": len(overflow_keys)})
+
         return assignments, {"feature": feature, "method": "fixed_edges", "edges": edges, "bins": bins_meta}
+
+    # Explicit n_bins == 1 must produce a single bin covering all values (F07).
+    if n_bins == 1:
+        lbl = f"[{_fmt_num(vals[0])}, {_fmt_num(vals[-1])}]"
+        assignments = {k: (0, lbl) for k, _ in valid_items}
+        return assignments, {
+            "feature": feature,
+            "method": "single_bin",
+            "edges": [vals[0], vals[-1]],
+            "bins": [{"bin_index": 0, "label": lbl, "low": vals[0], "high": vals[-1], "count": len(valid_items)}],
+        }
 
     # Handle heavy zero-inflation (e.g. circle_count) cleanly by isolating 0 and binning > 0.
     zero_items = [(k, v) for k, v in valid_items if float(v) == 0.0]  # type: ignore[arg-type]
@@ -287,7 +334,7 @@ def compute_complexity_analysis(
     dict[str, Any],
     dict[str, dict[tuple[str, str, str], tuple[int, str]]],
 ]:
-    """Module 5: Compute per-complexity-bin summaries and Spearman correlations (non-causal)."""
+    """Module 5: Compute per-complexity-bin summaries (both common-valid and per-config) and Spearman correlations."""
     complexity_rows: list[dict[str, Any]] = []
     spearman_rows: list[dict[str, Any]] = []
     binning_definitions: dict[str, Any] = {}
@@ -295,6 +342,7 @@ def compute_complexity_analysis(
 
     for fam in get_tuning_families(validation):
         configs = get_family_configs(validation, fam)
+        _, family_common_valid, _ = get_common_valid_input_keys(validation, fam)
         fam_tasks = [jt for jt in validation.joined_tasks if jt["family"] == fam]
 
         unique_inputs: dict[tuple[str, str, str], dict[str, float | None]] = {}
@@ -329,7 +377,7 @@ def compute_complexity_analysis(
 
             for b_idx, (b_lbl, bin_keys) in sorted(keys_by_bin.items()):
                 unique_count = len(bin_keys)
-                small_warning = unique_count < min_bin_samples
+                bin_common_keys = [k for k in bin_keys if k in family_common_valid]
 
                 for cid in configs:
                     bin_tasks = [tasks_by_cfg_key[(cid, k)] for k in bin_keys if (cid, k) in tasks_by_cfg_key]
@@ -337,27 +385,32 @@ def compute_complexity_analysis(
                         continue
                     completed = [t for t in bin_tasks if t["record"] is not None]
                     valid_tasks = [t for t in bin_tasks if t["is_valid_solution"]]
-                    q = compute_quality_metrics(valid_tasks)
+                    common_tasks = [
+                        tasks_by_cfg_key[(cid, k)]
+                        for k in bin_common_keys
+                        if (cid, k) in tasks_by_cfg_key and tasks_by_cfg_key[(cid, k)]["is_valid_solution"]
+                    ]
+                    q_all = compute_quality_metrics(valid_tasks)
+                    q_common = compute_quality_metrics(common_tasks)
 
                     runtimes = sorted(
                         float(t["record"]["solver_runtime_s"])
                         for t in completed
                         if t["record"].get("solver_runtime_s") is not None
                     )
-                    fallback_rate = sum(1 for t in completed if t["is_fallback"]) / len(completed) if completed else None
-                    sup_to_rate = sum(1 for t in completed if t["is_supervisor_timeout"]) / len(completed) if completed else None
-                    out_to_rate = sum(1 for t in completed if t["is_outer_timeout"]) / len(completed) if completed else None
+                    n_comp = len(completed)
+                    fb_count = sum(1 for t in completed if t["is_fallback"])
+                    sup_to_count = sum(1 for t in completed if t["is_supervisor_timeout"])
+                    out_to_count = sum(1 for t in completed if t["is_outer_timeout"])
 
-                    # Paired vs baseline within this bin (only when baseline also ran on this family).
-                    paired_valid = 0
-                    wins = 0
-                    ties = 0
-                    losses = 0
+                    paired_valid: int | None = None
+                    wins = ties = losses = None
                     delta_total: int | None = None
                     mean_delta: float | None = None
                     imp_pct: float | None = None
                     has_baseline = baseline_id in configs and cid != baseline_id
                     if has_baseline:
+                        wins = ties = losses = 0
                         cand_ns: list[int] = []
                         base_ns: list[int] = []
                         for k in bin_keys:
@@ -382,6 +435,16 @@ def compute_complexity_analysis(
                             mean_delta = delta_total / paired_valid
                             imp_pct = (100.0 * delta_total / sum_b) if sum_b > 0 else None
 
+                    reasons: list[str] = []
+                    if unique_count < min_bin_samples:
+                        reasons.append(f"unique_inputs={unique_count}<{min_bin_samples}")
+                    if len(valid_tasks) < min_bin_samples:
+                        reasons.append(f"valid_tasks={len(valid_tasks)}<{min_bin_samples}")
+                    if len(configs) >= 2 and len(common_tasks) < min_bin_samples:
+                        reasons.append(f"common_valid={len(common_tasks)}<{min_bin_samples}")
+                    if has_baseline and paired_valid is not None and paired_valid < min_bin_samples:
+                        reasons.append(f"paired_valid={paired_valid}<{min_bin_samples}")
+
                     complexity_rows.append(
                         {
                             "family": fam,
@@ -392,29 +455,42 @@ def compute_complexity_analysis(
                             "config_id": cid,
                             "unique_inputs_in_bin": unique_count,
                             "expected_tasks": len(bin_tasks),
-                            "completed_tasks": len(completed),
+                            "completed_tasks": n_comp,
                             "valid_tasks": len(valid_tasks),
-                            "coverage_rate": round(len(completed) / len(bin_tasks), 6) if bin_tasks else None,
-                            "small_sample_warning": small_warning,
-                            "total_n": q["total_n"],
-                            "mean_n": q["mean_n"],
-                            "mean_utilization": q["mean_utilization"],
-                            "mean_packing_ratio": q["mean_packing_ratio"],
-                            "normalized_score": q["normalized_score"],
+                            "common_valid_count": len(common_tasks),
+                            "paired_valid_count": paired_valid,
+                            "coverage_rate": round(n_comp / len(bin_tasks), 6) if bin_tasks else None,
+                            "valid_rate_completed": round(len(valid_tasks) / n_comp, 6) if n_comp > 0 else None,
+                            "small_sample_warning": bool(reasons),
+                            "small_sample_reasons": ";".join(reasons),
+                            "common_total_n": q_common["total_n"],
+                            "common_mean_n": q_common["mean_n"],
+                            "common_mean_utilization": q_common["mean_utilization"],
+                            "common_mean_packing_ratio": q_common["mean_packing_ratio"],
+                            "common_normalized_score": q_common["normalized_score"],
+                            "total_n": q_all["total_n"],
+                            "mean_n": q_all["mean_n"],
+                            "mean_utilization": q_all["mean_utilization"],
+                            "mean_packing_ratio": q_all["mean_packing_ratio"],
+                            "normalized_score": q_all["normalized_score"],
                             "baseline_id": baseline_id if has_baseline else None,
-                            "paired_valid_count": paired_valid if has_baseline else None,
-                            "win_count": wins if has_baseline else None,
-                            "tie_count": ties if has_baseline else None,
-                            "loss_count": losses if has_baseline else None,
+                            "win_count": wins,
+                            "tie_count": ties,
+                            "loss_count": losses,
                             "delta_total_n": delta_total,
                             "mean_delta_n": round(mean_delta, 6) if mean_delta is not None else None,
                             "improvement_percent": round(imp_pct, 4) if imp_pct is not None else None,
+                            "runtime_sample_count": len(runtimes),
                             "mean_runtime_s": round(statistics.mean(runtimes), 4) if runtimes else None,
                             "median_runtime_s": round(statistics.median(runtimes), 4) if runtimes else None,
                             "p95_runtime_s": round(percentile(runtimes, 0.95), 4) if runtimes else None,
-                            "fallback_rate": round(fallback_rate, 6) if fallback_rate is not None else None,
-                            "supervisor_timeout_rate": round(sup_to_rate, 6) if sup_to_rate is not None else None,
-                            "outer_timeout_rate": round(out_to_rate, 6) if out_to_rate is not None else None,
+                            "reliability_denominator": n_comp,
+                            "fallback_count": fb_count,
+                            "fallback_rate": round(fb_count / n_comp, 6) if n_comp > 0 else None,
+                            "supervisor_timeout_count": sup_to_count,
+                            "supervisor_timeout_rate": round(sup_to_count / n_comp, 6) if n_comp > 0 else None,
+                            "outer_timeout_count": out_to_count,
+                            "outer_timeout_rate": round(out_to_count / n_comp, 6) if n_comp > 0 else None,
                         }
                     )
 
