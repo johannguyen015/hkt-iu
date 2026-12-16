@@ -44,5 +44,5 @@ results/tuning/
 ## Trạng thái các vòng benchmark
 
 - **R01 (`R01_angle_step` / run ID `49613561629`)**:
-  - Hiện chưa hoàn chỉnh: `7250/7300` tasks.
-  - Khi re-run hoàn thành, cập nhật lại 11 file artifact gốc tại `results/tuning/R01_angle_step/49613561629/`, sau đó mới chạy `analyze_limits --require-complete`.
+  - Đã hoàn chỉnh sau re-run (attempt 2): `7300/7300` tasks (`coverage_complete: true`, `missing_count: 0`).
+  - Có thể chạy phân tích chính thức bằng `analyze_limits --require-complete`.
