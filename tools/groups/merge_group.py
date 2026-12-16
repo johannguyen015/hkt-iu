@@ -59,6 +59,24 @@ def fmt(key, value):
     return f"{value:.1f}"
 
 
+def totalsTable(rows, configs):
+    """Sums over the files of each config: total n, total WA, total used area / total fabric area."""
+    lines = ["\n### tong ca nhom file\n",
+             "| config | files | tong n | tong n_max | tong n / tong n_max | tong WA (mm2) "
+             "| tong vai dung / tong vai | tong thoi gian (h) |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    for cid in configs:
+        rs = list(rows[cid].values())
+        if not rs:
+            continue
+        n, n_max, wa = sum(r["n"] for r in rs), sum(r["n_max"] for r in rs), sum(r["WA"] for r in rs)
+        fabric = sum(r["WA"] / (1 - r["area_ratio"]) for r in rs if r["area_ratio"] < 1)  # L*W = WA / (1 - ratio)
+        ratio = 1 - wa / fabric if fabric else float("nan")
+        lines.append(f"| {cid} | {len(rs)} | {n} | {n_max} | {n / n_max:.4f} | {wa:,.0f} | {ratio:.4f} | "
+                     f"{sum(r['time_s'] for r in rs) / 3600:.2f} |")
+    return "\n".join(lines)
+
+
 def statsTable(rows, configs):
     lines = []
     for key, label in METRICS:
@@ -125,6 +143,7 @@ def main(argv=None):
     print(f"## {args.group} - {' + '.join(args.tier)}")
     print(compareTable(cmp, base_id))
     print(statsTable(rows, [c["config"] for c in cmp]))
+    print(totalsTable(rows, [c["config"] for c in cmp]))
     return 0
 
 
