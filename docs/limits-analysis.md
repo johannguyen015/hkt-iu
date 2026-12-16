@@ -5,8 +5,8 @@
 Bộ công cụ phân tích được tách biệt rõ ràng giữa **nạp dữ liệu**, **kiểm tra tính toàn vẹn**, **tính toán các module phân tích** và **xuất báo cáo**:
 
 - `tools/tune/analyze_limits.py`: CLI entrypoint (`--validate-only`, `--require-complete`, `--allow-incomplete`, `--overwrite`, `--skip-figures`).
-- `tools/tune/analysis/data.py`: Nạp `manifest.json`, stream `raw_results.jsonl` và các file đối chiếu (`coverage.json`, `summary.csv`, `oversize_report.json`, `excluded_results.jsonl`), tính SHA-256 cho từng artifact, định nghĩa khóa ghép input `make_input_key(family, input_file, input_sha256)`.
-- `tools/tune/analysis/validation.py`: Left-join từ `manifest["logical_tasks"]` theo `task_id`, kiểm tra schema/provenance/duplicate/retry/conflict (tái sử dụng `limits_schema.result_error` và `limits_aggregate._resolve_task_records`), phân loại trạng thái độc lập, kiểm tra metric consistency với float tolerance và đối chiếu với `coverage.json`.
+- `tools/tune/analysis/data.py`: Nạp `manifest.json`, stream `raw_results.jsonl` và 6 file đối chiếu (`coverage.json`, `summary.csv`, `diagnostic_results.csv`, `paired_comparisons.json`, `oversize_report.json`, `profiling_summary.csv`) cùng `excluded_results.jsonl`, tính SHA-256 cho từng artifact, định nghĩa khóa ghép input `make_input_key(family, input_file, input_sha256)`.
+- `tools/tune/analysis/validation.py`: Kiểm tra chặt schema và các trường bắt buộc của `manifest.json` / `logical_tasks`; xác minh lại `effective_config_hash`, `strategy`, `time_limit` và `task_id` bằng `canonical_sha256` / `compute_task_id`; left-join từ `manifest["logical_tasks"]` theo `task_id`; reconcile `superseded`, `conflict`, `incompatible` trong `excluded_results.jsonl` theo `_resolve_task_records`; kiểm tra toàn bộ contract 17 trường của `coverage.json` (bao gồm nguồn lịch sử `duplicate_collapsed_count` từ aggregator không double counting và giới hạn truncation của các sample lists), metric consistency và cross-validate toàn bộ 6 artifact gốc.
 - `tools/tune/analysis/quality.py`: Module 1 (coverage & oversize validation), Module 2 (solution quality), Module 3 (paired comparison: pairwise & common intersection), Module 4 (family-specific isolation), Module 9 (oracle upper bound).
 - `tools/tune/analysis/complexity.py`: Module 5 (raw & proxy complexity features, quantile/fixed binning trên tập input duy nhất, Spearman rank correlation thuần stdlib).
 - `tools/tune/analysis/performance.py`: Module 6 (runtime & CPU heterogeneity), Module 7 (reliability & profiling coverage), Module 8 (parameter sensitivity đọc từ `effective_config.options`).
@@ -18,13 +18,13 @@ Bộ công cụ phân tích được tách biệt rõ ràng giữa **nạp dữ 
 ## 2. Quy trình phân tích từng bước
 
 1. **Nạp artifact**: Đọc `manifest.json` và `raw_results.jsonl` từ `--report-dir`.
-2. **Kiểm tra integrity & provenance**: Left-join từ `logical_tasks` sang kết quả hợp lệ theo `task_id`; kiểm tra duplicate, retry (`workflow_run_attempt`), conflict, incompatible, unexpected tasks và metric consistency.
-3. **Gate kiểm soát**:
-   - Từ chối phân tích nếu có lỗi manifest, provenance không tương thích hoặc lỗi metric consistency.
+2. **Kiểm tra integrity & provenance**: Left-join từ `logical_tasks` sang kết quả hợp lệ theo `task_id`; kiểm tra duplicate, retry (`workflow_run_attempt`), conflict, incompatible, unexpected tasks, `excluded_results.jsonl` (phân biệt `superseded` với `conflict`/`incompatible`), metric consistency và đối chiếu đầy đủ 6 file artifact gốc (`coverage.json`, `summary.csv`, `diagnostic_results.csv`, `paired_comparisons.json`, `oversize_report.json`, `profiling_summary.csv`).
+3. **Gate kiểm soát (fail-closed)**:
+   - Từ chối phân tích nếu có lỗi manifest, lỗi đọc artifact, provenance không tương thích, lỗi metric consistency hoặc cross-validation mismatch.
    - Mặc định (`--require-complete` hoặc không truyền flag) từ chối nếu `coverage_complete=false`.
-   - Nếu truyền `--allow-incomplete`, cho phép chạy và gắn banner `PROVISIONAL REPORT` trong `evaluation.md` (`provisional=true`).
-4. **Tính toán 9 modules**: Độc lập theo từng tuning family (`concave`, `max_polygon`), tách riêng `oversize` khỏi bảng xếp hạng chất lượng.
-5. **Xuất output**: Ghi 13 bảng CSV vào `analysis_outputs/tables/`, biểu đồ PNG vào `analysis_outputs/figures/`, `evaluation.md` và `analysis_outputs/analysis_metadata.json`. Không ghi đè nếu không có `--overwrite`.
+   - Nếu truyền `--allow-incomplete`, chỉ cho phép thiếu kết quả (`missing_count > 0`) và gắn banner `PROVISIONAL REPORT` trong `evaluation.md` (`provisional=true`); **không** bao giờ bỏ qua lỗi integrity.
+4. **Tính toán 9 modules**: Độc lập theo từng tuning family (`concave`, `max_polygon`), tách riêng `oversize` khỏi bảng xếp hạng chất lượng. Trong complexity bins và parameter sensitivity, quality metrics dùng `common_valid` cohort còn reliability/runtime dùng toàn bộ execution cohort (`all_completed_in_slice`).
+5. **Xuất output nguyên tử (atomic staging)**: Ghi 13 bảng CSV vào `analysis_outputs/tables/`, biểu đồ PNG vào `analysis_outputs/figures/`, `evaluation.md` và `analysis_outputs/analysis_metadata.json` vào thư mục tạm trước, sau đó mới thay thế `analysis_outputs/` và `evaluation.md` (không để lại stale files khi `--overwrite --skip-figures` và không tạo báo cáo dở dang nếu gặp lỗi).
 
 ---
 
@@ -79,23 +79,24 @@ Chỉ các bản ghi `status == "ok"` và `valid is True` mới tham gia thống
 
 - **Raw features**: `piece_types`, `pieces_per_set`, `max_vertices`, `total_polygon_vertices`, `circle_count`, `n_area`, `set_area`, `fabric_area`.
 - **Proxy features (`is_proxy=True`)**: `set_to_fabric_area_ratio`, `total_pieces_at_area_bound`, `total_vertices_at_area_bound`, `circle_fraction`. Đây chỉ là proxy thực nghiệm, không phải độ phức tạp thuật toán lý thuyết.
-- **Binning**: Tính biên nhóm **một lần** trên tập input duy nhất của từng family để mọi configuration dùng chung biên nhất quán. Xử lý riêng trường hợp hằng số (`constant=...`), toàn bộ null (`skipped_all_null`), và phân bố lệch 0 (`circle_count`). Nhóm có ít hơn `--min-bin-samples` (mặc định 15) được gắn cờ `small_sample_warning=True`.
+- **Binning**: Tính biên nhóm **một lần** trên tập input duy nhất của từng family để mọi configuration dùng chung biên nhất quán. Hỗ trợ `--bins=1` (`single_bin`), fixed-bin underflow (`(-inf, low)`) / overflow (`(high, +inf)`), hằng số (`constant=...`), toàn bộ null (`skipped_all_null`), và phân bố lệch 0 (`circle_count`). Mỗi bin báo cáo cả `common_mean_packing_ratio` (trên common-valid cohort) và `mean_packing_ratio` (trên per-config valid). Nhóm có ít hơn `--min-bin-samples` (mặc định 15) ở unique/valid/common-valid/paired-valid được gắn cờ `small_sample_warning=True`.
+- **Confounding trong parameter sensitivity**: Tự động kiểm tra toàn bộ `effective_config.options`, `strategy` và `time_limit` giữa các configuration trong cùng family. Nếu có tham số khác ngoài `--parameter` cùng thay đổi, đánh dấu `is_confounded=True` và liệt kê `confounding_parameters` trong `parameter_sensitivity.csv`, `evaluation.md` và `analysis_metadata.json`.
 - **Spearman correlation**: Tính hệ số tương quan hạng Spearman giữa đặc trưng input và `delta_n` (candidate - baseline). Chỉ mang tính mô tả phi nhân quả.
 
 ---
 
 ## 7. Cách đọc 10 biểu đồ (`analysis_outputs/figures/`)
 
-1. `quality_by_configuration.png`: So sánh `total_n` trên common intersection theo family và configuration.
-2. `win_tie_loss.png`: Tỷ lệ Win / Tie / Loss (%) so với baseline trên pairwise intersection.
-3. `delta_n_distribution.png`: Phân phối `delta_n = n_candidate - n_baseline`.
-4. `packing_ratio_distribution.png`: Boxplot phân phối `packing_ratio` theo family và configuration.
-5. `quality_by_complexity.png`: `mean_packing_ratio` theo các nhóm proxy độ phức tạp (`total_pieces_at_area_bound`).
-6. `runtime_distribution.png`: Boxplot `solver_runtime_s` (thời gian CLI toàn phần) theo family và configuration.
-7. `runtime_by_cpu.png`: Trung vị `solver_runtime_s` theo từng CPU model (không chuẩn hóa tốc độ).
-8. `reliability_comparison.png`: Tỷ lệ fallback, supervisor timeout và invalid solution (% trên completed).
-9. `parameter_sensitivity.png`: Quan hệ giữa giá trị tham số hiệu lực và `total_n` trên common cohort.
-10. `oracle_comparison.png`: So sánh baseline, configuration cố định tốt nhất và cận trên oracle trên common cohort.
+1. `quality_by_configuration.png`: So sánh `total_n` trên common intersection theo từng tuning family và configuration (`common_cohort_summary.csv`).
+2. `win_tie_loss.png`: Tỷ lệ Win / Tie / Loss (%) so với baseline trên pairwise intersection (`paired_comparison.csv`).
+3. `delta_n_distribution.png`: Phân phối `delta_n = n_candidate - n_baseline` trên pairwise intersection (`delta_n_distribution.csv`).
+4. `packing_ratio_distribution.png`: Boxplot phân phối `packing_ratio` (`n / n_area`) trên toàn bộ nghiệm hợp lệ theo family và configuration.
+5. `quality_by_complexity.png`: `common_mean_packing_ratio` (trên **common-valid cohort** trong từng bin) theo các nhóm proxy độ phức tạp `total_pieces_at_area_bound` (`complexity_summary.csv`).
+6. `runtime_distribution.png`: Boxplot `solver_runtime_s` (thời gian CLI toàn phần trên mọi execution đo được) theo family và configuration.
+7. `runtime_by_cpu.png`: Trung bình cộng của các `median_runtime_s` theo nhóm `(family, config_id)` cho từng CPU model trên các tuning family (`hardware_summary.csv`; không phải pooled median runtime và không chuẩn hóa tốc độ).
+8. `reliability_comparison.png`: Tỷ lệ fallback, supervisor timeout và invalid solution (% trên `completed_tasks`, `reliability_summary.csv`; giá trị `null` không bị vẽ thành `0`).
+9. `parameter_sensitivity.png`: Quan hệ giữa giá trị tham số hiệu lực và `total_n` trên common cohort (`parameter_sensitivity.csv`); tự động chú thích `(CONFOUNDED: ...)` trên tiêu đề nếu có tham số khác cùng thay đổi.
+10. `oracle_comparison.png`: So sánh baseline, configuration cố định tốt nhất và cận trên oracle trên common cohort (`oracle_summary.csv`); trường hợp baseline `null` được ghi chú `N/A` (không thay bằng `0`), còn baseline có `total_n = 0` thực sự vẫn được vẽ cột tại `0`.
 
 ---
 
