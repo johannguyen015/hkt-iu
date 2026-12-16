@@ -23,6 +23,7 @@ TIER_ORDER = ["t0", "t1", "t2", "t3", "v2t0", "v2t1", "v2t2", "v2t3", "val", "te
 TIER_NAME = {"t0": "KH cũ T0", "t1": "KH cũ T1 (60 file)", "t2": "KH cũ T2", "t3": "KH cũ T3 (toàn train)",
              "v2t0": "KH mới T0 (1/5 train)", "v2t1": "KH mới T1 (1/4 train)", "v2t2": "KH mới T2 (1/3 train)",
              "v2t3": "KH mới T3 (toàn train)", "val": "Val", "test": "Test"}
+OLD_TIERS = ("t0", "t1", "t2", "t3")  # plan v1: left out of the report unless --old
 CONFIG_ROOT = Path(__file__).resolve().parents[2] / "configs" / "groups"
 DETAIL_TOP = 3  # configs (besides g25) with the full 5 x 6 tables
 
@@ -146,14 +147,19 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m tools.groups.report")
     ap.add_argument("--root", default="../ketqua_g25")
     ap.add_argument("--out", default=None, help="Markdown file (default: <root>/BAO_CAO.md)")
+    ap.add_argument("--old", action="store_true", help="also show the tiers of the old plan v1 (t0..t3)")
     args = ap.parse_args(argv)
     data = readAll(args.root)
+    if not args.old:
+        data = {g: kept for g, tiers in data.items()
+                if (kept := {t: c for t, c in tiers.items() if t not in OLD_TIERS})}
     out = Path(args.out) if args.out else Path(args.root) / "BAO_CAO.md"
     head = ["# Báo cáo kết quả dò g25 theo nhóm",
             "",
             f"Gom từ mọi file CSV / log dưới `{args.root}`. Δ = n/n_max trung bình của cấu hình trừ của g25 trên "
             "**cùng file**; hơn/kém = số file cấu hình hơn / kém g25. Dấu – = không có số liệu (log Kaggle cũ "
-            "không có WA và tỉ lệ vải). Số trên train chỉ để chọn; số chính thức là Val / Test."]
+            "không có WA và tỉ lệ vải). Số trên train chỉ để chọn; số chính thức là Val / Test."
+            + ("" if args.old else " Chỉ kế hoạch mới (v2); thêm `--old` để xem cả kế hoạch cũ.")]
     body = [groupSection(g, data[g]) if g in data else f"\n## {g}\n\nChưa có kết quả." for g in GROUPS]
     out.write_text("\n".join(head + body) + "\n", encoding="utf-8")
     print(f"{out}: " + ", ".join(f"{g} {sum(len(c) for t in data.get(g, {}).values() for c in t.values())} dòng"
