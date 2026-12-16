@@ -1,0 +1,80 @@
+# One round of the shared tag queue (called by group.yml, never on its own). Every machine runs
+# `tools.groups.tagqueue work` (home group first, then the group with the most files left) until max_hours or until
+# every group is done; results are tags, the local CSV is kept as an artifact too. Output `left` = 0 when the whole
+# queue is done, so group.yml starts no further round.
+name: Group g25 queue round
+
+on:
+  workflow_call:
+    inputs:
+      home: {type: string, required: true}
+      machines: {type: string, required: true}
+      slots: {type: string, required: true}
+      max_hours: {type: string, required: true}
+      last: {type: string, required: false, default: "v2t3"}
+      round: {type: string, required: true}
+    outputs:
+      left:
+        description: 0 when every group of the queue is done
+        value: ${{ jobs.count.outputs.left }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      slots: ${{ steps.make.outputs.slots }}
+    steps:
+      - id: make
+        env:
+          N: ${{ inputs.machines }}
+        run: echo "slots=$(python3 -c 'import json, os; print(json.dumps(list(range(int(os.environ["N"])))))')" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        slot: ${{ fromJSON(needs.plan.outputs.slots) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - name: Queue worker ${{ matrix.slot }}
+        env:
+          G25_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          slots="${{ inputs.slots }}"
+          if [ "$slots" = "auto" ]; then slots=$(( $(nproc) / 2 )); [ "$slots" -lt 1 ] && slots=1; fi  # 2 threads per test
+          echo "runner: $(nproc) vCPU, $slots tests at once"
+          code=0
+          uv run python -m tools.groups.tagqueue work --home "${{ inputs.home }}" --slots "$slots" \
+            --max-hours "${{ inputs.max_hours }}" --last "${{ inputs.last }}" --out out \
+            --host "gh_q${{ inputs.round }}_${{ matrix.slot }}" || code=$?
+          if [ "$code" -ne 0 ] && [ "$code" -ne 10 ]; then exit "$code"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g25-queue-r${{ inputs.round }}-${{ matrix.slot }}
+          path: out/
+          retention-days: 30
+          if-no-files-found: ignore
+
+  count:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    outputs:
+      left: ${{ steps.status.outputs.left }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - id: status
+        run: |
+          code=0
+          uv run python -m tools.groups.tagqueue status --last "${{ inputs.last }}" > status.txt || code=$?
+          cat status.txt
+          { echo '### Queue after round ${{ inputs.round }}'; echo '```'; cat status.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -eq 0 ]; then echo "left=0" >> "$GITHUB_OUTPUT"; else echo "left=1" >> "$GITHUB_OUTPUT"; fi

@@ -4,7 +4,10 @@
 #
 #   bash tools/groups/start.sh <group> <mode> [shard] [out dir]
 #     group  mixed | irregular | max_mixed | tangent
-#     mode   auto  = this machine does the whole group alone (plan v2): v2t0, pick winners, v2t1, ..., v2t3
+#     mode   queue = shared queue on git tags (tools/groups/tagqueue.py): run <group> (home) to the end of v2t3,
+#                    then help the group with the most files left; needs env G25_TOKEN (push tags). group "none" =
+#                    help only. env G25_LAST = last tier of the queue (default v2t3)
+#            auto  = this machine does the whole group alone (plan v2): v2t0, pick winners, v2t1, ..., v2t3
 #            v2t0 v2t1 v2t2 v2t3 val test = run this one tier only (sharded: several machines, each with its own shard)
 #            plan v2 tiers: v2t0 = 1/5 of train, v2t1 = 1/4, v2t2 = 1/3 (disjoint), v2t3 = all train
 #            t0 t1 t2 t3 = old plan v1 (t0 = 20 files, t1 = 60, t2 = 200); not used any more
@@ -43,11 +46,23 @@ extra=()
 parts=${shard%/*}
 host=${G25_HOST:-$(hostname)-s${parts//,/-}}  # one label per machine and shard
 extra+=(--host "$host")
-[ -n "${G25_REVERSE:-}" ] && [ "$mode" != "auto" ] && extra+=(--reverse)  # helper machine: from the end of the list
+[ -n "${G25_REVERSE:-}" ] && [ "$mode" != "auto" ] && [ "$mode" != "queue" ] && extra+=(--reverse)  # helper machine: from the end of the list
 mkdir -p "$out"
 echo "g25: group=$group mode=$mode shard=$shard slots=$slots cores=$cores out=$out commit=$(git rev-parse --short HEAD)"
 
-if [ "$mode" = "auto" ]; then
+if [ "$mode" = "queue" ]; then
+  home=$group; [ "$home" = "none" ] && home=""
+  [ -n "${G25_LAST:-}" ] && extra+=(--last "$G25_LAST")
+  [ -z "${G25_TOKEN:-}${GITHUB_TOKEN:-}" ] && echo "WARNING: no G25_TOKEN: this machine cannot claim work"
+  for attempt in $(seq 1 1000); do
+    uv run python -m tools.groups.tagqueue work --home "$home" --slots "$slots" --out "$out" "${extra[@]}" \
+      2>&1 | tee -a "$out/start_queue.log"
+    code=${PIPESTATUS[0]}
+    [ "$code" -eq 0 ] && break
+    [ "$code" -eq 10 ] && { echo "STOPPED BY TIME LIMIT WITH WORK LEFT: run the same command again"; exit 10; }
+    echo "queue worker stopped (code $code), restart in 30 s (attempt $attempt)"; sleep 30
+  done
+elif [ "$mode" = "auto" ]; then
   # whole group alone; restart the runner whenever it dies (the CSVs are the state)
   for attempt in $(seq 1 1000); do
     uv run python -m tools.groups.run_group auto --group "$group" --shard "$shard" --slots "$slots" --out "$out" "${extra[@]}" \

@@ -14,7 +14,7 @@ on:
       round: {type: string, required: true}
       prev_round: {type: string, required: true}
       reverse: {type: string, required: false, default: "false"}
-      ref: {type: string, required: false, default: ""}  # commit to run (auto mode: the one with the configs of this tier)
+      ref: {type: string, required: false, default: ""}  # commit to run (default: the one that started the run)
     outputs:
       left:
         description: Units left after this round (missing machine reports count as work left)

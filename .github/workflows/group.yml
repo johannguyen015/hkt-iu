@@ -1,20 +1,15 @@
-# g25 tuning of one group on GitHub Actions (tools/groups/run_group.py). No tags: results are artifacts. Runs from
-# ANY branch, two ways:
-#   1. push a change of configs/groups/actions_run.json on the branch (works even when main has no copy of this file):
-#        one tier:  {"group": "mixed", "tier": "v2t0", "machines": 39, "slots": "auto", "max_hours": 5.4, "reverse": false}
-#        auto:      {"group": "mixed", "tier": "auto", "from": "v2t0", "machines": 39, "slots": "auto", "max_hours": 5.4}
-#      auto = plan v2 unattended, like the GCP auto mode: v2t0 -> pick -> v2t1 -> pick -> v2t2 -> pick -> v2t3 -> pick.
-#      Between two tiers group-advance.yml runs `run_group advance` on every CSV of the tier and commits
-#      configs/groups/<group>/configs_<next>.json on the branch (so pull before you push). "from" = first tier
-#      (v2t0..v2t3), to go on after a stop. Each tier gets up to 2 rounds; a tier with work left after them stops the
-#      chain (no pick on half a tier). The last pick writes configs_val.json; val and test are run one tier at a time.
-#      reverse true (one tier only) = helper: every machine runs its files from the end of the list (another platform
-#      runs the same tier from the top; drop that platform's CSVs in configs/groups/<group>/done_<tier>/ to skip them)
-#   2. gh workflow run group.yml -R tuongvii2327/hkt-iu --ref <branch> -f group=mixed -f tier=t1
+# g25 tuning on GitHub Actions. Runs from ANY branch: push a change of configs/groups/actions_run.json.
+#   queue (plan v2, shared with every other platform through git tags, tools/groups/tagqueue.py):
+#        {"group": "mixed", "tier": "queue", "machines": 39, "slots": "auto", "max_hours": 5.4}
+#      each machine runs its home group ("group") to the end of v2t3, then helps the group with the most files left;
+#      up to 4 rounds of <= max_hours, a round starts while the queue still has work. Optional "last": "test" to run
+#      val and test through the queue too. Results are tags (collect: python -m tools.groups.tagqueue collect).
+#   one tier (val / test / old plan):
+#        {"group": "mixed", "tier": "val", "machines": 39, "slots": "auto", "max_hours": 5.4, "reverse": false}
+#      reverse true = helper: every machine runs its files from the end of the list. Up to 4 rounds; the last
+#      round's artifacts hold every CSV: gh run download <run id> -R tuongvii2327/hkt-iu -p "g25-mixed-val-*"
+#   or: gh workflow run group.yml -R tuongvii2327/hkt-iu --ref <branch> -f group=mixed -f tier=val
 #      (GitHub lists a dispatchable workflow only when the file is also on main.)
-# One tier: up to 4 rounds of <= max_hours one after another in the same run; a round starts only when the previous
-# one left work. The last round's artifacts of a tier hold every CSV of that tier:
-#   gh run download <run id> -R tuongvii2327/hkt-iu -p "g25-mixed-v2t0-*" -D results_g25/actions
 name: Group g25 tuning
 
 on:
@@ -27,7 +22,7 @@ on:
         description: mixed / irregular / max_mixed / tangent (empty = configs/groups/actions_run.json)
         default: ""
       tier:
-        description: v2t0..v2t3 / val / test / auto (empty = from the json)
+        description: v2t0..v2t3 / val / test / queue (empty = from the json)
         default: ""
       machines:
         description: Parallel jobs (= shards)
@@ -40,7 +35,7 @@ on:
         default: "5.4"
 
 permissions:
-  contents: write  # auto mode commits the configs picked between two tiers
+  contents: write  # queue mode pushes its lock / result tags
   actions: read
 
 jobs:
@@ -54,10 +49,7 @@ jobs:
       max_hours: ${{ steps.read.outputs.max_hours }}
       reverse: ${{ steps.read.outputs.reverse }}
       mode: ${{ steps.read.outputs.mode }}
-      s0: ${{ steps.read.outputs.s0 }}
-      s1: ${{ steps.read.outputs.s1 }}
-      s2: ${{ steps.read.outputs.s2 }}
-      s3: ${{ steps.read.outputs.s3 }}
+      last: ${{ steps.read.outputs.last }}
     steps:
       - uses: actions/checkout@v4
       - id: read
@@ -80,17 +72,14 @@ jobs:
                  "reverse": "true" if cfg.get("reverse") else "false"}
           assert out["group"] in ("mixed", "irregular", "max_mixed", "tangent"), out
           stages = ["v2t0", "v2t1", "v2t2", "v2t3"]
-          if out["tier"] == "auto":
-              start = str(cfg.get("from", "v2t0"))
-              assert start in stages and out["group"] != "tangent", (start, out)
-              out["mode"] = "auto"
+          out["last"] = str(cfg.get("last", "v2t3"))
+          if out["tier"] == "queue":
+              assert out["group"] in ("mixed", "irregular", "max_mixed"), out
+              out["mode"] = "queue"
               out["reverse"] = "false"
-              for k, tier in enumerate(stages):
-                  out[f"s{k}"] = "true" if k >= stages.index(start) else "false"
           else:
               assert out["tier"] in ("t0", "t1", "t2", "t3", *stages, "val", "test"), out
               out["mode"] = "single"
-              out.update({f"s{k}": "false" for k in range(4)})
           for key, value in out.items():
               print(f"{key}={value}")
           EOF
@@ -152,155 +141,51 @@ jobs:
       round: "4"
       prev_round: "3"
 
-  # ---- auto: plan v2 tiers chained, a pick (group-advance.yml) between two tiers -------------------------------
-  a0r1:
-    needs: [setup]
-    if: ${{ !cancelled() && needs.setup.outputs.s0 == 'true' }}
-    uses: ./.github/workflows/group-round.yml
+  # ---- queue: rounds of the shared tag queue -------------------------------------------------------------------
+  q1:
+    needs: setup
+    if: needs.setup.outputs.mode == 'queue'
+    uses: ./.github/workflows/group-queue.yml
     with:
-      group: ${{ needs.setup.outputs.group }}
+      home: ${{ needs.setup.outputs.group }}
       machines: ${{ needs.setup.outputs.machines }}
       slots: ${{ needs.setup.outputs.slots }}
       max_hours: ${{ needs.setup.outputs.max_hours }}
-      reverse: "false"
-      tier: v2t0
+      last: ${{ needs.setup.outputs.last }}
       round: "1"
-      prev_round: "0"
-      ref: ${{ github.sha }}
 
-  a0r2:
-    needs: [setup, a0r1]
-    if: ${{ !cancelled() && needs.setup.outputs.s0 == 'true' && needs.a0r1.result != 'skipped' && needs.a0r1.outputs.left != '0' }}
-    uses: ./.github/workflows/group-round.yml
+  q2:
+    needs: [setup, q1]
+    if: ${{ !cancelled() && needs.setup.outputs.mode == 'queue' && needs.q1.outputs.left != '0' }}
+    uses: ./.github/workflows/group-queue.yml
     with:
-      group: ${{ needs.setup.outputs.group }}
+      home: ${{ needs.setup.outputs.group }}
       machines: ${{ needs.setup.outputs.machines }}
       slots: ${{ needs.setup.outputs.slots }}
       max_hours: ${{ needs.setup.outputs.max_hours }}
-      reverse: "false"
-      tier: v2t0
+      last: ${{ needs.setup.outputs.last }}
       round: "2"
-      prev_round: "1"
-      ref: ${{ github.sha }}
 
-  a0adv:
-    needs: [setup, a0r1, a0r2]
-    if: ${{ !cancelled() && needs.setup.outputs.s0 == 'true' && needs.a0r1.result != 'skipped' && (needs.a0r1.outputs.left == '0' || needs.a0r2.outputs.left == '0') }}
-    uses: ./.github/workflows/group-advance.yml
+  q3:
+    needs: [setup, q2]
+    if: ${{ !cancelled() && needs.setup.outputs.mode == 'queue' && needs.q2.outputs.left != '0' }}
+    uses: ./.github/workflows/group-queue.yml
     with:
-      group: ${{ needs.setup.outputs.group }}
-      tier: v2t0
-
-  a1r1:
-    needs: [setup, a0adv]
-    if: ${{ !cancelled() && needs.setup.outputs.s1 == 'true' && (needs.setup.outputs.s0 != 'true' || needs.a0adv.result == 'success') }}
-    uses: ./.github/workflows/group-round.yml
-    with:
-      group: ${{ needs.setup.outputs.group }}
+      home: ${{ needs.setup.outputs.group }}
       machines: ${{ needs.setup.outputs.machines }}
       slots: ${{ needs.setup.outputs.slots }}
       max_hours: ${{ needs.setup.outputs.max_hours }}
-      reverse: "false"
-      tier: v2t1
-      round: "1"
-      prev_round: "0"
-      ref: ${{ needs.a0adv.outputs.sha || github.sha }}
+      last: ${{ needs.setup.outputs.last }}
+      round: "3"
 
-  a1r2:
-    needs: [setup, a0adv, a1r1]
-    if: ${{ !cancelled() && needs.setup.outputs.s1 == 'true' && needs.a1r1.result != 'skipped' && needs.a1r1.outputs.left != '0' }}
-    uses: ./.github/workflows/group-round.yml
+  q4:
+    needs: [setup, q3]
+    if: ${{ !cancelled() && needs.setup.outputs.mode == 'queue' && needs.q3.outputs.left != '0' }}
+    uses: ./.github/workflows/group-queue.yml
     with:
-      group: ${{ needs.setup.outputs.group }}
+      home: ${{ needs.setup.outputs.group }}
       machines: ${{ needs.setup.outputs.machines }}
       slots: ${{ needs.setup.outputs.slots }}
       max_hours: ${{ needs.setup.outputs.max_hours }}
-      reverse: "false"
-      tier: v2t1
-      round: "2"
-      prev_round: "1"
-      ref: ${{ needs.a0adv.outputs.sha || github.sha }}
-
-  a1adv:
-    needs: [setup, a1r1, a1r2]
-    if: ${{ !cancelled() && needs.setup.outputs.s1 == 'true' && needs.a1r1.result != 'skipped' && (needs.a1r1.outputs.left == '0' || needs.a1r2.outputs.left == '0') }}
-    uses: ./.github/workflows/group-advance.yml
-    with:
-      group: ${{ needs.setup.outputs.group }}
-      tier: v2t1
-
-  a2r1:
-    needs: [setup, a1adv]
-    if: ${{ !cancelled() && needs.setup.outputs.s2 == 'true' && (needs.setup.outputs.s1 != 'true' || needs.a1adv.result == 'success') }}
-    uses: ./.github/workflows/group-round.yml
-    with:
-      group: ${{ needs.setup.outputs.group }}
-      machines: ${{ needs.setup.outputs.machines }}
-      slots: ${{ needs.setup.outputs.slots }}
-      max_hours: ${{ needs.setup.outputs.max_hours }}
-      reverse: "false"
-      tier: v2t2
-      round: "1"
-      prev_round: "0"
-      ref: ${{ needs.a1adv.outputs.sha || github.sha }}
-
-  a2r2:
-    needs: [setup, a1adv, a2r1]
-    if: ${{ !cancelled() && needs.setup.outputs.s2 == 'true' && needs.a2r1.result != 'skipped' && needs.a2r1.outputs.left != '0' }}
-    uses: ./.github/workflows/group-round.yml
-    with:
-      group: ${{ needs.setup.outputs.group }}
-      machines: ${{ needs.setup.outputs.machines }}
-      slots: ${{ needs.setup.outputs.slots }}
-      max_hours: ${{ needs.setup.outputs.max_hours }}
-      reverse: "false"
-      tier: v2t2
-      round: "2"
-      prev_round: "1"
-      ref: ${{ needs.a1adv.outputs.sha || github.sha }}
-
-  a2adv:
-    needs: [setup, a2r1, a2r2]
-    if: ${{ !cancelled() && needs.setup.outputs.s2 == 'true' && needs.a2r1.result != 'skipped' && (needs.a2r1.outputs.left == '0' || needs.a2r2.outputs.left == '0') }}
-    uses: ./.github/workflows/group-advance.yml
-    with:
-      group: ${{ needs.setup.outputs.group }}
-      tier: v2t2
-
-  a3r1:
-    needs: [setup, a2adv]
-    if: ${{ !cancelled() && needs.setup.outputs.s3 == 'true' && (needs.setup.outputs.s2 != 'true' || needs.a2adv.result == 'success') }}
-    uses: ./.github/workflows/group-round.yml
-    with:
-      group: ${{ needs.setup.outputs.group }}
-      machines: ${{ needs.setup.outputs.machines }}
-      slots: ${{ needs.setup.outputs.slots }}
-      max_hours: ${{ needs.setup.outputs.max_hours }}
-      reverse: "false"
-      tier: v2t3
-      round: "1"
-      prev_round: "0"
-      ref: ${{ needs.a2adv.outputs.sha || github.sha }}
-
-  a3r2:
-    needs: [setup, a2adv, a3r1]
-    if: ${{ !cancelled() && needs.setup.outputs.s3 == 'true' && needs.a3r1.result != 'skipped' && needs.a3r1.outputs.left != '0' }}
-    uses: ./.github/workflows/group-round.yml
-    with:
-      group: ${{ needs.setup.outputs.group }}
-      machines: ${{ needs.setup.outputs.machines }}
-      slots: ${{ needs.setup.outputs.slots }}
-      max_hours: ${{ needs.setup.outputs.max_hours }}
-      reverse: "false"
-      tier: v2t3
-      round: "2"
-      prev_round: "1"
-      ref: ${{ needs.a2adv.outputs.sha || github.sha }}
-
-  a3adv:
-    needs: [setup, a3r1, a3r2]
-    if: ${{ !cancelled() && needs.setup.outputs.s3 == 'true' && needs.a3r1.result != 'skipped' && (needs.a3r1.outputs.left == '0' || needs.a3r2.outputs.left == '0') }}
-    uses: ./.github/workflows/group-advance.yml
-    with:
-      group: ${{ needs.setup.outputs.group }}
-      tier: v2t3
+      last: ${{ needs.setup.outputs.last }}
+      round: "4"
