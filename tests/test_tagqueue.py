@@ -82,6 +82,8 @@ def test_two_machines_run_every_group_through_two_tiers(remote, monkeypatch, tmp
     monkeypatch.setattr(tq, "REFRESH_S", 0.0)
     import threading
     codes = {}
+    assert tq.main(["status", "--last", "v2t1"]) == 0  # a person runs it: never a red error code
+    assert tq.main(["status", "--last", "v2t1", "--exit-code"]) == tq.EXIT_MORE  # workflows: work left
 
     def machine(home, name):
         codes[name] = tq.main(["work", "--home", home, "--slots", "2", "--last", "v2t1", "--time", "1",
@@ -103,7 +105,7 @@ def test_two_machines_run_every_group_through_two_tiers(remote, monkeypatch, tmp
         assert [c["id"] for c in picked] == [f"{g}-g25", f"{g}-x"]  # y lost to g25 on every file
         rows = q.doneRows(g, "v2t1", board)
         assert len(rows) == 3 * 2 and set(rows[0]) == set(CSV_FIELDS)
-    assert tq.main(["status", "--last", "v2t1"]) == 0
+    assert tq.main(["status", "--last", "v2t1", "--exit-code"]) == 0
     assert tq.main(["collect", "--out", str(tmp_path / "collected")]) == 0
     assert (tmp_path / "collected" / "mixed" / "queue_mixed_v2t1.csv").exists()
 

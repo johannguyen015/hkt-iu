@@ -458,7 +458,7 @@ def runStatus(args):
         left += v["remaining"]
         print(f"{group:10s} " + " | ".join(cells) + f" | files left {v['remaining']}")
     print(f"files left in all groups: {left}")
-    return EXIT_DONE if left == 0 else EXIT_MORE
+    return EXIT_MORE if args.exit_code and left else EXIT_DONE
 
 
 def readMachines():
@@ -636,8 +636,9 @@ def main(argv=None):
     p.add_argument("--out", default="results_queue", help="local copy of every row (CSV)")
     p.add_argument("--host", default=None)
     p.add_argument("--keep-awake", action="store_true", help="Windows: no sleep while running")
-    p = sub.add_parser("status", help="files done per group and tier; exit 10 while work is left")
+    p = sub.add_parser("status", help="files done per group and tier")
     p.add_argument("--last", default="v2t3", choices=ALL_TIERS)
+    p.add_argument("--exit-code", action="store_true", help="exit 10 while work is left (for scripts / workflows)")
     p = sub.add_parser("machines", help="machines alive, processes running (1 process = 2 threads), per platform")
     p.add_argument("--all", action="store_true", help="also machines stopped or lost more than 1 h ago")
     p = sub.add_parser("collect", help="write every result of the queue as CSVs (for report / merge_group)")

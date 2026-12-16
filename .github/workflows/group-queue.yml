@@ -74,7 +74,7 @@ jobs:
       - id: status
         run: |
           code=0
-          uv run python -m tools.groups.tagqueue status --last "${{ inputs.last }}" > status.txt || code=$?
+          uv run python -m tools.groups.tagqueue status --exit-code --last "${{ inputs.last }}" > status.txt || code=$?
           cat status.txt
           { echo '### Queue after round ${{ inputs.round }}'; echo '```'; cat status.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           if [ "$code" -eq 0 ]; then echo "left=0" >> "$GITHUB_OUTPUT"; else echo "left=1" >> "$GITHUB_OUTPUT"; fi
