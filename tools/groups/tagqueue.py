@@ -556,7 +556,7 @@ def guessPlatform(host):
 
 
 PLATFORM_ORDER = ("actions", "gcp", "kaggle", "colab", "codespace", "local", "?")
-VIEW_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3")
+VIEW_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test")  # val + test run in the queue too (16/12)
 
 
 def _natural(host):
@@ -860,7 +860,7 @@ def main(argv=None):
     p.add_argument("--host", default=None)
     p.add_argument("--keep-awake", action="store_true", help="Windows: no sleep while running")
     p = sub.add_parser("status", help="files done per group and tier")
-    p.add_argument("--last", default="v2t3", choices=ALL_TIERS)
+    p.add_argument("--last", default="test", choices=ALL_TIERS, help="last tier shown (workflows pass their own)")
     p.add_argument("--exit-code", action="store_true", help="exit 10 while work is left (for scripts / workflows)")
     sub.add_parser("group", help="per group: stage, files done, machines on it now, files done per tier")
     p = sub.add_parser("machines", help="every machine: state, files running now, files done before")
