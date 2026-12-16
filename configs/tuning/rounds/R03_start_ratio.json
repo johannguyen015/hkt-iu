@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "round_id": "R03_start_ratio",
+  "seed": 0,
+  "configs": [
+    {
+      "id": "G25",
+      "overrides": {},
+      "families": [
+        "concave",
+        "max_polygon",
+        "oversize"
+      ]
+    },
+    {
+      "id": "S60",
+      "overrides": {
+        "start_ratio": 0.6
+      },
+      "families": [
+        "concave",
+        "max_polygon"
+      ]
+    },
+    {
+      "id": "S65",
+      "overrides": {
+        "start_ratio": 0.65
+      },
+      "families": [
+        "concave",
+        "max_polygon"
+      ]
+    },
+    {
+      "id": "S70",
+      "overrides": {
+        "start_ratio": 0.7
+      },
+      "families": [
+        "concave",
+        "max_polygon"
+      ]
+    },
+    {
+      "id": "S75",
+      "overrides": {
+        "start_ratio": 0.75
+      },
+      "families": [
+        "concave",
+        "max_polygon"
+      ]
+    }
+  ]
+}
