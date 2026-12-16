@@ -176,3 +176,36 @@ def test_machines_without_heartbeat_are_counted_from_claims(remote, monkeypatch)
     assert totals["by_platform"]["actions"]["processes"] == 2
     assert [tq.guessPlatform(h) for h in ("kag-w3", "colab-n1", "cs2", "gcp", "my-pc")] == [
         "kaggle", "colab", "codespace", "gcp", "?"]
+
+
+def test_restart_takes_own_claims_back_and_reuses_local_rows(remote, monkeypatch, tmp_path):
+    """A machine killed mid-file and started again under the same name: no wait for the stale delay, and only the
+    configs missing from its local CSV run again."""
+    import json
+
+    from tools.groups.common import appendRow
+    _plan(monkeypatch, files_per_tier=1)
+    runs = []
+
+    def counting(input_path, options, time_limit, threads, host):
+        runs.append((str(input_path), options.get("tries")))
+        return _fake_run(input_path, options, time_limit, threads, host)
+
+    monkeypatch.setattr(tq, "runOne", counting)
+    monkeypatch.setattr(tq, "WAIT_S", 0.05)
+    # the dead run of "gcp": it claimed the max_mixed file and finished 2 of its 3 configs
+    tq.pushRef("gqt/max_mixed/v2t0/c/max_mixed0f0/a0", json.dumps({"host": "gcp", "slot": 0, "time": 1}))
+    out = tmp_path / "o"
+    csv_path = out / f"queue_gcp_e{tq.ENGINE_VERSION}_s{tq.STRATEGY_VERSION}.csv"
+    for cid, n in (("max_mixed-g25", 5), ("max_mixed-x", 6)):
+        appendRow(csv_path, {"group": "max_mixed", "tier": "v2t0", "config_id": cid, "file": "train/max_mixed0f0.json",
+                             "n": n, "n_max": 10, "area_ratio": 0.3, "WA": 1.0, "valid": True, "time_s": 1,
+                             "threads": 2, "host": "gcp", "git_commit": "x", "strategy": tq.STRATEGY,
+                             "strategy_version": tq.STRATEGY_VERSION, "engine_version": tq.ENGINE_VERSION})
+    assert tq.main(["work", "--home", "max_mixed", "--slots", "1", "--last", "v2t0", "--time", "1",
+                    "--out", str(out), "--host", "gcp"]) == 0
+    mm = [r for r in runs if "max_mixed" in r[0]]
+    assert [(r[0].replace("\\", "/").endswith("train/max_mixed0f0.json"), r[1]) for r in mm] == [(True, 5)]  # only y
+    assert "gqt/max_mixed/v2t0/c/max_mixed0f0/a1" in tq.listRefs()
+    rows = tq.Queue(["v2t0"]).doneRows("max_mixed", "v2t0", tq.Queue(["v2t0"]).board(fresh=True))
+    assert sorted(r["config_id"] for r in rows) == ["max_mixed-g25", "max_mixed-x", "max_mixed-y"]

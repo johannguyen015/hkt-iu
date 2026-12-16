@@ -17,6 +17,8 @@ then on the group with the most files still to run (files not done in its curren
 waits when nothing can be claimed right now (tail of a tier, pick not written yet). A claim this machine has seen
 for longer than configs x time x 1.25 + 10 min with no result is from a dead machine and is taken again (attempt
 k + 1). The lock is the name without any time in it, so two machines can never both win the same attempt.
+A machine that starts again under the same host name takes its own claims back at once (the old process is dead),
+and reuses the rows of its local CSV for the configs it had already run on a file (same engine / strategy codes).
 
     uv run python -m tools.groups.tagqueue work --home mixed --slots 2 --out results_q [--max-hours 5.4] [--last v2t3]
     uv run python -m tools.groups.tagqueue status
@@ -244,6 +246,13 @@ class Queue:
         blobs = readBlobs(f"{prefix()}/{group}/{tier}/d/*", shas)
         return [row for sha in shas for row in json.loads(blobs[sha])["rows"]]
 
+    def seedClaims(self, claims, host):
+        """Age the open claims from their real claim time; the claims of `host` itself are stale at once (a machine
+        that starts again under its old name: the process that made them is gone)."""
+        for c in claims:
+            key = (c["group"], c["tier"], c["file"], c["attempt"])
+            self.seen[key] = float("-inf") if c["host"] == host else min(self.seen.get(key, c["time"]), c["time"])
+
     def staleSeconds(self, n_configs):
         return n_configs * self.time_limit * 1.25 + STALE_MARGIN_S
 
@@ -353,6 +362,17 @@ def runWork(args):
     platform_name = detectPlatform()
     beat_name = f"{prefix()}/_m/{host}"
     finished = threading.Event()
+    reuse = readOwnRows(csv_path)
+    try:
+        board0 = queue.board(fresh=True)
+        claims = readActiveClaims(board0)
+        queue.seedClaims(claims, host)
+        mine = sum(1 for c in claims if c["host"] == host)
+        if mine or reuse:
+            print(f"queue: {mine} files still claimed by {host} (taken back now), {len(reuse)} rows in the local CSV "
+                  f"can be reused", flush=True)
+    except (RuntimeError, OSError) as exc:
+        print(f"queue: cannot read the open claims ({exc}); stale claims are found after the usual delay", flush=True)
 
     def beat(state):
         with print_lock:
@@ -397,6 +417,10 @@ def runWork(args):
                 beat("working")  # show up at once, not only after 5 min
             rows = []
             for config in configs:
+                old = reuse.get((group, tier, config["id"], name))
+                if old is not None:
+                    rows.append(old)
+                    continue
                 result = runOne(groupDir(group) / name, config["options"], args.time, args.threads, host)
                 row = {"group": group, "tier": tier, "config_id": config["id"], "file": name,
                        **{k: result[k] for k in ("n", "n_max", "area_ratio", "WA", "valid", "time_s", "threads",
@@ -438,6 +462,20 @@ def runWork(args):
         return EXIT_MORE
     print("queue: every group is done", flush=True)
     return EXIT_DONE
+
+
+def readOwnRows(csv_path):
+    """{(group, tier, config_id, file): row} of this machine's local CSV with the current engine / strategy codes."""
+    path = Path(csv_path)
+    if not path.exists():
+        return {}
+    out = {}
+    with open(path, newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            if (str(row.get("engine_version")) == str(ENGINE_VERSION)
+                    and str(row.get("strategy_version")) == str(STRATEGY_VERSION) and row.get("n") not in (None, "")):
+                out[(row["group"], row["tier"], row["config_id"], row["file"])] = row
+    return out
 
 
 def runStatus(args):
@@ -492,17 +530,17 @@ def readActiveClaims(board):
             continue
         name = f"{prefix()}/{group}/{tier}/c/{stem}/a{max(tries)}"
         if name in board.refs:
-            active.setdefault((group, tier), []).append((stem, board.refs[name]))
+            active.setdefault((group, tier), []).append((stem, board.refs[name], max(tries)))
     out = []
     for (group, tier), items in active.items():
-        blobs = readBlobs(f"{prefix()}/{group}/{tier}/c/*", sorted({sha for _, sha in items}))
-        for stem, sha in items:
+        blobs = readBlobs(f"{prefix()}/{group}/{tier}/c/*", sorted({sha for _, sha, _ in items}))
+        for stem, sha, attempt in items:
             try:
                 info = json.loads(blobs[sha])
             except (KeyError, ValueError):
                 info = {}
             out.append({"host": info.get("host", "?"), "slot": info.get("slot"), "time": info.get("time", 0),
-                        "group": group, "tier": tier, "file": stem})
+                        "group": group, "tier": tier, "file": stem, "attempt": attempt})
     return out
 
 
