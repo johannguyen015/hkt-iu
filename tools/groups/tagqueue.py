@@ -7,6 +7,8 @@ lock; they are read with `git ls-remote` / `git fetch` (no REST API, no API rate
     <P>/<group>/<tier>/c/<file stem>/a<k>               claim, attempt k (blob: host, slot, time)
     <P>/<group>/<tier>/d/<file stem>                    result (blob: {"host", "rows": [CSV rows]})
     <P>/<group>/<tier>/p                                configs of the tier (every tier after the first)
+    <P>/_m/<host>                                       heartbeat of a machine, moved (force push) every 5 min
+                                                        (blob: platform, home, slots, files running now, time)
 <P> = env G25_QUEUE_PREFIX (default "gq"). The configs of a tier are picked by the first machine that sees the
 previous tier complete, with run_group's rule (pickTop, V2_KEEP); every machine then reads the same tag.
 
@@ -18,6 +20,7 @@ k + 1). The lock is the name without any time in it, so two machines can never b
 
     uv run python -m tools.groups.tagqueue work --home mixed --slots 2 --out results_q [--max-hours 5.4] [--last v2t3]
     uv run python -m tools.groups.tagqueue status
+    uv run python -m tools.groups.tagqueue machines      (machines alive, processes running; 1 process = 2 threads)
     uv run python -m tools.groups.tagqueue collect --out ..\\ketqua_g25\\v2\\queue
 Pushing needs env G25_TOKEN (or GITHUB_TOKEN) with contents write on the repo; reading needs nothing.
 """
@@ -56,6 +59,8 @@ ALL_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test")
 REFRESH_S = 20.0  # a machine reads the tag list at most this often (shared by its slots)
 WAIT_S = 60.0  # nothing to claim right now: look again after this
 STALE_MARGIN_S = 600.0
+HEARTBEAT_S = 300.0  # a working machine moves its heartbeat tag this often
+LOST_S = 3 * HEARTBEAT_S + 120  # no heartbeat for this long: the machine is gone (killed, session over)
 EXIT_DONE, EXIT_MORE = 0, 10
 
 
@@ -98,6 +103,41 @@ def pushRef(name, content, tries=6):
         print(f"push {name} failed (try {attempt + 1}): {err.strip()[-300:]}", flush=True)
         time.sleep(10 * (attempt + 1))
     raise RuntimeError(f"cannot push {name}")
+
+
+def moveRef(name, content):
+    """Point tag `name` to a blob of `content`, replacing it if it exists (heartbeats). Never raises."""
+    try:
+        blob = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=ROOT, input=content.encode("utf-8"),
+                              capture_output=True, check=True).stdout.decode().strip()
+        r = git(["push", "--quiet", "--force", remoteUrl(), f"{blob}:refs/tags/{name}"])
+        if r.returncode != 0:
+            print(f"heartbeat push failed: {_clean(r.stderr).strip()[-200:]}", flush=True)
+        return r.returncode == 0
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"heartbeat push failed: {exc}", flush=True)
+        return False
+
+
+def detectPlatform():
+    """actions / kaggle / colab / codespace / gcp / local (env G25_PLATFORM overrides)."""
+    env = os.environ
+    if env.get("G25_PLATFORM"):
+        return env["G25_PLATFORM"]
+    if env.get("GITHUB_ACTIONS"):
+        return "actions"
+    if env.get("KAGGLE_KERNEL_RUN_TYPE") or Path("/kaggle").is_dir():
+        return "kaggle"
+    if env.get("COLAB_RELEASE_TAG") or Path("/content/sample_data").is_dir():
+        return "colab"
+    if env.get("CODESPACES"):
+        return "codespace"
+    try:
+        if "Google" in Path("/sys/class/dmi/id/product_name").read_text():
+            return "gcp"
+    except OSError:
+        pass
+    return "local"
 
 
 def listRefs(tries=30):
@@ -308,6 +348,23 @@ def runWork(args):
     print_lock = threading.Lock()
     stopped = {"by_time": False}
     count = {"files": 0}
+    busy = {}  # slot -> running file {"group", "tier", "file", "since"}
+    started = int(time.time())
+    platform_name = detectPlatform()
+    beat_name = f"{prefix()}/_m/{host}"
+    finished = threading.Event()
+
+    def beat(state):
+        with print_lock:
+            running = [dict(v, slot=j) for j, v in sorted(busy.items())]
+        moveRef(beat_name, json.dumps({
+            "host": host, "platform": platform_name, "home": args.home, "slots": args.slots,
+            "threads": args.threads, "cpus": os.cpu_count(), "running": running, "files_done": count["files"],
+            "state": state, "started": started, "time": int(time.time())}))
+
+    def beating():
+        while not finished.wait(HEARTBEAT_S):
+            beat("working")
 
     def slot(j):
         rng = random.Random(f"{host}-{j}-{time.time()}")
@@ -334,6 +391,10 @@ def runWork(args):
                 queue.board(fresh=True)
                 continue
             name = queue.files(group, tier)[stem]
+            with print_lock:
+                busy[j] = {"group": group, "tier": tier, "file": stem, "since": int(time.time())}
+            if count["files"] == 0 and len(busy) == 1:
+                beat("working")  # show up at once, not only after 5 min
             rows = []
             for config in configs:
                 result = runOne(groupDir(group) / name, config["options"], args.time, args.threads, host)
@@ -348,6 +409,7 @@ def runWork(args):
                     print("CSV|" + "|".join(str(row.get(k, "")) for k in CSV_FIELDS), flush=True)
             created = pushRef(f"{prefix()}/{group}/{tier}/d/{stem}", json.dumps({"host": host, "rows": rows}))
             with print_lock:
+                busy.pop(j, None)
                 count["files"] += 1
                 best = max(rows, key=lambda r: (int(r["n"]), -float(r["time_s"])))
                 print(f"[{count['files']}] {group} {tier} {stem} a{attempt}: {len(rows)} configs, best n={best['n']}/"
@@ -358,12 +420,17 @@ def runWork(args):
     threads = [threading.Thread(target=slot, args=(j,), daemon=True) for j in range(args.slots)]
     if args.keep_awake:
         rg.keepAwake(True)
+    beat("working")
+    threading.Thread(target=beating, daemon=True).start()
     try:
         for t in threads:
             t.start()
         for t in threads:
             t.join()
     finally:
+        finished.set()
+        beat("stopped (time limit)" if stopped["by_time"] else "stopped (queue done)"
+             if not any(t.is_alive() for t in threads) else "stopped")
         if args.keep_awake:
             rg.keepAwake(False)
     if stopped["by_time"]:
@@ -392,6 +459,89 @@ def runStatus(args):
         print(f"{group:10s} " + " | ".join(cells) + f" | files left {v['remaining']}")
     print(f"files left in all groups: {left}")
     return EXIT_DONE if left == 0 else EXIT_MORE
+
+
+def readMachines():
+    """Heartbeats of every machine that ever worked on the queue."""
+    local = f"refs/{prefix()}f/_m"
+    r = git(["fetch", "--quiet", "--prune", "--no-tags", remoteUrl(), f"+refs/tags/{prefix()}/_m/*:{local}/*"])
+    if r.returncode != 0:
+        raise RuntimeError(f"cannot fetch the heartbeats: {_clean(r.stderr).strip()[-300:]}")
+    shas = git(["for-each-ref", "--format=%(objectname)", local]).stdout.split()
+    if not shas:
+        return []
+    r = subprocess.run(["git", "cat-file", "--batch"], cwd=ROOT, input=("\n".join(shas) + "\n").encode(),
+                       capture_output=True, check=False)
+    out, data, pos = [], r.stdout, 0
+    while pos < len(data):
+        end = data.index(b"\n", pos)
+        size = int(data[pos:end].decode().split(" ")[2])
+        try:
+            out.append(json.loads(data[end + 1:end + 1 + size].decode("utf-8")))
+        except ValueError:
+            pass
+        pos = end + 1 + size + 1
+    return out
+
+
+def summarizeMachines(beats, now=None):
+    """(rows, totals): one row per machine with its state; totals over the machines alive."""
+    now = now if now is not None else time.time()
+    rows = []
+    for b in beats:
+        age = now - b.get("time", 0)
+        state = b.get("state", "working")
+        if state.startswith("stopped"):
+            alive = False
+        elif age > LOST_S:
+            alive, state = False, "lost (no heartbeat)"
+        else:
+            alive = True
+            state = "running" if b.get("running") else "waiting"
+        rows.append({**b, "age": age, "alive": alive, "state": state, "n_running": len(b.get("running", []))})
+    rows.sort(key=lambda r: (not r["alive"], r.get("platform", ""), r.get("host", "")))
+    live = [r for r in rows if r["alive"]]
+    totals = {"machines": len(live), "slots": sum(r.get("slots", 0) for r in live),
+              "processes": sum(r["n_running"] for r in live),
+              "threads": sum(r["n_running"] * r.get("threads", 2) for r in live),
+              "by_platform": {}, "by_group": {}}
+    for r in live:
+        p = totals["by_platform"].setdefault(r.get("platform", "?"), {"machines": 0, "slots": 0, "processes": 0})
+        p["machines"] += 1
+        p["slots"] += r.get("slots", 0)
+        p["processes"] += r["n_running"]
+        for run in r.get("running", []):
+            totals["by_group"][run["group"]] = totals["by_group"].get(run["group"], 0) + 1
+    return rows, totals
+
+
+def _ago(seconds):
+    seconds = max(0, int(seconds))
+    return f"{seconds // 3600}h{seconds % 3600 // 60:02d}" if seconds >= 3600 else f"{seconds // 60}m{seconds % 60:02d}"
+
+
+def runMachines(args):
+    rows, totals = summarizeMachines(readMachines())
+    now = time.time()
+    shown = rows if args.all else [r for r in rows if r["alive"] or r["age"] < 3600]
+    print(f"{'host':24s} {'platform':10s} {'home':10s} {'state':22s} {'proc':>4s} {'slots':>5s} {'done':>5s} "
+          f"{'seen':>6s}  files running now")
+    for r in shown:
+        files = ", ".join(f"{x['group']}/{x['tier']}/{x['file'][:8]} {_ago(now - x['since'])}"
+                          for x in r.get("running", [])) if r["alive"] else ""
+        print(f"{r.get('host', '?')[:24]:24s} {r.get('platform', '?'):10s} {(r.get('home') or '-'):10s} "
+              f"{r['state'][:22]:22s} {r['n_running'] if r['alive'] else 0:4d} {r.get('slots', 0):5d} "
+              f"{r.get('files_done', 0):5d} {_ago(r['age']):>6s}  {files}")
+    hidden = len(rows) - len(shown)
+    print()
+    for name, p in sorted(totals["by_platform"].items()):
+        print(f"  {name:10s} {p['machines']:3d} machines, {p['processes']:4d} / {p['slots']:4d} processes running")
+    groups = ", ".join(f"{g} {n}" for g, n in sorted(totals["by_group"].items())) or "-"
+    print(f"TOTAL: {totals['machines']} machines alive, {totals['processes']} processes running "
+          f"({totals['threads']} threads) of {totals['slots']} slots; processes per group: {groups}")
+    if hidden:
+        print(f"({hidden} machines stopped or lost more than 1 h ago not shown; --all shows them)")
+    return EXIT_DONE
 
 
 def runCollect(args):
@@ -427,10 +577,12 @@ def main(argv=None):
     p.add_argument("--keep-awake", action="store_true", help="Windows: no sleep while running")
     p = sub.add_parser("status", help="files done per group and tier; exit 10 while work is left")
     p.add_argument("--last", default="v2t3", choices=ALL_TIERS)
+    p = sub.add_parser("machines", help="machines alive, processes running (1 process = 2 threads), per platform")
+    p.add_argument("--all", action="store_true", help="also machines stopped or lost more than 1 h ago")
     p = sub.add_parser("collect", help="write every result of the queue as CSVs (for report / merge_group)")
     p.add_argument("--out", required=True)
     args = parser.parse_args(argv)
-    return {"work": runWork, "status": runStatus, "collect": runCollect}[args.command](args)
+    return {"work": runWork, "status": runStatus, "machines": runMachines, "collect": runCollect}[args.command](args)
 
 
 if __name__ == "__main__":

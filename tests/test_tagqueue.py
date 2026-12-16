@@ -124,3 +124,33 @@ def test_slots_never_run_the_same_file_twice(remote, monkeypatch, tmp_path):
                     "--out", str(tmp_path / "o"), "--host", "m"]) == 0
     assert len(runs) == 3 * len(tq.QUEUE_GROUPS)  # 3 configs x 1 file per group, each run once
     assert sum(len(f) for (g, t), f in files.items() if t == "v2t0") == len(tq.QUEUE_GROUPS)
+
+
+def test_heartbeats_count_machines_and_processes(remote, monkeypatch, tmp_path, capsys):
+    """Each worker shows up as a machine; the summary counts processes (1 process = 2 threads) per platform."""
+    _plan(monkeypatch, files_per_tier=1)
+    monkeypatch.setattr(tq, "runOne", _fake_run)
+    monkeypatch.setattr(tq, "WAIT_S", 0.05)
+    monkeypatch.setenv("G25_PLATFORM", "kaggle")
+    assert tq.main(["work", "--home", "irregular", "--slots", "2", "--last", "v2t0", "--time", "1",
+                    "--out", str(tmp_path / "o"), "--host", "kag1"]) == 0
+    beats = tq.readMachines()
+    assert [(b["host"], b["platform"], b["slots"], b["state"]) for b in beats] == [
+        ("kag1", "kaggle", 2, "stopped (queue done)")]
+    assert beats[0]["files_done"] == len(tq.QUEUE_GROUPS) and beats[0]["running"] == []
+    capsys.readouterr()
+    assert tq.main(["machines"]) == 0
+    out = capsys.readouterr().out
+    assert "kag1" in out and "TOTAL: 0 machines alive" in out
+    now = 50_000
+    running = [{"group": "mixed", "tier": "v2t0", "file": "f", "since": now - 60}]
+    rows, totals = tq.summarizeMachines([
+        {"host": "gh1", "platform": "actions", "slots": 2, "threads": 2, "running": running * 2, "time": now - 30},
+        {"host": "gcp", "platform": "gcp", "slots": 16, "threads": 2, "running": [], "time": now - 30},
+        {"host": "kag2", "platform": "kaggle", "slots": 2, "threads": 2, "running": running, "time": now - 3600},
+        {"host": "cs1", "platform": "codespace", "slots": 2, "state": "stopped (time limit)", "time": now - 10},
+    ], now=now)
+    assert totals["machines"] == 2 and totals["slots"] == 18
+    assert totals["processes"] == 2 and totals["threads"] == 4 and totals["by_group"] == {"mixed": 2}
+    assert {r["host"]: r["state"] for r in rows} == {
+        "gh1": "running", "gcp": "waiting", "kag2": "lost (no heartbeat)", "cs1": "stopped (time limit)"}
