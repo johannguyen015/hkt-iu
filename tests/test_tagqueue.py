@@ -178,6 +178,13 @@ def test_snapshot_live_and_dead_claims(monkeypatch):
     g = snap["groups"]["mixed"]
     assert g["stage"] == "v2t0" and g["counts"]["v2t0"] == (1, 4) and sorted(g["holders"]) == ["gcp", "gh_q1_3"]
     assert [c["file"] for c in g["dead"]] == ["mixed0f1"]
+    # 2 files running, 4 - 1 - 1 left in v2t0 x configs of v2t0 x 100 s / 2 running; v2t1 adds 4 files x (8 + 1)
+    snap = tq.buildSnapshot(q, board, claims, beats, {}, now=now, test_secs={"mixed": [100.0, 100.0]})
+    stage_h, all_h = snap["groups"]["mixed"]["wait"]
+    n_cfg = len(q.configs("mixed", "v2t0", board))
+    assert abs(stage_h - 2 * n_cfg * 100 / 2 / 3600) < 1e-9
+    assert abs(all_h - stage_h - 4 * 9 * 100 / 2 / 3600) < 1e-9
+    assert snap["groups"]["irregular"]["wait"] == (None, None)
     assert [tq.guessPlatform(h) for h in ("kag-w3", "colab-n1", "cs2", "gcp", "my-pc")] == [
         "kaggle", "colab", "codespace", "gcp", "?"]
 

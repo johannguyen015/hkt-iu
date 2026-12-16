@@ -570,8 +570,15 @@ def _ago(seconds):
     return f"{seconds // 60}m" if seconds >= 60 else f"{seconds}s"
 
 
-def readDoneHosts(board):
-    """{(group, tier): {host: files done}} from the result tags."""
+def _hours(h):
+    if h is None:
+        return "-"
+    return f"{h:.1f}h" if h >= 1 or h == 0 else f"{h * 60:.0f}m"
+
+
+def readDoneHosts(board, test_secs=None):
+    """{(group, tier): {host: files done}} from the result tags. When `test_secs` is a dict, it also gets
+    {group: [seconds of each test run]} (time_s of every row), for the wait estimate."""
     out = {}
     for (group, tier), done in board.done.items():
         shas = sorted(set(done.values()))
@@ -579,14 +586,47 @@ def readDoneHosts(board):
         counts = out.setdefault((group, tier), {})
         for sha in done.values():
             try:
-                host = json.loads(blobs[sha]).get("host", "?")
+                doc = json.loads(blobs[sha])
             except (KeyError, ValueError):
-                host = "?"
+                doc = {}
+            host = doc.get("host", "?")
             counts[host] = counts.get(host, 0) + 1
+            if test_secs is not None:
+                for row in doc.get("rows", []):
+                    try:
+                        test_secs.setdefault(group, []).append(float(row["time_s"]))
+                    except (KeyError, TypeError, ValueError):
+                        pass
     return out
 
 
-def buildSnapshot(queue, board, claims, beats, done_hosts, now=None):
+def estimateWait(queue, board, group, stage, counts, running, sec_per_test):
+    """(hours to finish the current stage, hours to finish every tier) at the current speed, or (None, None) when
+    no file of the group runs now. Work = files left x configs x mean seconds of one test; a running file counts
+    as half done; tiers whose configs are not picked yet are counted with V2_KEEP of the tier before + g25.
+    Speed = files of the group running now (one file per slot). Rough: machines move between groups."""
+    if stage is None:
+        return 0.0, 0.0
+    if not running:
+        return None, None
+    tiers = list(queue.tiers)
+    stage_s = total_s = 0.0
+    for i in range(tiers.index(stage), len(tiers)):
+        tier = tiers[i]
+        if tier not in VIEW_TIERS:
+            break  # val / test are not in the queue
+        configs = queue.configs(group, tier, board)
+        n_cfg = len(configs) if configs else rg.V2_KEEP.get(tiers[i - 1], 0) + 1
+        done, total = counts.get(tier, (0, len(queue.files(group, tier))))
+        left = total - done - (running / 2 if tier == stage else 0)
+        work = max(0.0, left) * n_cfg * sec_per_test / running
+        total_s += work
+        if tier == stage:
+            stage_s = work
+    return stage_s / 3600, total_s / 3600
+
+
+def buildSnapshot(queue, board, claims, beats, done_hosts, now=None, test_secs=None):
     """Everything the `machines` and `group` views print, from one read of the queue.
 
     A claim is live when its machine still works on it: the claim is newer than the start of the machine's current
@@ -632,6 +672,9 @@ def buildSnapshot(queue, board, claims, beats, done_hosts, now=None):
         else:  # no heartbeat: only its files tell
             m["state"] = "running*" if m["live"] else "idle*"
         m["live"].sort(key=lambda c: c["time"])
+    test_secs = test_secs or {}
+    every = [s for secs in test_secs.values() for s in secs]
+    fallback = sum(every) / len(every) if every else float(queue.time_limit)
     groups = {}
     for group in QUEUE_GROUPS:
         tiers = [t for t in queue.tiers if t in VIEW_TIERS or board.done.get((group, t)) or (group, t) in board.picks]
@@ -644,7 +687,12 @@ def buildSnapshot(queue, board, claims, beats, done_hosts, now=None):
                 holders[m["host"]] = files
         dead = [c for m in machines.values() for c in m["dead"] if c["group"] == group]
         picked = stage in (None, queue.tiers[0]) or (group, stage) in board.picks
-        groups[group] = {"stage": stage, "counts": counts, "holders": holders, "dead": dead, "picked": picked}
+        secs = test_secs.get(group)
+        per_test = sum(secs) / len(secs) if secs else fallback
+        running = sum(len(f) for f in holders.values())
+        wait = estimateWait(queue, board, group, stage, counts, running, per_test)
+        groups[group] = {"stage": stage, "counts": counts, "holders": holders, "dead": dead, "picked": picked,
+                         "sec_per_test": per_test, "wait": wait}
     return {"now": now, "machines": machines, "groups": groups}
 
 
@@ -709,7 +757,8 @@ def printGroups(snap):
         done, total = g["counts"][stage]
         running = sum(len(f) for f in g["holders"].values())
         print(f"== {group}: stage {stage}  done {done}/{total}  running {running} files on {len(g['holders'])} "
-              f"machines  left {total - done - running} =="
+              f"machines  left {total - done - running}  wait ~{_hours(g['wait'][0])} stage, "
+              f"~{_hours(g['wait'][1])} all tiers =="
               + ("" if g["picked"] else "  (configs of this stage not picked yet)"))
         done_here = {m["host"]: m["done"].get((group, stage), 0) for m in snap["machines"].values()}
         for host in sorted(g["holders"], key=_natural):
@@ -749,17 +798,22 @@ def printOverall(snap):
         n, r, f = per[name]
         print(f"    {name:<11}{n:>3} machines ({r} running), {f} files running")
     tiers = [t for t in ALL_TIERS if any(t in g["counts"] for g in snap["groups"].values())]
-    print("  files done per tier:")
-    print(f"    {'group':<11}" + "".join(f"{t:>12}" for t in tiers))
+    print("  files done per tier, and hours left at the current speed (files of the group running now):")
+    print(f"    {'group':<11}" + "".join(f"{t:>12}" for t in tiers) + f"{'s/test':>8}{'stage left':>12}{'all left':>10}")
     for group, g in snap["groups"].items():
         cells = ["{}/{}".format(*g["counts"][t]) if t in g["counts"] else "-" for t in tiers]
-        print(f"    {group:<11}" + "".join(f"{c:>12}" for c in cells))
+        stage_h, all_h = g["wait"]
+        print(f"    {group:<11}" + "".join(f"{c:>12}" for c in cells) + f"{g['sec_per_test']:>8.0f}"
+              f"{_hours(stage_h):>12}{_hours(all_h):>10}")
+    print("    (- = no file of the group running now; work moves between groups, so this is rough)")
 
 
 def takeSnapshot():
     queue = Queue(ALL_TIERS)
     board = queue.board(fresh=True)
-    return buildSnapshot(queue, board, readActiveClaims(board), readMachines(), readDoneHosts(board))
+    test_secs = {}
+    done_hosts = readDoneHosts(board, test_secs)
+    return buildSnapshot(queue, board, readActiveClaims(board), readMachines(), done_hosts, test_secs=test_secs)
 
 
 def runMachines(args):
