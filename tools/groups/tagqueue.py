@@ -22,7 +22,8 @@ and reuses the rows of its local CSV for the configs it had already run on a fil
 
     uv run python -m tools.groups.tagqueue work --home mixed --slots 2 --out results_q [--max-hours 5.4] [--last v2t3]
     uv run python -m tools.groups.tagqueue status
-    uv run python -m tools.groups.tagqueue machines      (machines alive, processes running; 1 process = 2 threads)
+    uv run python -m tools.groups.tagqueue group         (per group: stage, done, machines on it now)
+    uv run python -m tools.groups.tagqueue machines      (per machine: state, files now, files done)
     uv run python -m tools.groups.tagqueue collect --out ..\\ketqua_g25\\v2\\queue
 Pushing needs env G25_TOKEN (or GITHUB_TOKEN) with contents write on the repo; reading needs nothing.
 """
@@ -32,6 +33,7 @@ import csv
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -553,93 +555,220 @@ def guessPlatform(host):
     return next((p for start, p in HOST_PLATFORMS if host.lower().startswith(start)), "?")
 
 
-def addClaimMachines(beats, claims, now=None):
-    """Machines seen only through their claims (no heartbeat: older code, or a claim of a machine that died)."""
-    now = now if now is not None else time.time()
-    known = {b.get("host") for b in beats}
-    extra = {}
-    for c in claims:
-        if c["host"] in known:
-            continue
-        m = extra.setdefault(c["host"], {"host": c["host"], "platform": guessPlatform(c["host"]), "home": "",
-                                         "threads": 2,
-                                         "running": [], "time": 0, "from_claims": True})
-        m["running"].append({"group": c["group"], "tier": c["tier"], "file": c["file"], "since": c["time"]})
-        m["time"] = max(m["time"], c["time"])
-    for m in extra.values():
-        m["slots"] = len(m["running"])
-        m["seen_at"] = m["time"]  # last claim
-        m["time"] = now  # a claim has no heartbeat: count it as alive while it is not stale
-    return beats + list(extra.values())
+PLATFORM_ORDER = ("actions", "gcp", "kaggle", "colab", "codespace", "local", "?")
+VIEW_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3")
 
 
-def summarizeMachines(beats, now=None):
-    """(rows, totals): one row per machine with its state; totals over the machines alive."""
-    now = now if now is not None else time.time()
-    rows = []
-    for b in beats:
-        age = now - b.get("time", 0)
-        state = b.get("state", "working")
-        if state.startswith("stopped"):
-            alive = False
-        elif age > LOST_S:
-            alive, state = False, "lost (no heartbeat)"
-        else:
-            alive = True
-            state = "running" if b.get("running") else "waiting"
-            if b.get("from_claims"):
-                state = "running (claims only)"
-        rows.append({**b, "age": age, "alive": alive, "state": state, "n_running": len(b.get("running", []))})
-    rows.sort(key=lambda r: (not r["alive"], r.get("platform", ""), r.get("host", "")))
-    live = [r for r in rows if r["alive"]]
-    totals = {"machines": len(live), "slots": sum(r.get("slots", 0) for r in live),
-              "processes": sum(r["n_running"] for r in live),
-              "threads": sum(r["n_running"] * r.get("threads", 2) for r in live),
-              "by_platform": {}, "by_group": {}}
-    for r in live:
-        p = totals["by_platform"].setdefault(r.get("platform", "?"), {"machines": 0, "slots": 0, "processes": 0})
-        p["machines"] += 1
-        p["slots"] += r.get("slots", 0)
-        p["processes"] += r["n_running"]
-        for run in r.get("running", []):
-            totals["by_group"][run["group"]] = totals["by_group"].get(run["group"], 0) + 1
-    return rows, totals
+def _natural(host):
+    return [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", host)]
 
 
 def _ago(seconds):
     seconds = max(0, int(seconds))
-    return f"{seconds // 3600}h{seconds % 3600 // 60:02d}" if seconds >= 3600 else f"{seconds // 60}m{seconds % 60:02d}"
+    if seconds >= 3600:
+        return f"{seconds // 3600}h{seconds % 3600 // 60:02d}"
+    return f"{seconds // 60}m" if seconds >= 60 else f"{seconds}s"
+
+
+def readDoneHosts(board):
+    """{(group, tier): {host: files done}} from the result tags."""
+    out = {}
+    for (group, tier), done in board.done.items():
+        shas = sorted(set(done.values()))
+        blobs = readBlobs(f"{prefix()}/{group}/{tier}/d/*", shas)
+        counts = out.setdefault((group, tier), {})
+        for sha in done.values():
+            try:
+                host = json.loads(blobs[sha]).get("host", "?")
+            except (KeyError, ValueError):
+                host = "?"
+            counts[host] = counts.get(host, 0) + 1
+    return out
+
+
+def buildSnapshot(queue, board, claims, beats, done_hosts, now=None):
+    """Everything the `machines` and `group` views print, from one read of the queue.
+
+    A claim is live when its machine still works on it: the claim is newer than the start of the machine's current
+    process (heartbeat), or, for a machine without heartbeat (older code), it is not older than the stale delay.
+    Other claims are dead (left by a process that is gone); they are taken back after the stale delay, or at once
+    when a machine starts again under the same name."""
+    now = now if now is not None else time.time()
+    beats = {b["host"]: b for b in beats}
+    machines = {}
+
+    def machine(host):
+        if host not in machines:
+            b = beats.get(host)
+            machines[host] = {"host": host, "platform": (b or {}).get("platform") or guessPlatform(host),
+                              "home": (b or {}).get("home", ""), "slots": (b or {}).get("slots"), "beat": b,
+                              "live": [], "dead": [], "done": {}}
+        return machines[host]
+
+    for host in beats:
+        machine(host)
+    for (group, tier), counts in done_hosts.items():
+        for host, n in counts.items():
+            machine(host)["done"][(group, tier)] = n
+    for c in claims:
+        m = machine(c["host"])
+        b = m["beat"]
+        if b is not None:
+            gone = b.get("state", "").startswith("stopped") or now - b.get("time", 0) > LOST_S
+            live = not gone and c["time"] >= b.get("started", 0) - 5
+        else:
+            configs = queue.configs(c["group"], c["tier"], board) or []
+            live = now - c["time"] <= queue.staleSeconds(max(1, len(configs)))
+        m["live" if live else "dead"].append(c)
+    for m in machines.values():
+        b = m["beat"]
+        if b is not None:
+            if b.get("state", "").startswith("stopped"):
+                m["state"] = "stopped" + (" (time limit)" if "time" in b["state"] else "")
+            elif now - b.get("time", 0) > LOST_S:
+                m["state"] = "lost"
+            else:
+                m["state"] = "running" if m["live"] else "idle"
+        else:  # no heartbeat: only its files tell
+            m["state"] = "running*" if m["live"] else "idle*"
+        m["live"].sort(key=lambda c: c["time"])
+    groups = {}
+    for group in QUEUE_GROUPS:
+        tiers = [t for t in queue.tiers if t in VIEW_TIERS or board.done.get((group, t)) or (group, t) in board.picks]
+        counts = {t: (len(board.done.get((group, t), {})), len(queue.files(group, t))) for t in tiers}
+        stage = queue.view(group, board)["tier"]
+        holders = {}
+        for m in machines.values():
+            files = [c for c in m["live"] if c["group"] == group and c["tier"] == stage]
+            if files:
+                holders[m["host"]] = files
+        dead = [c for m in machines.values() for c in m["dead"] if c["group"] == group]
+        picked = stage in (None, queue.tiers[0]) or (group, stage) in board.picks
+        groups[group] = {"stage": stage, "counts": counts, "holders": holders, "dead": dead, "picked": picked}
+    return {"now": now, "machines": machines, "groups": groups}
+
+
+def _sortedMachines(snap):
+    return sorted(snap["machines"].values(), key=lambda m: (
+        PLATFORM_ORDER.index(m["platform"]) if m["platform"] in PLATFORM_ORDER else len(PLATFORM_ORDER),
+        _natural(m["host"])))
+
+
+def _cell(c, now):
+    return f"{c['file'][:8]}{'(a' + str(c['attempt']) + ')' if c['attempt'] else ''} {_ago(now - c['time'])}"
+
+
+def _fileList(files, now, per_line=6, indent=8):
+    """Lines '<group> <tier>: file time, file time, ...', wrapped every `per_line` files."""
+    by = {}
+    for c in files:
+        by.setdefault((c["group"], c["tier"]), []).append(_cell(c, now))
+    lines = []
+    for (group, tier), cells in by.items():
+        head = f"{group} {tier}: "
+        for i in range(0, len(cells), per_line):
+            lines.append("".ljust(indent) + (head if i == 0 else "".ljust(len(head))) + ", ".join(cells[i:i + per_line]))
+    return lines
+
+
+def printMachines(snap, show_all=False):
+    now = snap["now"]
+    print(f"MACHINES  {time.strftime('%d/%m %H:%M', time.localtime(now))}")
+    print("  state: running = working on files | idle = alive, waiting (tail of a tier) | lost = no heartbeat > 17 min")
+    print("         * = machine on code without heartbeat: its state comes only from the files it holds")
+    print(f"  {'host':<14}{'platform':<11}{'state':<20}{'files now':>9}{'done before':>13}")
+    last = None
+    for m in _sortedMachines(snap):
+        if not show_all and m["state"].startswith(("stopped", "lost")) and not m["live"]:
+            b = m["beat"]
+            if b and now - b.get("time", 0) > 3600:
+                continue
+        if m["platform"] != last:
+            print(f"  -- {m['platform']} " + "-" * 50)
+            last = m["platform"]
+        done = sum(m["done"].values())
+        slots = f"/{m['slots']}" if m["slots"] else ""
+        print(f"  {m['host']:<14}{m['platform']:<11}{m['state']:<20}{str(len(m['live'])) + slots:>9}{done:>13}")
+        for line in _fileList(m["live"], now):
+            print(line)
+        if m["dead"]:
+            print(f"        + {len(m['dead'])} files still locked by a dead earlier run of {m['host']} "
+                  f"(taken back when {m['host']} has a free slot, or by others after the stale delay)")
+    printOverall(snap)
+
+
+def printGroups(snap):
+    now = snap["now"]
+    print(f"GROUPS  {time.strftime('%d/%m %H:%M', time.localtime(now))}")
+    for group, g in snap["groups"].items():
+        stage = g["stage"]
+        print()
+        if stage is None:
+            print(f"== {group}: every tier done ==")
+            continue
+        done, total = g["counts"][stage]
+        running = sum(len(f) for f in g["holders"].values())
+        print(f"== {group}: stage {stage}  done {done}/{total}  running {running} files on {len(g['holders'])} "
+              f"machines  left {total - done - running} =="
+              + ("" if g["picked"] else "  (configs of this stage not picked yet)"))
+        done_here = {m["host"]: m["done"].get((group, stage), 0) for m in snap["machines"].values()}
+        for host in sorted(g["holders"], key=_natural):
+            files = g["holders"][host]
+            word = "file " if len(files) == 1 else "files"
+            first = ", ".join(_cell(c, now) for c in files[:6])
+            print(f"   {host:<14}done {done_here.get(host, 0):>3} | running {len(files):>2} {word}: {first}")
+            for i in range(6, len(files), 6):
+                print("".ljust(45) + ", ".join(_cell(c, now) for c in files[i:i + 6]))
+        if g["dead"]:
+            by = {}
+            for c in g["dead"]:
+                by[c["host"]] = by.get(c["host"], 0) + 1
+            print("   dead locks (run gone, file not done yet): "
+                  + ", ".join(f"{h} {n}" for h, n in sorted(by.items())))
+    print()
+    print("== tangent: not in the queue (val + test on local, see the guide) ==")
+    printOverall(snap)
+
+
+def printOverall(snap):
+    machines = snap["machines"].values()
+    running = [m for m in machines if m["state"].startswith("running")]
+    idle = [m for m in machines if m["state"].startswith("idle")]
+    lost = [m for m in machines if m["state"] == "lost"]
+    print()
+    print("OVERALL")
+    per = {}
+    for m in running + idle:
+        p = per.setdefault(m["platform"], [0, 0, 0])
+        p[0] += 1
+        p[1] += m["state"].startswith("running")
+        p[2] += len(m["live"])
+    print(f"  machines: {len(running)} running, {len(idle)} idle, {len(lost)} lost;  files running: "
+          f"{sum(len(m['live']) for m in machines)} (1 file = 1 process = 2 threads)")
+    for name in sorted(per, key=lambda n: PLATFORM_ORDER.index(n) if n in PLATFORM_ORDER else 99):
+        n, r, f = per[name]
+        print(f"    {name:<11}{n:>3} machines ({r} running), {f} files running")
+    tiers = [t for t in ALL_TIERS if any(t in g["counts"] for g in snap["groups"].values())]
+    print("  files done per tier:")
+    print(f"    {'group':<11}" + "".join(f"{t:>12}" for t in tiers))
+    for group, g in snap["groups"].items():
+        cells = ["{}/{}".format(*g["counts"][t]) if t in g["counts"] else "-" for t in tiers]
+        print(f"    {group:<11}" + "".join(f"{c:>12}" for c in cells))
+
+
+def takeSnapshot():
+    queue = Queue(ALL_TIERS)
+    board = queue.board(fresh=True)
+    return buildSnapshot(queue, board, readActiveClaims(board), readMachines(), readDoneHosts(board))
 
 
 def runMachines(args):
-    queue = Queue(ALL_TIERS)
-    board = queue.board(fresh=True)
-    rows, totals = summarizeMachines(addClaimMachines(readMachines(), readActiveClaims(board)))
-    now = time.time()
-    shown = rows if args.all else [r for r in rows if r["alive"] or r["age"] < 3600]
-    print(f"{'host':24s} {'platform':10s} {'home':10s} {'state':22s} {'proc':>4s} {'slots':>5s} {'done':>5s} "
-          f"{'seen':>6s}  files running now (time on the file)")
-    for r in shown:
-        running = r.get("running", []) if r["alive"] else []
-        files = ", ".join(f"{x['group']}/{x['tier']}/{x['file'][:8]} {_ago(now - x['since'])}" for x in running[:3])
-        if len(running) > 3:
-            files += f", ... ({len(running)} files, oldest {_ago(now - min(x['since'] for x in running))})"
-        seen = _ago(now - r["seen_at"]) if "seen_at" in r else _ago(r["age"])
-        print(f"{r.get('host', '?')[:24]:24s} {r.get('platform', '?'):10s} {(r.get('home') or '-'):10s} "
-              f"{r['state'][:22]:22s} {r['n_running'] if r['alive'] else 0:4d} {r.get('slots', 0):5d} "
-              f"{r.get('files_done', 0):5d} {seen:>6s}  {files}")
-    hidden = len(rows) - len(shown)
-    print()
-    for name, p in sorted(totals["by_platform"].items()):
-        print(f"  {name:10s} {p['machines']:3d} machines, {p['processes']:4d} / {p['slots']:4d} processes running")
-    groups = ", ".join(f"{g} {n}" for g, n in sorted(totals["by_group"].items())) or "-"
-    print(f"TOTAL: {totals['machines']} machines alive, {totals['processes']} processes running "
-          f"({totals['threads']} threads) of {totals['slots']} slots; processes per group: {groups}")
-    if hidden:
-        print(f"({hidden} machines stopped or lost more than 1 h ago not shown; --all shows them)")
-    if any(r.get("from_claims") for r in shown):
-        print("'claims only' = machine without heartbeat (started before heartbeats existed, or dead and its claim "
-              "not stale yet): counted from the files it holds; slots unknown, shown as files held")
+    printMachines(takeSnapshot(), args.all)
+    return EXIT_DONE
+
+
+def runGroups(args):
+    printGroups(takeSnapshot())
     return EXIT_DONE
 
 
@@ -677,12 +806,15 @@ def main(argv=None):
     p = sub.add_parser("status", help="files done per group and tier")
     p.add_argument("--last", default="v2t3", choices=ALL_TIERS)
     p.add_argument("--exit-code", action="store_true", help="exit 10 while work is left (for scripts / workflows)")
-    p = sub.add_parser("machines", help="machines alive, processes running (1 process = 2 threads), per platform")
-    p.add_argument("--all", action="store_true", help="also machines stopped or lost more than 1 h ago")
+    sub.add_parser("group", help="per group: stage, files done, machines on it now, files done per tier")
+    p = sub.add_parser("machines", help="every machine: state, files running now, files done before")
+    p.add_argument("--all", action="store_true", help="also machines stopped more than 1 h ago")
     p = sub.add_parser("collect", help="write every result of the queue as CSVs (for report / merge_group)")
     p.add_argument("--out", required=True)
     args = parser.parse_args(argv)
-    return {"work": runWork, "status": runStatus, "machines": runMachines, "collect": runCollect}[args.command](args)
+    commands = {"work": runWork, "status": runStatus, "machines": runMachines, "group": runGroups,
+                "collect": runCollect}
+    return commands[args.command](args)
 
 
 if __name__ == "__main__":

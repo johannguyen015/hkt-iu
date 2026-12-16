@@ -128,8 +128,8 @@ def test_slots_never_run_the_same_file_twice(remote, monkeypatch, tmp_path):
     assert sum(len(f) for (g, t), f in files.items() if t == "v2t0") == len(tq.QUEUE_GROUPS)
 
 
-def test_heartbeats_count_machines_and_processes(remote, monkeypatch, tmp_path, capsys):
-    """Each worker shows up as a machine; the summary counts processes (1 process = 2 threads) per platform."""
+def test_heartbeats_and_views(remote, monkeypatch, tmp_path, capsys):
+    """A worker writes its heartbeat; `machines` and `group` print it with its files done."""
     _plan(monkeypatch, files_per_tier=1)
     monkeypatch.setattr(tq, "runOne", _fake_run)
     monkeypatch.setattr(tq, "WAIT_S", 0.05)
@@ -139,41 +139,45 @@ def test_heartbeats_count_machines_and_processes(remote, monkeypatch, tmp_path, 
     beats = tq.readMachines()
     assert [(b["host"], b["platform"], b["slots"], b["state"]) for b in beats] == [
         ("kag1", "kaggle", 2, "stopped (queue done)")]
-    assert beats[0]["files_done"] == len(tq.QUEUE_GROUPS) and beats[0]["running"] == []
     capsys.readouterr()
     assert tq.main(["machines"]) == 0
     out = capsys.readouterr().out
-    assert "kag1" in out and "TOTAL: 0 machines alive" in out
-    now = 50_000
-    running = [{"group": "mixed", "tier": "v2t0", "file": "f", "since": now - 60}]
-    rows, totals = tq.summarizeMachines([
-        {"host": "gh1", "platform": "actions", "slots": 2, "threads": 2, "running": running * 2, "time": now - 30},
-        {"host": "gcp", "platform": "gcp", "slots": 16, "threads": 2, "running": [], "time": now - 30},
-        {"host": "kag2", "platform": "kaggle", "slots": 2, "threads": 2, "running": running, "time": now - 3600},
-        {"host": "cs1", "platform": "codespace", "slots": 2, "state": "stopped (time limit)", "time": now - 10},
-    ], now=now)
-    assert totals["machines"] == 2 and totals["slots"] == 18
-    assert totals["processes"] == 2 and totals["threads"] == 4 and totals["by_group"] == {"mixed": 2}
-    assert {r["host"]: r["state"] for r in rows} == {
-        "gh1": "running", "gcp": "waiting", "kag2": "lost (no heartbeat)", "cs1": "stopped (time limit)"}
+    assert "kag1" in out and "stopped" in out and "0 running" in out
+    assert tq.main(["group"]) == 0
+    out = capsys.readouterr().out
+    assert "mixed: stage v2t1" in out and "1/1" in out and "not picked yet" in out
 
 
-def test_machines_without_heartbeat_are_counted_from_claims(remote, monkeypatch):
-    """Machines on code older than the heartbeats still show up, through the files they hold."""
-    _plan(monkeypatch, files_per_tier=3)
-    import json
-    tq.pushRef("gqt/mixed/v2t0/c/mixed0f0/a0", json.dumps({"host": "gh_q1_3", "slot": 0, "time": 1000}))
-    tq.pushRef("gqt/mixed/v2t0/c/mixed0f1/a0", json.dumps({"host": "gh_q1_3", "slot": 1, "time": 1100}))
-    tq.pushRef("gqt/mixed/v2t0/c/mixed0f2/a0", json.dumps({"host": "kag1", "slot": 0, "time": 1200}))
-    tq.pushRef("gqt/mixed/v2t0/d/mixed0f2", json.dumps({"host": "kag1", "rows": []}))  # kag1's file is done
-    board = tq.Queue(["v2t0"]).board(fresh=True)
-    claims = tq.readActiveClaims(board)
-    assert sorted((c["host"], c["file"]) for c in claims) == [("gh_q1_3", "mixed0f0"), ("gh_q1_3", "mixed0f1")]
-    beats = [{"host": "gcp", "platform": "gcp", "slots": 16, "threads": 2, "running": [], "time": 5000}]
-    rows, totals = tq.summarizeMachines(tq.addClaimMachines(beats, claims, now=5000), now=5000)
-    assert totals["machines"] == 2 and totals["processes"] == 2 and totals["threads"] == 4
-    assert {r["host"]: r["state"] for r in rows} == {"gcp": "waiting", "gh_q1_3": "running (claims only)"}
-    assert totals["by_platform"]["actions"]["processes"] == 2
+def test_snapshot_live_and_dead_claims(monkeypatch):
+    """Claims of the current process are live; older ones of the same name are dead; machines without heartbeat
+    are judged by the age of their claims."""
+    monkeypatch.setenv("G25_QUEUE_PREFIX", "gqt")
+    _plan(monkeypatch, files_per_tier=4)
+    q = tq.Queue(["v2t0", "v2t1"])
+    now = 100_000
+    refs = {f"gqt/mixed/v2t0/c/mixed0f{i}/a0": "s" for i in range(4)}
+    refs["gqt/mixed/v2t0/d/mixed0f3"] = "s"
+    board = tq.Board(refs, now=now)
+
+    def claim(host, i, age):
+        return {"host": host, "slot": 0, "time": now - age, "group": "mixed", "tier": "v2t0", "file": f"mixed0f{i}",
+                "attempt": 0}
+
+    claims = [claim("gcp", 0, 60), claim("gcp", 1, 4000), claim("gh_q1_3", 2, 120)]
+    beats = [{"host": "gcp", "platform": "gcp", "slots": 16, "threads": 2, "running": [], "state": "working",
+              "started": now - 300, "time": now - 30},
+             {"host": "cs1", "platform": "codespace", "slots": 2, "state": "working", "started": now - 50,
+              "time": now - 20}]
+    snap = tq.buildSnapshot(q, board, claims, beats, {("mixed", "v2t0"): {"gh_q1_3": 1}}, now=now)
+    m = snap["machines"]
+    assert [c["file"] for c in m["gcp"]["live"]] == ["mixed0f0"] and [c["file"] for c in m["gcp"]["dead"]] == [
+        "mixed0f1"]
+    assert m["gcp"]["state"] == "running" and m["cs1"]["state"] == "idle"
+    assert m["gh_q1_3"]["state"] == "running*" and m["gh_q1_3"]["platform"] == "actions"
+    assert m["gh_q1_3"]["done"] == {("mixed", "v2t0"): 1}
+    g = snap["groups"]["mixed"]
+    assert g["stage"] == "v2t0" and g["counts"]["v2t0"] == (1, 4) and sorted(g["holders"]) == ["gcp", "gh_q1_3"]
+    assert [c["file"] for c in g["dead"]] == ["mixed0f1"]
     assert [tq.guessPlatform(h) for h in ("kag-w3", "colab-n1", "cs2", "gcp", "my-pc")] == [
         "kaggle", "colab", "codespace", "gcp", "?"]
 
