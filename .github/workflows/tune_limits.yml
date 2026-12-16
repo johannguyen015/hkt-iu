@@ -12,7 +12,7 @@ on:
         type: string
         default: "100"
       max_parallel:
-        description: Maximum concurrent shard jobs (1-20)
+        description: Maximum concurrent shard jobs (1-40)
         type: string
         default: "20"
       round_config:
@@ -71,8 +71,8 @@ jobs:
           mrh = float(os.environ["INPUT_MAX_RUNNER_HOURS"])
           if not (5.0 <= sec <= 120.0):
               raise SystemExit(f"seconds must be in [5, 120], got {sec}")
-          if not (1 <= mp <= 20):
-              raise SystemExit(f"max_parallel must be in [1, 20], got {mp}")
+          if not (1 <= mp <= 40):
+              raise SystemExit(f"max_parallel must be in [1, 40], got {mp}")
           if ss < 1:
               raise SystemExit(f"shard_size must be >= 1, got {ss}")
           if mrh <= 0:
