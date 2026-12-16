@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "round_id": "R01_angle_step",
+  "seed": 0,
+  "configs": [
+    {
+      "id": "G25",
+      "overrides": {},
+      "families": [
+        "concave",
+        "max_polygon",
+        "oversize"
+      ]
+    },
+    {
+      "id": "A45",
+      "overrides": {
+        "angle_step": 45
+      },
+      "families": [
+        "concave",
+        "max_polygon"
+      ]
+    },
+    {
+      "id": "A30",
+      "overrides": {
+        "angle_step": 30
+      },
+      "families": [
+        "concave",
+        "max_polygon"
+      ]
+    },
+    {
+      "id": "A15",
+      "overrides": {
+        "angle_step": 15
+      },
+      "families": [
+        "concave",
+        "max_polygon"
+      ]
+    }
+  ]
+}

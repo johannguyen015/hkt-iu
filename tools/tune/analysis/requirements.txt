@@ -1,0 +1,3 @@
+# Optional isolated environment dependencies for PNG chart rendering.
+# Do NOT merge into pyproject.toml or uv.lock (would change solver_fingerprint).
+matplotlib>=3.9
