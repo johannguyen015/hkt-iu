@@ -52,7 +52,7 @@ GROUPS = ("mixed", "irregular", "max_mixed", "tangent")
 TIERS = ("t0", "t1", "t2", "t3", "v2t0", "v2t1", "v2t2", "v2t3", "val", "test")
 V2_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test")
 V2_SHARE = {"v2t0": 1 / 5, "v2t1": 1 / 4, "v2t2": 1 / 3}  # share of the group's train set (user, 16/12); disjoint
-V2_KEEP = {"v2t0": 8, "v2t1": 5, "v2t2": 3, "v2t3": 3, "val": 1}  # configs kept besides g25 (user, 16/12 13:05)
+V2_KEEP = {"v2t0": 8, "v2t1": 5, "v2t2": 3, "v2t3": 3, "val": 3}  # kept besides g25 (user 16/12; val 3 at 22:24)
 EXIT_DONE, EXIT_MORE = 0, 10
 
 
