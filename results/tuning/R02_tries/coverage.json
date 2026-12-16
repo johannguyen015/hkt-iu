@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "round_id": "R02_tries",
+  "mode": "full",
+  "expected_tasks": 12700,
+  "completed_tasks": 12700,
+  "missing_count": 0,
+  "conflicting_count": 0,
+  "incompatible_count": 0,
+  "duplicate_collapsed_count": 0,
+  "retried_count": 0,
+  "coverage_complete": true,
+  "smoke_passed": null,
+  "missing_task_ids": [],
+  "conflicting_task_ids": [],
+  "incompatible_samples": [],
+  "retried_tasks": [],
+  "hardware_cpu_models": {
+    "Intel(R) Xeon(R) 6975P-C": 5999,
+    "AMD EPYC 9V45 96-Core Processor": 1001,
+    "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz": 250,
+    "AMD EPYC 9V74 80-Core Processor": 2050,
+    "Intel(R) Xeon(R) 6973P-C": 350,
+    "INTEL(R) XEON(R) PLATINUM 8573C": 1150,
+    "AMD EPYC 7763 64-Core Processor": 1900
+  }
+}
