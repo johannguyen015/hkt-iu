@@ -107,7 +107,9 @@ def runOne(input_path, options, time_limit=TIME_LIMIT_S, threads=2, host=None):
     solver-specific fields (n, n_max, area_ratio, WA, valid, time_s)."""
     raw = json.loads(Path(input_path).read_text(encoding="utf-8"))
     n_max = loadProblem(json.loads(json.dumps(raw))).n_max
-    config = {"strategy": STRATEGY, "options": options, "time_limit": time_limit}
+    options = dict(options)
+    fallback = options.pop("worker_fallback", True)  # False: skip the worker's greedy B fallback (see nesting_core.worker)
+    config = {"strategy": STRATEGY, "options": options, "time_limit": time_limit, "fallback": fallback}
 
     env = dict(os.environ)
     env["NESTING_CPUS"] = str(threads)

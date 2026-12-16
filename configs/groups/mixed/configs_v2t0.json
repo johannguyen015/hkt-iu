@@ -1,0 +1,198 @@
+[
+ {
+  "id": "mixed-g25",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9
+  },
+  "why": "g25 (reference)"
+ },
+ {
+  "id": "mixed-v2t0-g25-seed1",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "seed": 1
+  },
+  "why": "g25, other seed: noise"
+ },
+ {
+  "id": "mixed-v2t0-sr70-t2-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "mixed-v2t0-sr70-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "mixed-v2t0-sr70-t3-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "mixed-v2t0-sr70-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "mixed-v2t0-sr75-t2-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "mixed-v2t0-sr75-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "mixed-v2t0-sr75-t3-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "mixed-v2t0-sr75-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "mixed-v2t0-sr75-t3-a45",
+  "options": {
+   "angle_step": 45,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "rotation step between 90 and free"
+ },
+ {
+  "id": "mixed-v2t0-sr75-t3-a30",
+  "options": {
+   "angle_step": 30,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "rotation step between 90 and free"
+ },
+ {
+  "id": "mixed-v2t0-sr75-t3-a15",
+  "options": {
+   "angle_step": 15,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "rotation step between 90 and free"
+ },
+ {
+  "id": "mixed-v2t0-sr75-t3-free-ex80",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.8,
+   "start_ratio": 0.75
+  },
+  "why": "exploration / compression share"
+ },
+ {
+  "id": "mixed-v2t0-sr75-t3-free-ex95",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.95,
+   "start_ratio": 0.75
+  },
+  "why": "exploration / compression share"
+ },
+ {
+  "id": "mixed-v2t0-sr75-t3-free-small30",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75,
+   "sp_small_step": 30
+  },
+  "why": "finer rotation for small pieces (circles fill gaps)"
+ },
+ {
+  "id": "mixed-v2t0-sr75-t3-free-nopb",
+  "options": {
+   "tries": 3,
+   "prebuffer": false,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "prebuffer off (slight gain in t1)"
+ }
+]

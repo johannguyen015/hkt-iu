@@ -1,0 +1,242 @@
+[
+ {
+  "id": "irregular-g25",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9
+  },
+  "why": "g25 (reference)"
+ },
+ {
+  "id": "irregular-v2t0-g25-seed1",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "seed": 1
+  },
+  "why": "g25, other seed: noise"
+ },
+ {
+  "id": "irregular-v2t0-fix",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false
+  },
+  "why": "g25 + no greedy start / fallback (hang on 100+ vertices)"
+ },
+ {
+  "id": "irregular-v2t0-sr55-t2-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.55
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "irregular-v2t0-sr55-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.55
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "irregular-v2t0-sr55-t3-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.55
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "irregular-v2t0-sr55-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.55
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t2-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t3-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t3-a45",
+  "options": {
+   "angle_step": 45,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6
+  },
+  "why": "rotation step between 90 and free"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t3-a30",
+  "options": {
+   "angle_step": 30,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6
+  },
+  "why": "rotation step between 90 and free"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t3-a15",
+  "options": {
+   "angle_step": 15,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6
+  },
+  "why": "rotation step between 90 and free"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t3-free-ex80",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.8,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6
+  },
+  "why": "exploration / compression share"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t3-free-ex95",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.95,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6
+  },
+  "why": "exploration / compression share"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t3-free-simpl1",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6,
+   "sp_poly_simpl_tolerance": 0.001
+  },
+  "why": "100-250 vertices: simpler outlines = faster collision checks = more iterations"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t3-free-simpl5",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6,
+   "sp_poly_simpl_tolerance": 0.005
+  },
+  "why": "100-250 vertices: simpler outlines = faster collision checks = more iterations"
+ }
+]

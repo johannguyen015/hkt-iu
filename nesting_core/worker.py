@@ -89,10 +89,11 @@ def main(argv=None):
     t0 = time.perf_counter()
     left = max(deadline - t0, 0.0)
     fallback_end = t0 + min(FALLBACK_MAX_S, max(FALLBACK_MIN_S, FALLBACK_SHARE * left), left)
-    try:
-        saver.offer(getStrategy("greedy_b").solve(problem, fallback_end))
-    except Exception:  # noqa: BLE001
-        traceback.print_exc()
+    if config.get("fallback", True):  # off: its NFPs cannot stop at a deadline on 100+ vertex pieces (hangs)
+        try:
+            saver.offer(getStrategy("greedy_b").solve(problem, fallback_end))
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
 
     saver.source = "strategy"
     progress.setHook(saver.hook)

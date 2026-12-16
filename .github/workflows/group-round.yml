@@ -13,6 +13,7 @@ on:
       max_hours: {type: string, required: true}
       round: {type: string, required: true}
       prev_round: {type: string, required: true}
+      reverse: {type: string, required: false, default: "false"}
     outputs:
       left:
         description: Units left after this round (missing machine reports count as work left)
@@ -57,7 +58,7 @@ jobs:
           uv run python -m tools.groups.run_group run --group "${{ inputs.group }}" --tier "${{ inputs.tier }}" \
             --shard "${{ matrix.slot }}/${{ inputs.machines }}" --slots "${{ inputs.slots }}" --out out \
             --max-hours "${{ inputs.max_hours }}" --host "gh_r${{ inputs.round }}_${{ matrix.slot }}" \
-            --remaining-file out/remaining.txt || code=$?
+            --remaining-file out/remaining.txt $([ "${{ inputs.reverse }}" = "true" ] && echo --reverse) || code=$?
           if [ "$code" -ne 0 ] && [ "$code" -ne 10 ]; then exit "$code"; fi
       - uses: actions/upload-artifact@v4
         if: always()

@@ -129,3 +129,26 @@ def test_advance_skips_t2_for_tangent(tmp_path, monkeypatch):
                 "n_max": 4, "area_ratio": 0.5, "WA": 1.0, "valid": True, "time_s": 1.0})
     run_group.cmdAdvance(types.SimpleNamespace(group="tangent", tier="t1", out=tmp_path))
     assert [c["id"] for c in run_group.loadConfigs("tangent", "t3")] == ["tangent-g25", "tangent-t1-s01"]
+
+
+def test_v2_t0_configs_follow_the_analysis():
+    from tools.groups.configs import v2T0
+
+    for group in ("mixed", "irregular", "max_mixed"):
+        configs = v2T0(group)
+        ids = [c["id"] for c in configs]
+        assert len(ids) == len(set(ids)) and ids[0] == f"{group}-g25"
+        assert all(c.get("why") for c in configs)
+    irregular = v2T0("irregular")
+    assert "greedy_start" not in irregular[0]["options"]  # g25 stays plain g25
+    assert all(c["options"].get("worker_fallback") is False for c in irregular[2:])
+
+
+def test_log_to_csv_reads_full_rows():
+    from tools.groups.common import CSV_FIELDS
+    from tools.groups.log_to_csv import parseLog
+
+    row = {key: "x" for key in CSV_FIELDS} | {"group": "irregular", "n": "3", "n_max": "4"}
+    text = "noise\nCSV|" + "|".join(row[key] for key in CSV_FIELDS) + "\n[1/2] old line\n"
+    rows = parseLog(text)
+    assert len(rows) == 1 and rows[0]["n"] == "3" and rows[0]["group"] == "irregular"

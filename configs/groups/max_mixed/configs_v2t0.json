@@ -1,0 +1,211 @@
+[
+ {
+  "id": "max_mixed-g25",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9
+  },
+  "why": "g25 (reference)"
+ },
+ {
+  "id": "max_mixed-v2t0-g25-seed1",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "seed": 1
+  },
+  "why": "g25, other seed: noise"
+ },
+ {
+  "id": "max_mixed-v2t0-sr65-t2-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.65
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "max_mixed-v2t0-sr65-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.65
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "max_mixed-v2t0-sr65-t3-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.65
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "max_mixed-v2t0-sr65-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.65
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "max_mixed-v2t0-sr70-t2-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "max_mixed-v2t0-sr70-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "max_mixed-v2t0-sr70-t3-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "max_mixed-v2t0-sr70-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "max_mixed-v2t0-sr70-t3-a45",
+  "options": {
+   "angle_step": 45,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7
+  },
+  "why": "rotation step between 90 and free"
+ },
+ {
+  "id": "max_mixed-v2t0-sr70-t3-a30",
+  "options": {
+   "angle_step": 30,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7
+  },
+  "why": "rotation step between 90 and free"
+ },
+ {
+  "id": "max_mixed-v2t0-sr70-t3-a15",
+  "options": {
+   "angle_step": 15,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7
+  },
+  "why": "rotation step between 90 and free"
+ },
+ {
+  "id": "max_mixed-v2t0-sr70-t3-free-ex80",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.8,
+   "start_ratio": 0.7
+  },
+  "why": "exploration / compression share"
+ },
+ {
+  "id": "max_mixed-v2t0-sr70-t3-free-ex95",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.95,
+   "start_ratio": 0.7
+  },
+  "why": "exploration / compression share"
+ },
+ {
+  "id": "max_mixed-v2t0-sr70-t3-free-small30",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7,
+   "sp_small_step": 30
+  },
+  "why": "tiny pieces (size ratio ~9500): finer rotation"
+ },
+ {
+  "id": "max_mixed-v2t0-sr70-t3-free-small15",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7,
+   "sp_small_step": 15
+  },
+  "why": "tiny pieces (size ratio ~9500): finer rotation"
+ },
+ {
+  "id": "max_mixed-v2t0-sr70-t3-free-fill10",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7,
+   "fill_frac": 0.1
+  },
+  "why": "tiny pieces fill holes: one more set in the holes"
+ }
+]

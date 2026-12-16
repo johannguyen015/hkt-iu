@@ -184,3 +184,63 @@ def neighbours(group, tier, parent, space, count, seed, max_changes=2):
         out.append({"id": f"{group}-{tier}-{short}-n{len(out) + 1:02d}", "options": toOptions(values, FIXED.get(group)),
                     "parent": parent["id"]})
     return out
+
+
+# ---- plan v2 (16/12): configs from the analysis of each group, not a blind search -------------------------------
+# What the traces of g25 showed (see .context/phan-tich-g25-theo-nhom.md): strip makes 3 packs of ~28 s; the first
+# one starts at floor(0.8 * n_max) and always fails (groups reach 0.57-0.77 of n_max), the second lands at
+# n * L / length, the third tries one more set. So one useful pack out of three. START = a first guess near what
+# the group really reaches; then fewer, longer packs may pay off.
+START = {"mixed": 0.75, "max_mixed": 0.7, "irregular": 0.6}
+# irregular: pieces with 100-250 vertices make the greedy B start and the worker's greedy fallback hang past the
+# whole time limit (n = 0 on 7 of 40 T1 files). FIX skips both; every irregular v2 config carries it but g25.
+FIX = {"irregular": {"greedy_start": False, "worker_fallback": False}}
+
+
+def _v2(group, name, why, **changes):
+    opts = {**baseOptions(group), **FIX.get(group, {}), **changes}
+    if opts.get("angle_step") is None:
+        opts.pop("angle_step", None)  # free rotation
+    return {"id": f"{group}-v2t0-{name}", "options": opts, "why": why}
+
+
+def v2T0(group):
+    """T0 configs of plan v2: g25 (+ a rerun with another seed = noise), then a small grid on the three levers the
+    traces point at (first guess start_ratio, number of packs `tries`, rotation), then group-specific ones."""
+    base = baseline(group)
+    out = [dict(base, why="g25 (reference)"),
+           {"id": f"{group}-v2t0-g25-seed1", "options": dict(baseOptions(group), seed=1), "why": "g25, other seed: noise"}]
+    if group == "tangent":
+        return out
+    r = START[group]
+    if group == "irregular":
+        out.append(_v2(group, "fix", "g25 + no greedy start / fallback (hang on 100+ vertices)"))
+    for sr in (round(r - 0.05, 2), r):
+        for tries in (2, 3):
+            for angle, tag in ((90, "a90"), (None, "free")):
+                out.append(_v2(group, f"sr{int(sr * 100)}-t{tries}-{tag}",
+                               "first guess near the reachable n; fewer longer packs; free rotation",
+                               start_ratio=sr, tries=tries, angle_step=angle))
+    for angle in (45, 30, 15):
+        out.append(_v2(group, f"sr{int(r * 100)}-t3-a{angle}", "rotation step between 90 and free",
+                       start_ratio=r, angle_step=angle))
+    for ef in (0.8, 0.95):
+        out.append(_v2(group, f"sr{int(r * 100)}-t3-free-ex{int(ef * 100)}", "exploration / compression share",
+                       start_ratio=r, angle_step=None, sp_expl_frac=ef))
+    if group == "mixed":
+        out.append(_v2(group, "sr75-t3-free-small30", "finer rotation for small pieces (circles fill gaps)",
+                       start_ratio=r, angle_step=None, sp_small_step=30))
+        out.append(_v2(group, "sr75-t3-free-nopb", "prebuffer off (slight gain in t1)", start_ratio=r,
+                       angle_step=None, prebuffer=False))
+    if group == "max_mixed":
+        for step in (30, 15):
+            out.append(_v2(group, f"sr70-t3-free-small{step}", "tiny pieces (size ratio ~9500): finer rotation",
+                           start_ratio=r, angle_step=None, sp_small_step=step))
+        out.append(_v2(group, "sr70-t3-free-fill10", "tiny pieces fill holes: one more set in the holes",
+                       start_ratio=r, angle_step=None, fill_frac=0.1))
+    if group == "irregular":
+        for tol in (0.001, 0.005):
+            out.append(_v2(group, f"sr60-t3-free-simpl{int(tol * 1000)}",
+                           "100-250 vertices: simpler outlines = faster collision checks = more iterations",
+                           start_ratio=r, angle_step=None, sp_poly_simpl_tolerance=tol))
+    return out

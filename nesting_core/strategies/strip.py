@@ -20,6 +20,9 @@ Options:
     pairs        pre-join pieces into near-convex pairs (nesting_core.pairing) and pack the pairs as items
     early_stop   let sparrow stop before its time is up (default False: use all of it)
     tile_frac    share of the time for a tile start (strategy tile, blocks tile_ks); 0 = off
+    greedy_start False: no greedy B start (start from nothing). The greedy start computes NFPs that cannot stop
+                 at a deadline, so on pieces with 100+ vertices (irregular group) it can run past the whole time
+                 limit and the test ends with n = 0. Default True (old behaviour).
     wide_disks   disks as wide as the fabric (r ~ W / 2, tangent group) go in a row first; sparrow cannot place them
     transpose    pack along the 1500 mm side (strip L high) instead of along the 6000 mm side
     seed         first sparrow seed
@@ -134,6 +137,7 @@ def solve(
     tile_frac=0.0,
     tile_ks="4;6;8",
     wide_disks=False,
+    greedy_start=True,
     **sparrow_kw,
 ):
     """Guess n, pack, and move n by what the strip length says: n_next ~ n * L / length.
@@ -147,7 +151,10 @@ def solve(
     pack_deadline = deadline - fill_s
     if problem.n_max * sum(t.quantity for t in problem.types) > BIG_ITEMS:  # sparrow may not finish one pack:
         b_frac = max(b_frac, BIG_B_FRAC)  # give the greedy start (kept when every pack fails) more time
-    best = getStrategy("greedy_b").solve(problem, t0 + min(b_frac * (deadline - t0), B_MAX_S))
+    if greedy_start:
+        best = getStrategy("greedy_b").solve(problem, t0 + min(b_frac * (deadline - t0), B_MAX_S))
+    else:
+        best = Layout(problem)  # empty start: n grows from the first sparrow pack
     best_n = setCount(best)
     if tile_frac > 0:  # tile start: blocks of k sets repeated along L win on files with many sets
         tiled = getStrategy("tile").solve(problem, t0 + tile_frac * (deadline - t0), ks=tile_ks, angle_step=angle_step or 90)

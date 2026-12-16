@@ -1,0 +1,14 @@
+[
+ {
+  "id": "tangent-g25",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "wide_disks": true
+  },
+  "why": "g25 + wide_disks: n = 3 is the most that fits (4 disks need 6003 mm > 6000)"
+ }
+]

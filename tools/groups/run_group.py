@@ -49,7 +49,10 @@ from .common import (
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG_ROOT = ROOT / "configs" / "groups"
 GROUPS = ("mixed", "irregular", "max_mixed", "tangent")
-TIERS = ("t0", "t1", "t2", "t3", "val", "test")
+TIERS = ("t0", "t1", "t2", "t3", "v2t0", "v2t1", "v2t2", "v2t3", "val", "test")
+V2_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test")
+V2_SHARE = {"v2t0": 1 / 5, "v2t1": 1 / 4, "v2t2": 1 / 3}  # share of the group's train set (user, 16/12); disjoint
+V2_KEEP = {"v2t0": 8, "v2t1": 5, "v2t2": 3, "v2t3": 3, "val": 1}  # configs (besides g25) kept for the next tier
 EXIT_DONE, EXIT_MORE = 0, 10
 
 
@@ -115,6 +118,25 @@ def cmdPlan(args):
     t1_configs = [base] + cfg.singles(args.group, "t1", mod.SPACE, mod.SINGLES)
     t1_configs += cfg.joint(args.group, "t1", mod.SPACE, mod.JOINT_T1, skip=args.skip)
     writeConfigs(args.group, "t1", t1_configs)
+
+
+def cmdPlan2(args):
+    """Plan v2: disjoint stratified samples of the train set (1/5, 1/4, 1/3), then all train (v2t3), val, test;
+    v2t0 configs come from the analysis (configs.v2T0)."""
+    rows = loadIndex(args.group)
+    by_split = {s: [r for r in rows if r["split"] == s] for s in ("train", "val", "test")}
+    train = by_split["train"]
+    used = set()
+    lists = {}
+    for k, (tier, share) in enumerate(V2_SHARE.items()):
+        chosen = pickSample(train, max(1, round(share * len(train))), args.seed + 10 + k, exclude=used)
+        used |= {r["file"] for r in chosen}
+        lists[tier] = chosen
+    lists.update({"v2t3": train, "val": by_split["val"], "test": by_split["test"]})
+    for tier, chosen in lists.items():
+        writeFileList(sorted(chosen, key=lambda r: r["file"]), filesPath(args.group, tier))
+        print(f"{filesPath(args.group, tier)}: {len(chosen)} files")
+    writeConfigs(args.group, "v2t0", cfg.v2T0(args.group))
 
 
 def cmdNeighbours(args):
@@ -218,6 +240,7 @@ def cmdRun(args):
         }
         with lock:
             appendRow(csv_path, row)
+            print("CSV|" + "|".join(str(row.get(key, "")) for key in CSV_FIELDS), flush=True)
             state["done"] += 1
             state["left"] -= 1
             ratio = result["n"] / result["n_max"] if result["n_max"] else 0.0
@@ -250,7 +273,7 @@ def cmdStatus(args):
     return EXIT_DONE if len(done) >= total else EXIT_MORE
 
 
-NEXT_TIER = {"t1": "t2", "t2": "t3"}
+NEXT_TIER = {"t1": "t2", "t2": "t3", "v2t0": "v2t1", "v2t1": "v2t2", "v2t2": "v2t3", "v2t3": "val", "val": "test"}
 PARENTS = {"t1": 3, "t2": 2}  # winners kept when going on from this tier
 NEIGHBOURS = {"t1": 3, "t2": 0}  # neighbours made per kept winner
 MIN_GAIN = 0.005  # mean gain of n/n_max over g25 that counts as more than noise (about 0.1 set on a 20-set file)
@@ -269,10 +292,30 @@ def pickWinners(group, tier, out_dir, parents):
     return [c["config"] for c in good[:parents]]
 
 
+def pickTop(group, tier, out_dir, keep):
+    """Plan v2 filter: configs of `tier` with no checker error and a mean gain of n/n_max over g25 above 0 (paired,
+    same files), best first, at most `keep`."""
+    rows = merge_group.readRows([out_dir], group, {tier})
+    base_id = f"{group}-g25"
+    if base_id not in rows:
+        raise SystemExit(f"no g25 rows for {group} {tier} in {out_dir}")
+    cmp = merge_group.compare(rows, base_id)
+    good = [c for c in cmp if c["config"] != base_id and c["invalid"] == 0 and c["mean_delta"] > 0
+            and c["wins"] >= c["losses"]]
+    return [c["config"] for c in good[:keep]]
+
+
 def cmdAdvance(args):
     """Pick the winners of --tier and write the configs of the next tier: neighbours (t1 -> t2) or the winners alone
     (t2 -> t3). Same rule every time, so an unattended run needs no decision from anyone."""
     nxt = NEXT_TIER[args.tier]
+    if args.tier in V2_KEEP:
+        winners = pickTop(args.group, args.tier, args.out, V2_KEEP[args.tier])
+        print(f"{args.group} {args.tier}: kept {winners or 'none (g25 stays)'}")
+        known = allKnownConfigs(args.group)
+        writeConfigs(args.group, nxt, [cfg.baseline(args.group)] + [
+            {"id": cid, "options": known[cid]["options"], "why": known[cid].get("why", "")} for cid in winners])
+        return EXIT_DONE
     if nxt == "t2" and "t2" not in groupModule(args.group).SIZES:
         nxt = "t3"  # a group without t2 (tangent) goes from t1 straight to the whole train set
     winners = pickWinners(args.group, args.tier, args.out, PARENTS[args.tier])
@@ -300,9 +343,12 @@ def cmdAuto(args):
     winners and go on to the next tier. Restarting the command continues where it stopped (CSV = the state)."""
     import types
 
+    if args.plan == "v2":
+        return autoV2(args)
     if not configPath(args.group, "t1").exists():
         cmdPlan(types.SimpleNamespace(group=args.group, seed=2026, skip=7))
-    tiers = [t for t in ("t1", "t2", "t3") if TIERS.index(t) <= TIERS.index(args.last)]
+    last = args.last if args.last in ("t1", "t2", "t3") else "t3"
+    tiers = [t for t in ("t1", "t2", "t3") if TIERS.index(t) <= TIERS.index(last)]
     for tier in tiers:
         if tier == "t2" and "t2" not in groupModule(args.group).SIZES:
             continue  # tangent has no t2
@@ -313,7 +359,26 @@ def cmdAuto(args):
                                             "remaining_file": None})
         while cmdRun(run_args) != EXIT_DONE:
             time.sleep(30)
-    print(f"{args.group}: all tiers done up to {args.last}")
+    print(f"{args.group}: all tiers done up to {last}")
+    return EXIT_DONE
+
+
+def autoV2(args):
+    """Plan v2 on one machine: v2t0 .. v2t3 (and val / test if --last says so), advancing by pickTop."""
+    import types
+
+    if not configPath(args.group, "v2t0").exists():
+        cmdPlan2(types.SimpleNamespace(group=args.group, seed=2026))
+    order = list(V2_TIERS)
+    last = args.last if args.last in order else "v2t3"
+    for k, tier in enumerate(order[: order.index(last) + 1]):
+        if not configPath(args.group, tier).exists():
+            cmdAdvance(types.SimpleNamespace(group=args.group, tier=order[k - 1], out=args.out))
+        run_args = types.SimpleNamespace(**{**vars(args), "tier": tier, "configs": None, "max_hours": None,
+                                            "remaining_file": None})
+        while cmdRun(run_args) != EXIT_DONE:
+            time.sleep(30)
+    print(f"{args.group}: plan v2 done up to {last}")
     return EXIT_DONE
 
 
@@ -325,6 +390,10 @@ def main(argv=None):
     p.add_argument("--group", required=True)
     p.add_argument("--seed", type=int, default=2026)
     p.add_argument("--skip", type=int, default=7, help="Halton points to skip (the first ones line up)")
+
+    p = sub.add_parser("plan2", help="plan v2: file lists (1/5, 1/4, 1/3 of train, all train, val, test) + v2t0")
+    p.add_argument("--group", required=True)
+    p.add_argument("--seed", type=int, default=2026)
 
     p = sub.add_parser("neighbours", help="configs of a tier: g25 + each parent + its neighbours")
     p.add_argument("--group", required=True)
@@ -351,7 +420,8 @@ def main(argv=None):
         p.add_argument("--out", default="results_g25", help="folder of the CSVs (read to skip finished units)")
         if name == "auto":
             p.set_defaults(tier=None)
-            p.add_argument("--last", default="t3", choices=["t1", "t2", "t3"], help="last tier to run")
+            p.add_argument("--last", default="v2t3", choices=["t1", "t2", "t3", *V2_TIERS], help="last tier to run")
+            p.add_argument("--plan", default="v2", choices=["v1", "v2"], help="v2 = plan of 16/12 (default)")
         if name in ("run", "auto"):
             p.add_argument("--shard", default="0/1", help="i/K: this machine takes files with index %% K == i")
             p.add_argument("--slots", type=int, default=max(1, (os.cpu_count() or 2) // 2), help="tests at once")
@@ -366,8 +436,8 @@ def main(argv=None):
             p.add_argument("--remaining-file", default=None, help="write the number of units left here")
 
     args = parser.parse_args(argv)
-    handler = {"plan": cmdPlan, "neighbours": cmdNeighbours, "pick": cmdPick, "run": cmdRun, "status": cmdStatus,
-               "advance": cmdAdvance, "auto": cmdAuto}
+    handler = {"plan": cmdPlan, "plan2": cmdPlan2, "neighbours": cmdNeighbours, "pick": cmdPick, "run": cmdRun,
+               "status": cmdStatus, "advance": cmdAdvance, "auto": cmdAuto}
     return handler[args.command](args) or 0
 
 

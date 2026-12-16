@@ -15,6 +15,11 @@ HEAD = re.compile(r"^g25: group=(\S+) mode=(\S+) shard=(\d+)/(\d+)")
 
 
 def parseLog(text):
+    """Rows from the CSV| lines (full rows, printed since 16/12) or, for older logs, from the [k/N] lines."""
+    full = [dict(zip(CSV_FIELDS, line[4:].strip().split("|"), strict=False))
+            for line in text.splitlines() if line.startswith("CSV|")]
+    if full:
+        return full
     rows, shard, group, tier = [], None, None, None
     for line in text.splitlines():
         h = HEAD.match(line)

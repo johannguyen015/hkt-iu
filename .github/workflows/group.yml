@@ -1,7 +1,9 @@
 # g25 tuning of one group / one tier on GitHub Actions (tools/groups/run_group.py). No tags, no commits:
 # results are artifacts. Runs from ANY branch, two ways:
 #   1. push a change of configs/groups/actions_run.json on the branch (works even when main has no copy of this file):
-#        {"group": "mixed", "tier": "t1", "machines": 40, "slots": 1, "max_hours": 5.4}
+#        {"group": "mixed", "tier": "v2t0", "machines": 40, "slots": 2, "max_hours": 5.4, "reverse": false}
+#      reverse true = helper: every machine runs its files from the end of the list (another platform runs the same
+#      tier from the top; drop that platform's CSVs in configs/groups/<group>/done_<tier>/ to skip what it did)
 #   2. gh workflow run group.yml -R tuongvii2327/hkt-iu --ref <branch> -f group=mixed -f tier=t1
 #      (GitHub lists a dispatchable workflow only when the file is also on main.)
 # Up to 4 rounds of <= max_hours run one after another in the same run; a round starts only when the previous one
@@ -44,6 +46,7 @@ jobs:
       machines: ${{ steps.read.outputs.machines }}
       slots: ${{ steps.read.outputs.slots }}
       max_hours: ${{ steps.read.outputs.max_hours }}
+      reverse: ${{ steps.read.outputs.reverse }}
     steps:
       - uses: actions/checkout@v4
       - id: read
@@ -62,9 +65,10 @@ jobs:
               return os.environ.get(env) or str(cfg.get(key, default))
           out = {"group": pick("IN_GROUP", "group", ""), "tier": pick("IN_TIER", "tier", ""),
                  "machines": pick("IN_MACHINES", "machines", 40), "slots": pick("IN_SLOTS", "slots", 1),
-                 "max_hours": pick("IN_HOURS", "max_hours", 5.4)}
+                 "max_hours": pick("IN_HOURS", "max_hours", 5.4),
+                 "reverse": "true" if cfg.get("reverse") else "false"}
           assert out["group"] in ("mixed", "irregular", "max_mixed", "tangent"), out
-          assert out["tier"] in ("t0", "t1", "t2", "t3", "val", "test"), out
+          assert out["tier"] in ("t0", "t1", "t2", "t3", "v2t0", "v2t1", "v2t2", "v2t3", "val", "test"), out
           for key, value in out.items():
               print(f"{key}={value}")
           EOF
@@ -78,6 +82,7 @@ jobs:
       machines: ${{ needs.setup.outputs.machines }}
       slots: ${{ needs.setup.outputs.slots }}
       max_hours: ${{ needs.setup.outputs.max_hours }}
+      reverse: ${{ needs.setup.outputs.reverse }}
       round: "1"
       prev_round: "0"
 
@@ -91,6 +96,7 @@ jobs:
       machines: ${{ needs.setup.outputs.machines }}
       slots: ${{ needs.setup.outputs.slots }}
       max_hours: ${{ needs.setup.outputs.max_hours }}
+      reverse: ${{ needs.setup.outputs.reverse }}
       round: "2"
       prev_round: "1"
 
@@ -104,6 +110,7 @@ jobs:
       machines: ${{ needs.setup.outputs.machines }}
       slots: ${{ needs.setup.outputs.slots }}
       max_hours: ${{ needs.setup.outputs.max_hours }}
+      reverse: ${{ needs.setup.outputs.reverse }}
       round: "3"
       prev_round: "2"
 
@@ -117,5 +124,6 @@ jobs:
       machines: ${{ needs.setup.outputs.machines }}
       slots: ${{ needs.setup.outputs.slots }}
       max_hours: ${{ needs.setup.outputs.max_hours }}
+      reverse: ${{ needs.setup.outputs.reverse }}
       round: "4"
       prev_round: "3"
