@@ -152,3 +152,18 @@ def test_log_to_csv_reads_full_rows():
     text = "noise\nCSV|" + "|".join(row[key] for key in CSV_FIELDS) + "\n[1/2] old line\n"
     rows = parseLog(text)
     assert len(rows) == 1 and rows[0]["n"] == "3" and rows[0]["group"] == "irregular"
+
+
+def test_plan_v2_file_lists_are_1_5_1_4_1_3_of_train_and_disjoint():
+    from tools.groups.common import readFileList
+    from tools.groups.run_group import V2_SHARE, filesPath
+
+    for group in ("mixed", "irregular", "max_mixed"):
+        train = {r["file"] for r in loadIndex(group) if r["split"] == "train"}
+        seen = set()
+        for tier, share in V2_SHARE.items():
+            files = set(readFileList(filesPath(group, tier)))
+            assert len(files) == round(share * len(train)), (group, tier)
+            assert files <= train and not files & seen, (group, tier)
+            seen |= files
+        assert set(readFileList(filesPath(group, "v2t3"))) == train

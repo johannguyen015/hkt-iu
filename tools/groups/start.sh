@@ -4,8 +4,10 @@
 #
 #   bash tools/groups/start.sh <group> <mode> [shard] [out dir]
 #     group  mixed | irregular | max_mixed | tangent
-#     mode   auto  = this machine does the whole group alone: t1, pick winners, t2, pick winners, t3 (single machine)
-#            t1 t2 t3 val test t0 = run this one tier only (sharded: several machines, each with its own shard)
+#     mode   auto  = this machine does the whole group alone (plan v2): v2t0, pick winners, v2t1, ..., v2t3
+#            v2t0 v2t1 v2t2 v2t3 val test = run this one tier only (sharded: several machines, each with its own shard)
+#            plan v2 tiers: v2t0 = 1/5 of train, v2t1 = 1/4, v2t2 = 1/3 (disjoint), v2t3 = all train
+#            t0 t1 t2 t3 = old plan v1 (t0 = 20 files, t1 = 60, t2 = 200); not used any more
 #     shard  i/K (default 0/1); out dir default ~/results_g25
 #   env: G25_MAX_HOURS (stop starting tests after this; use 11 on Kaggle), G25_SLOTS (default cores / 2),
 #        G25_REVERSE=1 (helper for a tier already running elsewhere: starts from the end), G25_HOST (label in the CSV, default hostname), G25_TIME (seconds per test, default 110)

@@ -15,5 +15,5 @@ SINGLES = {
     "b_frac": [0.05],
     "sp_expl_frac": [0.8],
 }
-SIZES = {"t0": 20, "t1": 35}
+SIZES = {"t0": 20, "t1": 35}  # plan v1 sample sizes (old); plan v2 uses run_group.V2_SHARE (1/5, 1/4, 1/3 of train)
 JOINT_T1 = 16

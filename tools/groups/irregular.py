@@ -14,5 +14,5 @@ SINGLES = {
     "sp_poly_simpl_tolerance": [0.001, 0.005],
     "sp_nc": [0.01],
 }
-SIZES = {"t0": 20, "t1": 60, "t2": 200}
+SIZES = {"t0": 20, "t1": 60, "t2": 200}  # plan v1 sample sizes (old); plan v2 uses run_group.V2_SHARE (1/5, 1/4, 1/3 of train)
 JOINT_T1 = 20
