@@ -177,3 +177,9 @@ def test_read_rows_takes_pasted_logs(tmp_path):
     (tmp_path / "kaggle.txt").write_text(f"noise\n{line}\nmore noise\n", encoding="utf-8")
     rows = merge_group.readRows([tmp_path], "irregular", {"v2t0"})
     assert rows["irregular-g25"]["train/a.json"]["n"] == 5
+
+
+def test_plan_v2_keeps_4_configs_after_t2():
+    from tools.groups.run_group import V2_KEEP
+
+    assert V2_KEEP["v2t2"] == 4 and V2_KEEP["v2t3"] == 4 and V2_KEEP["val"] == 1

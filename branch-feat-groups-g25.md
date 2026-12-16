@@ -4,7 +4,7 @@ Tinh chỉnh tham số g25 (chiến lược `strip`) riêng cho 4 nhóm dữ li�
 
 ## Kế hoạch v2 (16/12)
 
-Cấp `v2t0` (1/5 train, cấu hình theo phân tích hình học: `configs.v2T0`), `v2t1` (1/4), `v2t2` (1/3), rời nhau; `v2t3` toàn train với g25 + 3; `val` chọn 1; `test` một lần. `run_group plan2` ghi danh sách file và cấu hình v2t0; `advance` giữ 8 → 5 → 3 → 3 → 1 (`pickTop`); `auto` mặc định chạy v2. `--reverse` / `G25_REVERSE=1` / `"reverse": true` trong `actions_run.json`: máy phụ chạy từ cuối danh sách. Log có dòng `CSV|` (đủ một dòng kết quả) để dựng lại CSV khi không tải được file (`log_to_csv`). `report.py` gom mọi CSV / log dưới một thư mục ra một file Markdown 4 nhóm. Tangent: không dò (n ≤ 3 vì 4 đĩa cần 6003 mm), chỉ val + test.
+Cấp `v2t0` (1/5 train, cấu hình theo phân tích hình học: `configs.v2T0`), `v2t1` (1/4), `v2t2` (1/3), rời nhau; `v2t3` toàn train với g25 + 4; `val` chọn 1; `test` một lần. `run_group plan2` ghi danh sách file và cấu hình v2t0; `advance` giữ 8 → 5 → 4 → 4 → 1 (`pickTop`); `auto` mặc định chạy v2. `--reverse` / `G25_REVERSE=1` / `"reverse": true` trong `actions_run.json`: máy phụ chạy từ cuối danh sách. Log có dòng `CSV|` (đủ một dòng kết quả) để dựng lại CSV khi không tải được file (`log_to_csv`). `report.py` gom mọi CSV / log dưới một thư mục ra một file Markdown 4 nhóm. Tangent: không dò (n ≤ 3 vì 4 đĩa cần 6003 mm), chỉ val + test.
 
 Đã kiểm: `pytest tests/test_groups.py` 12 đạt, `ruff` sạch, `actionlint` sạch, `report` chạy trên kết quả v1. Chưa kiểm: sửa treo irregular qua worker (chỉ chạy `strip` riêng: 5 bộ thay vì 0), 2 slot mỗi máy Actions, bộ test đầy đủ (máy đang bận).
 
