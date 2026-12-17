@@ -65,3 +65,7 @@ Lấy kết quả: `gh run download <run id> -R tuongvii2327/hkt-iu -p "g25-mixe
 - Bật Actions trên `hkt-iu` (Settings → Actions).
 - Notebook Kaggle và hướng dẫn chạy từng nơi (phase P3).
 - Sửa engine để tangent đặt được đĩa r = 750 (chờ người dùng quyết).
+
+## 7 nhóm còn lại (17/12)
+
+Thêm dữ liệu `data/groups/{garment,concave,circles,long,max_polygon,max_vertices,oversize}` (copy từ HKT Limits 10K v1), danh sách file v2 (`run_group plan2`) và cấu hình T0 (`configs.v2T0` → `_v2Other`): mức đoán đầu `START` theo thử nghiệm (pilot 4 file / nhóm), `FIX` (tắt greedy) cho max_polygon / max_vertices (256 đỉnh, g25 treo ra n = 0), `ROTATION` (long chỉ xoay tự do: g25 lỗi "could not construct an initial placement" vì mảnh dài nằm xiên; circles không lưới góc vì toàn đĩa), thêm tùy chọn riêng (pairs, nc, simpl, noimp, fill, small). oversize như tangent: không dò (n = 0 vì đĩa đường kính 1502 > 1500), chỉ g25 val + test. `QUEUE_GROUPS` có thêm 6 nhóm; test mới `test_v2_t0_configs_of_the_7_other_groups`. 164 test đạt, `ruff` sạch.
