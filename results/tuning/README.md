@@ -43,6 +43,8 @@ results/tuning/
 
 ## Trạng thái các vòng benchmark
 
-- **R01 (`R01_angle_step` / run ID `49613561629`)**:
-  - Đã hoàn chỉnh sau re-run (attempt 2): `7300/7300` tasks (`coverage_complete: true`, `missing_count: 0`).
-  - Có thể chạy phân tích chính thức bằng `analyze_limits --require-complete`.
+- **Tổng hợp liên vòng:** Xem [SUMMARY.md](SUMMARY.md).
+- **R01 (`R01_angle_step` / run ID `49613561629`, attempt 2):** Hoàn tất `7.300/7.300` (`coverage_complete: true`). [Báo cáo R01](R01_angle_step/R01_findings.md) · [Đề xuất R02](R01_angle_step/R02_proposal.md).
+- **R02 (`R02_tries` / run ID `49765297420`, attempt 1):** Hoàn tất `12.700/12.700` (`5.401` mới + `7.299` reused). [Báo cáo R02](R02_tries/R02_findings.md) · [Đề xuất R03](R02_tries/R03_proposal.md).
+- **R03 (`R03_start_ratio` / run ID `49896316119`, attempt 1):** Hoàn tất `9.100/9.100` (`7.200` mới + `1.900` reused). [Báo cáo R03](R03_start_ratio/R03_findings.md) · [Đề xuất R04](R03_start_ratio/R04_proposal.md).
+- **R04 (`R04_sp_expl_frac` / run ID `50005736808`, attempt 1):** Hoàn tất `10.900/10.900` (`7.201` mới + `3.699` reused). [Báo cáo R04](R04_sp_expl_frac/R04_findings.md) · [Đề xuất R05](R04_sp_expl_frac/R05_proposal.md).

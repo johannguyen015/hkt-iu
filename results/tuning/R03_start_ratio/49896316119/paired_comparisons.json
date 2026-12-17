@@ -1,0 +1,658 @@
+[
+  {
+    "family": "concave",
+    "candidate_id": "S60",
+    "baseline_id": "G25",
+    "common_inputs": 1200,
+    "paired_valid": 1200,
+    "packing_ratio_count": 1200,
+    "paired_comparison_coverage": 1.0,
+    "win_count": 67,
+    "tie_count": 1056,
+    "loss_count": 77,
+    "delta_total_n": -6,
+    "improvement_percent": -0.0304,
+    "delta_mean_utilization": 9e-05,
+    "delta_mean_packing_ratio": 0.000115,
+    "delta_total_WA": -973750.3356,
+    "delta_mean_runtime_s": -0.0341,
+    "top_improved": [
+      {
+        "file": "test/931d8a6094d30a23092f.json",
+        "baseline_n": 12,
+        "candidate_n": 15,
+        "delta_n": 3
+      },
+      {
+        "file": "train/104e5db5e82f9530e2bd.json",
+        "baseline_n": 31,
+        "candidate_n": 33,
+        "delta_n": 2
+      },
+      {
+        "file": "train/1aab758232f2e61546e3.json",
+        "baseline_n": 44,
+        "candidate_n": 46,
+        "delta_n": 2
+      },
+      {
+        "file": "train/3d425446829f2504e9d4.json",
+        "baseline_n": 40,
+        "candidate_n": 42,
+        "delta_n": 2
+      },
+      {
+        "file": "train/77e799ab269c0e6f4f21.json",
+        "baseline_n": 42,
+        "candidate_n": 44,
+        "delta_n": 2
+      }
+    ],
+    "top_regressed": [
+      {
+        "file": "train/96ac32b2b0fcec6532b3.json",
+        "baseline_n": 45,
+        "candidate_n": 43,
+        "delta_n": -2
+      },
+      {
+        "file": "val/2fd9011a02b68181dddf.json",
+        "baseline_n": 20,
+        "candidate_n": 18,
+        "delta_n": -2
+      },
+      {
+        "file": "val/c492cc00c96569399ed3.json",
+        "baseline_n": 55,
+        "candidate_n": 53,
+        "delta_n": -2
+      },
+      {
+        "file": "test/1ccf765881c955c93092.json",
+        "baseline_n": 10,
+        "candidate_n": 9,
+        "delta_n": -1
+      },
+      {
+        "file": "test/30f0bbead9994dfbca18.json",
+        "baseline_n": 14,
+        "candidate_n": 13,
+        "delta_n": -1
+      }
+    ]
+  },
+  {
+    "family": "concave",
+    "candidate_id": "S65",
+    "baseline_id": "G25",
+    "common_inputs": 1200,
+    "paired_valid": 1200,
+    "packing_ratio_count": 1200,
+    "paired_comparison_coverage": 1.0,
+    "win_count": 85,
+    "tie_count": 1049,
+    "loss_count": 66,
+    "delta_total_n": 23,
+    "improvement_percent": 0.1166,
+    "delta_mean_utilization": 0.00042,
+    "delta_mean_packing_ratio": 0.000317,
+    "delta_total_WA": -4535377.0815,
+    "delta_mean_runtime_s": -0.0135,
+    "top_improved": [
+      {
+        "file": "test/0c08cb54532f74781dbe.json",
+        "baseline_n": 52,
+        "candidate_n": 54,
+        "delta_n": 2
+      },
+      {
+        "file": "test/931d8a6094d30a23092f.json",
+        "baseline_n": 12,
+        "candidate_n": 14,
+        "delta_n": 2
+      },
+      {
+        "file": "train/104e5db5e82f9530e2bd.json",
+        "baseline_n": 31,
+        "candidate_n": 33,
+        "delta_n": 2
+      },
+      {
+        "file": "train/1aab758232f2e61546e3.json",
+        "baseline_n": 44,
+        "candidate_n": 46,
+        "delta_n": 2
+      },
+      {
+        "file": "val/29bcf02e62ad4749dd97.json",
+        "baseline_n": 12,
+        "candidate_n": 14,
+        "delta_n": 2
+      }
+    ],
+    "top_regressed": [
+      {
+        "file": "val/8cc1ce940d071697e3cf.json",
+        "baseline_n": 43,
+        "candidate_n": 41,
+        "delta_n": -2
+      },
+      {
+        "file": "test/51d7210867dcb45a09cb.json",
+        "baseline_n": 13,
+        "candidate_n": 12,
+        "delta_n": -1
+      },
+      {
+        "file": "test/5ee721494e9b7ee398b1.json",
+        "baseline_n": 4,
+        "candidate_n": 3,
+        "delta_n": -1
+      },
+      {
+        "file": "test/966ac5148294c7bd1979.json",
+        "baseline_n": 32,
+        "candidate_n": 31,
+        "delta_n": -1
+      },
+      {
+        "file": "test/9dcf1634ada42a0029f3.json",
+        "baseline_n": 43,
+        "candidate_n": 42,
+        "delta_n": -1
+      }
+    ]
+  },
+  {
+    "family": "concave",
+    "candidate_id": "S70",
+    "baseline_id": "G25",
+    "common_inputs": 1200,
+    "paired_valid": 1200,
+    "packing_ratio_count": 1200,
+    "paired_comparison_coverage": 1.0,
+    "win_count": 94,
+    "tie_count": 1037,
+    "loss_count": 69,
+    "delta_total_n": 22,
+    "improvement_percent": 0.1115,
+    "delta_mean_utilization": 0.000656,
+    "delta_mean_packing_ratio": 0.000627,
+    "delta_total_WA": -7086084.3248,
+    "delta_mean_runtime_s": 0.0567,
+    "top_improved": [
+      {
+        "file": "test/0c08cb54532f74781dbe.json",
+        "baseline_n": 52,
+        "candidate_n": 54,
+        "delta_n": 2
+      },
+      {
+        "file": "test/931d8a6094d30a23092f.json",
+        "baseline_n": 12,
+        "candidate_n": 14,
+        "delta_n": 2
+      },
+      {
+        "file": "train/104e5db5e82f9530e2bd.json",
+        "baseline_n": 31,
+        "candidate_n": 33,
+        "delta_n": 2
+      },
+      {
+        "file": "train/1aab758232f2e61546e3.json",
+        "baseline_n": 44,
+        "candidate_n": 46,
+        "delta_n": 2
+      },
+      {
+        "file": "train/77e799ab269c0e6f4f21.json",
+        "baseline_n": 42,
+        "candidate_n": 44,
+        "delta_n": 2
+      }
+    ],
+    "top_regressed": [
+      {
+        "file": "train/353bdf82f9e0b359d742.json",
+        "baseline_n": 14,
+        "candidate_n": 9,
+        "delta_n": -5
+      },
+      {
+        "file": "train/6d4445b4300e2cd41be0.json",
+        "baseline_n": 39,
+        "candidate_n": 34,
+        "delta_n": -5
+      },
+      {
+        "file": "train/e66e117327e749a40dbc.json",
+        "baseline_n": 29,
+        "candidate_n": 26,
+        "delta_n": -3
+      },
+      {
+        "file": "train/a8a6417c8da8fc8891e3.json",
+        "baseline_n": 44,
+        "candidate_n": 42,
+        "delta_n": -2
+      },
+      {
+        "file": "test/30f0bbead9994dfbca18.json",
+        "baseline_n": 14,
+        "candidate_n": 13,
+        "delta_n": -1
+      }
+    ]
+  },
+  {
+    "family": "concave",
+    "candidate_id": "S75",
+    "baseline_id": "G25",
+    "common_inputs": 1200,
+    "paired_valid": 1200,
+    "packing_ratio_count": 1200,
+    "paired_comparison_coverage": 1.0,
+    "win_count": 74,
+    "tie_count": 1050,
+    "loss_count": 76,
+    "delta_total_n": 0,
+    "improvement_percent": 0.0,
+    "delta_mean_utilization": 8e-05,
+    "delta_mean_packing_ratio": 5e-05,
+    "delta_total_WA": -860299.3174,
+    "delta_mean_runtime_s": 0.0384,
+    "top_improved": [
+      {
+        "file": "test/931d8a6094d30a23092f.json",
+        "baseline_n": 12,
+        "candidate_n": 14,
+        "delta_n": 2
+      },
+      {
+        "file": "train/104e5db5e82f9530e2bd.json",
+        "baseline_n": 31,
+        "candidate_n": 33,
+        "delta_n": 2
+      },
+      {
+        "file": "train/3d425446829f2504e9d4.json",
+        "baseline_n": 40,
+        "candidate_n": 42,
+        "delta_n": 2
+      },
+      {
+        "file": "train/85009e8a95814351c293.json",
+        "baseline_n": 13,
+        "candidate_n": 15,
+        "delta_n": 2
+      },
+      {
+        "file": "val/29bcf02e62ad4749dd97.json",
+        "baseline_n": 12,
+        "candidate_n": 14,
+        "delta_n": 2
+      }
+    ],
+    "top_regressed": [
+      {
+        "file": "val/be39a2fbffee0a412aca.json",
+        "baseline_n": 34,
+        "candidate_n": 31,
+        "delta_n": -3
+      },
+      {
+        "file": "train/a8a6417c8da8fc8891e3.json",
+        "baseline_n": 44,
+        "candidate_n": 42,
+        "delta_n": -2
+      },
+      {
+        "file": "test/4b44b37d4c1c1141f420.json",
+        "baseline_n": 38,
+        "candidate_n": 37,
+        "delta_n": -1
+      },
+      {
+        "file": "test/4c57429ab976780c6f73.json",
+        "baseline_n": 45,
+        "candidate_n": 44,
+        "delta_n": -1
+      },
+      {
+        "file": "test/51d7210867dcb45a09cb.json",
+        "baseline_n": 13,
+        "candidate_n": 12,
+        "delta_n": -1
+      }
+    ]
+  },
+  {
+    "family": "max_polygon",
+    "candidate_id": "S60",
+    "baseline_id": "G25",
+    "common_inputs": 600,
+    "paired_valid": 600,
+    "packing_ratio_count": 600,
+    "paired_comparison_coverage": 1.0,
+    "win_count": 45,
+    "tie_count": 495,
+    "loss_count": 60,
+    "delta_total_n": 14,
+    "improvement_percent": 0.1467,
+    "delta_mean_utilization": -0.005043,
+    "delta_mean_packing_ratio": -0.005947,
+    "delta_total_WA": 27229555.0043,
+    "delta_mean_runtime_s": -0.0011,
+    "top_improved": [
+      {
+        "file": "train/a44179f0bb03274d0528.json",
+        "baseline_n": 2,
+        "candidate_n": 52,
+        "delta_n": 50
+      },
+      {
+        "file": "train/4132ca6a2d393c7340d7.json",
+        "baseline_n": 2,
+        "candidate_n": 35,
+        "delta_n": 33
+      },
+      {
+        "file": "train/be6f4361edf1f397f2ad.json",
+        "baseline_n": 1,
+        "candidate_n": 25,
+        "delta_n": 24
+      },
+      {
+        "file": "test/d4f59e2dca6ca11d2ee1.json",
+        "baseline_n": 0,
+        "candidate_n": 23,
+        "delta_n": 23
+      },
+      {
+        "file": "train/3aabe3a63b9d350c5387.json",
+        "baseline_n": 0,
+        "candidate_n": 14,
+        "delta_n": 14
+      }
+    ],
+    "top_regressed": [
+      {
+        "file": "train/4b9e9b6c75018dbe4515.json",
+        "baseline_n": 33,
+        "candidate_n": 0,
+        "delta_n": -33
+      },
+      {
+        "file": "train/3b224fcbe363a1880854.json",
+        "baseline_n": 28,
+        "candidate_n": 0,
+        "delta_n": -28
+      },
+      {
+        "file": "train/708837053bad8697681c.json",
+        "baseline_n": 27,
+        "candidate_n": 0,
+        "delta_n": -27
+      },
+      {
+        "file": "train/ec8ceb754fc28eedf26b.json",
+        "baseline_n": 10,
+        "candidate_n": 0,
+        "delta_n": -10
+      },
+      {
+        "file": "train/68af50d6353b945de068.json",
+        "baseline_n": 8,
+        "candidate_n": 0,
+        "delta_n": -8
+      }
+    ]
+  },
+  {
+    "family": "max_polygon",
+    "candidate_id": "S65",
+    "baseline_id": "G25",
+    "common_inputs": 600,
+    "paired_valid": 600,
+    "packing_ratio_count": 600,
+    "paired_comparison_coverage": 1.0,
+    "win_count": 37,
+    "tie_count": 515,
+    "loss_count": 48,
+    "delta_total_n": -42,
+    "improvement_percent": -0.44,
+    "delta_mean_utilization": -0.005409,
+    "delta_mean_packing_ratio": -0.005465,
+    "delta_total_WA": 29210383.8026,
+    "delta_mean_runtime_s": -0.0268,
+    "top_improved": [
+      {
+        "file": "train/a44179f0bb03274d0528.json",
+        "baseline_n": 2,
+        "candidate_n": 49,
+        "delta_n": 47
+      },
+      {
+        "file": "train/4132ca6a2d393c7340d7.json",
+        "baseline_n": 2,
+        "candidate_n": 35,
+        "delta_n": 33
+      },
+      {
+        "file": "test/6c0a808ea9183174b34f.json",
+        "baseline_n": 0,
+        "candidate_n": 26,
+        "delta_n": 26
+      },
+      {
+        "file": "test/d4f59e2dca6ca11d2ee1.json",
+        "baseline_n": 0,
+        "candidate_n": 25,
+        "delta_n": 25
+      },
+      {
+        "file": "train/be6f4361edf1f397f2ad.json",
+        "baseline_n": 1,
+        "candidate_n": 25,
+        "delta_n": 24
+      }
+    ],
+    "top_regressed": [
+      {
+        "file": "train/fdb60ff0d9c138592ce7.json",
+        "baseline_n": 39,
+        "candidate_n": 0,
+        "delta_n": -39
+      },
+      {
+        "file": "test/eca79a0adbc3fe48acd2.json",
+        "baseline_n": 38,
+        "candidate_n": 0,
+        "delta_n": -38
+      },
+      {
+        "file": "train/4b9e9b6c75018dbe4515.json",
+        "baseline_n": 33,
+        "candidate_n": 0,
+        "delta_n": -33
+      },
+      {
+        "file": "train/3b224fcbe363a1880854.json",
+        "baseline_n": 28,
+        "candidate_n": 0,
+        "delta_n": -28
+      },
+      {
+        "file": "val/1f07b2483758b143269c.json",
+        "baseline_n": 38,
+        "candidate_n": 11,
+        "delta_n": -27
+      }
+    ]
+  },
+  {
+    "family": "max_polygon",
+    "candidate_id": "S70",
+    "baseline_id": "G25",
+    "common_inputs": 600,
+    "paired_valid": 600,
+    "packing_ratio_count": 600,
+    "paired_comparison_coverage": 1.0,
+    "win_count": 50,
+    "tie_count": 514,
+    "loss_count": 36,
+    "delta_total_n": 82,
+    "improvement_percent": 0.859,
+    "delta_mean_utilization": -0.000736,
+    "delta_mean_packing_ratio": -0.000978,
+    "delta_total_WA": 3976766.0387,
+    "delta_mean_runtime_s": -0.0037,
+    "top_improved": [
+      {
+        "file": "train/a44179f0bb03274d0528.json",
+        "baseline_n": 2,
+        "candidate_n": 48,
+        "delta_n": 46
+      },
+      {
+        "file": "train/4132ca6a2d393c7340d7.json",
+        "baseline_n": 2,
+        "candidate_n": 35,
+        "delta_n": 33
+      },
+      {
+        "file": "train/713dedf9366812b867fe.json",
+        "baseline_n": 0,
+        "candidate_n": 30,
+        "delta_n": 30
+      },
+      {
+        "file": "train/be6f4361edf1f397f2ad.json",
+        "baseline_n": 1,
+        "candidate_n": 25,
+        "delta_n": 24
+      },
+      {
+        "file": "test/d4f59e2dca6ca11d2ee1.json",
+        "baseline_n": 0,
+        "candidate_n": 19,
+        "delta_n": 19
+      }
+    ],
+    "top_regressed": [
+      {
+        "file": "train/3b224fcbe363a1880854.json",
+        "baseline_n": 28,
+        "candidate_n": 0,
+        "delta_n": -28
+      },
+      {
+        "file": "val/12672975d93162934b42.json",
+        "baseline_n": 44,
+        "candidate_n": 25,
+        "delta_n": -19
+      },
+      {
+        "file": "train/708837053bad8697681c.json",
+        "baseline_n": 27,
+        "candidate_n": 9,
+        "delta_n": -18
+      },
+      {
+        "file": "train/eaecddf0d59ab115a96f.json",
+        "baseline_n": 17,
+        "candidate_n": 0,
+        "delta_n": -17
+      },
+      {
+        "file": "train/deb87b0a19e1c2a16d7d.json",
+        "baseline_n": 15,
+        "candidate_n": 0,
+        "delta_n": -15
+      }
+    ]
+  },
+  {
+    "family": "max_polygon",
+    "candidate_id": "S75",
+    "baseline_id": "G25",
+    "common_inputs": 600,
+    "paired_valid": 600,
+    "packing_ratio_count": 600,
+    "paired_comparison_coverage": 1.0,
+    "win_count": 48,
+    "tie_count": 512,
+    "loss_count": 40,
+    "delta_total_n": -17,
+    "improvement_percent": -0.1781,
+    "delta_mean_utilization": 0.00076,
+    "delta_mean_packing_ratio": 0.00113,
+    "delta_total_WA": -4105977.1024,
+    "delta_mean_runtime_s": -0.1029,
+    "top_improved": [
+      {
+        "file": "train/4132ca6a2d393c7340d7.json",
+        "baseline_n": 2,
+        "candidate_n": 35,
+        "delta_n": 33
+      },
+      {
+        "file": "test/d4f59e2dca6ca11d2ee1.json",
+        "baseline_n": 0,
+        "candidate_n": 26,
+        "delta_n": 26
+      },
+      {
+        "file": "train/be6f4361edf1f397f2ad.json",
+        "baseline_n": 1,
+        "candidate_n": 25,
+        "delta_n": 24
+      },
+      {
+        "file": "test/0197c005a32e8b32d9c0.json",
+        "baseline_n": 0,
+        "candidate_n": 16,
+        "delta_n": 16
+      },
+      {
+        "file": "train/af93b1aa1d96a46174b9.json",
+        "baseline_n": 0,
+        "candidate_n": 14,
+        "delta_n": 14
+      }
+    ],
+    "top_regressed": [
+      {
+        "file": "test/eca79a0adbc3fe48acd2.json",
+        "baseline_n": 38,
+        "candidate_n": 3,
+        "delta_n": -35
+      },
+      {
+        "file": "train/3b224fcbe363a1880854.json",
+        "baseline_n": 28,
+        "candidate_n": 0,
+        "delta_n": -28
+      },
+      {
+        "file": "train/4b9e9b6c75018dbe4515.json",
+        "baseline_n": 33,
+        "candidate_n": 5,
+        "delta_n": -28
+      },
+      {
+        "file": "train/708837053bad8697681c.json",
+        "baseline_n": 27,
+        "candidate_n": 0,
+        "delta_n": -27
+      },
+      {
+        "file": "train/eaecddf0d59ab115a96f.json",
+        "baseline_n": 17,
+        "candidate_n": 0,
+        "delta_n": -17
+      }
+    ]
+  }
+]

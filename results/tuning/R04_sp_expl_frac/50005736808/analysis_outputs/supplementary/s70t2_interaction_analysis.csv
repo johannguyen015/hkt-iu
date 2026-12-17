@@ -1,0 +1,9 @@
+family,config_id,start_ratio,tries,total_n,delta_n_vs_G25,delta_n_vs_S70,n_eq_0,collapse_vs_same_sr_tries3,collapse_loss_vs_same_sr_tries3,non_collapse_delta_vs_same_sr_tries3,collapse_vs_G25,collapse_loss_vs_G25,non_collapse_delta_vs_G25
+concave,G25,0.8,3,19734,0,-22,0,0,0,0,0,0,0
+concave,T2,0.8,2,16892,-2842,-2864,14,244,-2814,-28,244,-2814,-28
+concave,S70,0.7,3,19756,22,0,0,0,0,0,3,-7,29
+concave,S70T2,0.7,2,18457,-1277,-1299,6,106,-1315,16,108,-1328,51
+max_polygon,G25,0.8,3,9546,0,-82,62,0,0,0,0,0,0
+max_polygon,T2,0.8,2,6664,-2882,-2964,87,151,-3042,160,151,-3042,160
+max_polygon,S70,0.7,3,9628,82,0,64,0,0,0,11,-128,210
+max_polygon,S70T2,0.7,2,9094,-452,-534,72,36,-508,-26,39,-564,112

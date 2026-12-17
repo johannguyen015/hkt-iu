@@ -1,0 +1,14 @@
+metric,observed_count,total_completed,coverage,mean,median,p95,max,note
+solver_runtime_s,10900,10900,1.0,90.41835,92.847797,95.083922,99.629041,observed
+independent_checker_time_s,10900,10900,1.0,0.132398,0.119574,0.228676,0.420505,observed
+input_validation_time_s,0,10900,0.0,,,,,unavailable (null in raw results)
+preprocessing_time_s,0,10900,0.0,,,,,unavailable (null in raw results)
+greedy_time_s,0,10900,0.0,,,,,unavailable (null in raw results)
+sparrow_preparation_time_s,0,10900,0.0,,,,,unavailable (null in raw results)
+sparrow_optimization_time_s,0,10900,0.0,,,,,unavailable (null in raw results)
+internal_checker_time_s,0,10900,0.0,,,,,unavailable (null in raw results)
+output_serialization_time_s,0,10900,0.0,,,,,unavailable (null in raw results)
+unattributed_time_s,0,10900,0.0,,,,,unavailable (null in raw results)
+actual_sparrow_attempts,10422,10900,0.956147,2.792266,3.0,3.0,3.0,observed
+greedy_start_n,10633,10900,0.975505,2.330198,0.0,18.0,62.0,observed
+sparrow_result_n,9881,10900,0.906514,17.124178,13.0,46.0,68.0,observed

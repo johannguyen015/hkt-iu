@@ -1,0 +1,17 @@
+family,candidate,first_guess_vs_G25,pairs,win,tie,loss,delta_total_n,boot95_lo,boot95_hi,signflip_perm_p
+concave,S60,same,170,2,167,1,1,-2.0,5.0,1.0
+concave,S60,different,1030,65,889,76,-7,-33.0,19.0,0.6440677966101694
+concave,S65,same,167,2,164,1,1,-2.0,5.0,1.0
+concave,S65,different,1033,83,885,65,22,-3.0,47.0,0.10309484525773711
+concave,S70,same,238,2,234,2,0,-4.0,4.0,1.0
+concave,S70,different,962,92,803,67,22,-9.0,52.0,0.1783410829458527
+concave,S75,same,416,4,407,5,-1,-7.0,5.0,1.0
+concave,S75,different,784,70,643,71,1,-25.0,27.0,1.0
+max_polygon,S60,same,33,1,31,1,0,-3.0,3.0,1.0
+max_polygon,S60,different,537,44,436,57,44,-121.0,226.0,0.6377681115944203
+max_polygon,S65,same,33,1,32,0,1,0.0,3.0,1.0
+max_polygon,S65,different,538,35,458,45,-2,-207.0,201.0,0.992450377481126
+max_polygon,S70,same,77,2,73,2,-2,-10.0,4.0,0.8770061496925153
+max_polygon,S70,different,491,48,412,31,135,-13.0,307.0,0.10304484775761212
+max_polygon,S75,same,176,7,161,8,4,-23.0,35.0,0.8565571721413929
+max_polygon,S75,different,391,40,321,30,22,-124.0,172.02499999999964,0.7896105194740263

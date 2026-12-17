@@ -1,0 +1,21 @@
+family,set,inputs,best_fixed,best_fixed_total_n,G25_total_n,oracle_total_n,oracle_gain_vs_best,oracle_gain_pct,top6_gain_share,unique_best
+concave,R03 start_ratio (5),1200,S65,19757,19734,19899,142,0.7187,0.0704,S70:19;S75:14;S65:13;S60:12;G25:11
+concave,R01 angle (4),1200,G25,19734,19734,19877,143,0.7246,0.0979,G25:260;A45:25;A15:23;A30:14
+concave,R02 tries@90 (4),1200,G25,19734,19734,19874,140,0.7094,0.0857,G25:65;T2:46;T4:27;T1:25
+concave,cumulative (11),1200,S65,19757,19734,20032,275,1.3919,0.0509,A15:19;A45:14;T2:14;T1:14;S70:9;S75:9;A30:7;S60:7;S65:6;G25:5;T4:3
+concave,"cumulative excl T1,T2 (9)",1200,S65,19757,19734,19999,242,1.2249,0.0579,A15:20;A45:17;S70:12;S75:11;G25:10;S65:9;S60:9;A30:8;T4:3
+concave,pair A15+S70,1200,,,19734,19848,,,,
+concave,pair S65+S70,1200,,,19734,19843,,,,
+concave,pair A30+S70,1200,,,19734,19842,,,,
+concave,pair A15+S65,1200,,,19734,19839,,,,
+concave,pair T2+S70,1200,,,19734,19838,,,,
+max_polygon,R03 start_ratio (5),600,S70,9628,9546,9894,266,2.7628,0.4662,S70:15;G25:15;S60:11;S75:10;S65:5
+max_polygon,R01 angle (4),600,G25,9546,9546,9704,158,1.6551,0.8228,G25:147;A45:8;A30:3;A15:3
+max_polygon,R02 tries@90 (4),600,G25,9546,9546,9794,248,2.5979,0.621,T2:37;G25:32;T4:11;T1:6
+max_polygon,cumulative (11),600,S70,9628,9546,9961,333,3.4587,0.4505,T2:14;S70:10;S60:10;G25:9;S65:5;S75:4;T1:4;A15:2;A30:1;A45:1
+max_polygon,"cumulative excl T1,T2 (9)",600,S70,9628,9546,9943,315,3.2717,0.4762,S70:11;G25:11;S60:11;S75:9;S65:5;A15:2;A45:2;A30:1;T4:1
+max_polygon,pair G25+S70,600,,,9546,9782,,,,
+max_polygon,pair S65+S70,600,,,9546,9780,,,,
+max_polygon,pair G25+S65,600,,,9546,9774,,,,
+max_polygon,pair A45+S70,600,,,9546,9769,,,,
+max_polygon,pair G25+S60,600,,,9546,9767,,,,

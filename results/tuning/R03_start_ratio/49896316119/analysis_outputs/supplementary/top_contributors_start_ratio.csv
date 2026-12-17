@@ -1,0 +1,65 @@
+family,candidate,input_file,n_area,n_G25,n_cand,delta,ST_G25,ST_cand,fb_G25,fb_cand,att_G25,att_cand,cpu_G25,cpu_cand
+concave,S60,test/931d8a6094d30a23092f.json,22,12,15,3,False,False,False,False,3,3,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V45 96-Core Processor
+concave,S60,train/104e5db5e82f9530e2bd.json,48,31,33,2,False,False,True,True,3,3,AMD EPYC 7763 64-Core Processor,AMD EPYC 9V74 80-Core Processor
+concave,S60,train/1aab758232f2e61546e3.json,65,44,46,2,False,False,False,False,3,3,AMD EPYC 7763 64-Core Processor,Intel(R) Xeon(R) 6975P-C
+concave,S60,train/3d425446829f2504e9d4.json,58,40,42,2,False,False,False,True,3,3,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V45 96-Core Processor
+concave,S60,train/77e799ab269c0e6f4f21.json,71,42,44,2,False,False,False,True,3,3,AMD EPYC 9V74 80-Core Processor,AMD EPYC 9V45 96-Core Processor
+concave,S60,train/96ac32b2b0fcec6532b3.json,71,45,43,-2,False,False,False,False,3,3,AMD EPYC 9V45 96-Core Processor,INTEL(R) XEON(R) PLATINUM 8573C
+concave,S60,train/c1c3c694649cb6b58b69.json,67,39,41,2,False,False,False,False,3,3,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V45 96-Core Processor
+concave,S60,val/2fd9011a02b68181dddf.json,30,20,18,-2,False,False,False,False,3,3,INTEL(R) XEON(R) PLATINUM 8573C,Intel(R) Xeon(R) 6975P-C
+concave,S65,test/0c08cb54532f74781dbe.json,79,52,54,2,False,False,False,False,3,3,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V45 96-Core Processor
+concave,S65,test/931d8a6094d30a23092f.json,22,12,14,2,False,False,False,False,3,3,Intel(R) Xeon(R) 6975P-C,Intel(R) Xeon(R) 6975P-C
+concave,S65,train/104e5db5e82f9530e2bd.json,48,31,33,2,False,False,True,True,3,3,AMD EPYC 7763 64-Core Processor,Intel(R) Xeon(R) 6975P-C
+concave,S65,train/1aab758232f2e61546e3.json,65,44,46,2,False,False,False,False,3,3,AMD EPYC 7763 64-Core Processor,AMD EPYC 9V45 96-Core Processor
+concave,S65,val/29bcf02e62ad4749dd97.json,20,12,14,2,False,False,False,False,3,3,AMD EPYC 7763 64-Core Processor,AMD EPYC 9V45 96-Core Processor
+concave,S65,val/8cc1ce940d071697e3cf.json,60,43,41,-2,False,False,False,False,3,3,Intel(R) Xeon(R) 6975P-C,Intel(R) Xeon(R) 6975P-C
+concave,S65,test/048f7631670ab595ef19.json,80,51,52,1,False,False,False,False,3,3,AMD EPYC 7763 64-Core Processor,AMD EPYC 9V45 96-Core Processor
+concave,S65,test/1ccf765881c955c93092.json,15,10,11,1,False,False,False,False,3,3,Intel(R) Xeon(R) 6975P-C,Intel(R) Xeon(R) 6975P-C
+concave,S70,train/353bdf82f9e0b359d742.json,23,14,9,-5,False,False,False,False,3,3,INTEL(R) XEON(R) PLATINUM 8573C,AMD EPYC 9V74 80-Core Processor
+concave,S70,train/6d4445b4300e2cd41be0.json,65,39,34,-5,False,False,False,False,3,3,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V45 96-Core Processor
+concave,S70,train/e66e117327e749a40dbc.json,48,29,26,-3,False,False,False,False,3,3,AMD EPYC 9V74 80-Core Processor,AMD EPYC 9V74 80-Core Processor
+concave,S70,test/0c08cb54532f74781dbe.json,79,52,54,2,False,False,False,False,3,3,Intel(R) Xeon(R) 6975P-C,Intel(R) Xeon(R) 6973P-C
+concave,S70,test/931d8a6094d30a23092f.json,22,12,14,2,False,False,False,False,3,3,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V45 96-Core Processor
+concave,S70,train/104e5db5e82f9530e2bd.json,48,31,33,2,False,False,True,True,3,3,AMD EPYC 7763 64-Core Processor,Intel(R) Xeon(R) 6973P-C
+concave,S70,train/1aab758232f2e61546e3.json,65,44,46,2,False,False,False,False,3,3,AMD EPYC 7763 64-Core Processor,AMD EPYC 9V45 96-Core Processor
+concave,S70,train/77e799ab269c0e6f4f21.json,71,42,44,2,False,False,False,True,3,3,AMD EPYC 9V74 80-Core Processor,AMD EPYC 9V45 96-Core Processor
+concave,S75,val/be39a2fbffee0a412aca.json,51,34,31,-3,False,False,False,False,3,3,AMD EPYC 7763 64-Core Processor,AMD EPYC 9V45 96-Core Processor
+concave,S75,test/931d8a6094d30a23092f.json,22,12,14,2,False,False,False,False,3,3,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V74 80-Core Processor
+concave,S75,train/104e5db5e82f9530e2bd.json,48,31,33,2,False,False,True,True,3,3,AMD EPYC 7763 64-Core Processor,AMD EPYC 9V74 80-Core Processor
+concave,S75,train/3d425446829f2504e9d4.json,58,40,42,2,False,False,False,True,3,3,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V45 96-Core Processor
+concave,S75,train/85009e8a95814351c293.json,23,13,15,2,False,False,False,False,3,3,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V45 96-Core Processor
+concave,S75,train/a8a6417c8da8fc8891e3.json,59,44,42,-2,False,False,False,False,3,3,AMD EPYC 9V45 96-Core Processor,AMD EPYC 7763 64-Core Processor
+concave,S75,val/29bcf02e62ad4749dd97.json,20,12,14,2,False,False,False,False,3,3,AMD EPYC 7763 64-Core Processor,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+concave,S75,test/0c08cb54532f74781dbe.json,79,52,53,1,False,False,False,False,3,3,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V45 96-Core Processor
+max_polygon,S60,train/a44179f0bb03274d0528.json,76,2,52,50,False,False,False,False,1,3,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V45 96-Core Processor
+max_polygon,S60,train/4132ca6a2d393c7340d7.json,50,2,35,33,False,False,False,False,1,3,Intel(R) Xeon(R) 6975P-C,Intel(R) Xeon(R) 6975P-C
+max_polygon,S60,train/4b9e9b6c75018dbe4515.json,49,33,0,-33,False,False,False,True,3,,AMD EPYC 9V45 96-Core Processor,AMD EPYC 7763 64-Core Processor
+max_polygon,S60,train/3b224fcbe363a1880854.json,42,28,0,-28,False,True,False,False,3,,AMD EPYC 9V74 80-Core Processor,Intel(R) Xeon(R) 6975P-C
+max_polygon,S60,train/708837053bad8697681c.json,42,27,0,-27,False,False,False,True,3,,Intel(R) Xeon(R) 6975P-C,Intel(R) Xeon(R) 6975P-C
+max_polygon,S60,train/be6f4361edf1f397f2ad.json,36,1,25,24,False,False,False,False,1,3,AMD EPYC 9V45 96-Core Processor,Intel(R) Xeon(R) 6975P-C
+max_polygon,S60,test/d4f59e2dca6ca11d2ee1.json,39,0,23,23,False,False,True,False,1,1,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,AMD EPYC 7763 64-Core Processor
+max_polygon,S60,train/3aabe3a63b9d350c5387.json,24,0,14,14,False,False,True,False,,1,AMD EPYC 7763 64-Core Processor,Intel(R) Xeon(R) 6973P-C
+max_polygon,S65,train/a44179f0bb03274d0528.json,76,2,49,47,False,False,False,False,1,1,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V74 80-Core Processor
+max_polygon,S65,train/fdb60ff0d9c138592ce7.json,59,39,0,-39,False,False,False,True,3,,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V45 96-Core Processor
+max_polygon,S65,test/eca79a0adbc3fe48acd2.json,57,38,0,-38,False,False,False,True,3,,INTEL(R) XEON(R) PLATINUM 8573C,AMD EPYC 9V74 80-Core Processor
+max_polygon,S65,train/4132ca6a2d393c7340d7.json,50,2,35,33,False,False,False,False,1,3,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V45 96-Core Processor
+max_polygon,S65,train/4b9e9b6c75018dbe4515.json,49,33,0,-33,False,True,False,True,3,,AMD EPYC 9V45 96-Core Processor,AMD EPYC 9V45 96-Core Processor
+max_polygon,S65,train/3b224fcbe363a1880854.json,42,28,0,-28,False,True,False,False,3,,AMD EPYC 9V74 80-Core Processor,AMD EPYC 9V45 96-Core Processor
+max_polygon,S65,val/1f07b2483758b143269c.json,62,38,11,-27,False,False,False,False,2,2,AMD EPYC 9V74 80-Core Processor,AMD EPYC 7763 64-Core Processor
+max_polygon,S65,test/6c0a808ea9183174b34f.json,40,0,26,26,False,False,True,False,1,1,AMD EPYC 9V45 96-Core Processor,AMD EPYC 9V45 96-Core Processor
+max_polygon,S70,train/a44179f0bb03274d0528.json,76,2,48,46,False,False,False,False,1,1,Intel(R) Xeon(R) 6975P-C,Intel(R) Xeon(R) 6975P-C
+max_polygon,S70,train/4132ca6a2d393c7340d7.json,50,2,35,33,False,False,False,False,1,3,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V74 80-Core Processor
+max_polygon,S70,train/713dedf9366812b867fe.json,43,0,30,30,False,False,True,False,1,3,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V45 96-Core Processor
+max_polygon,S70,train/3b224fcbe363a1880854.json,42,28,0,-28,False,True,False,False,3,,AMD EPYC 9V74 80-Core Processor,Intel(R) Xeon(R) 6975P-C
+max_polygon,S70,train/be6f4361edf1f397f2ad.json,36,1,25,24,False,False,False,False,1,3,AMD EPYC 9V45 96-Core Processor,AMD EPYC 7763 64-Core Processor
+max_polygon,S70,test/d4f59e2dca6ca11d2ee1.json,39,0,19,19,False,False,True,False,1,1,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+max_polygon,S70,val/12672975d93162934b42.json,67,44,25,-19,False,False,False,False,3,1,AMD EPYC 9V74 80-Core Processor,AMD EPYC 9V45 96-Core Processor
+max_polygon,S70,train/708837053bad8697681c.json,42,27,9,-18,False,False,False,False,3,1,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V45 96-Core Processor
+max_polygon,S75,test/eca79a0adbc3fe48acd2.json,57,38,3,-35,False,False,False,False,3,1,INTEL(R) XEON(R) PLATINUM 8573C,AMD EPYC 7763 64-Core Processor
+max_polygon,S75,train/4132ca6a2d393c7340d7.json,50,2,35,33,False,False,False,False,1,3,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V74 80-Core Processor
+max_polygon,S75,train/3b224fcbe363a1880854.json,42,28,0,-28,False,True,False,False,3,,AMD EPYC 9V74 80-Core Processor,INTEL(R) XEON(R) PLATINUM 8573C
+max_polygon,S75,train/4b9e9b6c75018dbe4515.json,49,33,5,-28,False,False,False,False,3,1,AMD EPYC 9V45 96-Core Processor,AMD EPYC 9V74 80-Core Processor
+max_polygon,S75,train/708837053bad8697681c.json,42,27,0,-27,False,True,False,True,3,,Intel(R) Xeon(R) 6975P-C,Intel(R) Xeon(R) 6973P-C
+max_polygon,S75,test/d4f59e2dca6ca11d2ee1.json,39,0,26,26,False,False,True,False,1,3,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,AMD EPYC 9V45 96-Core Processor
+max_polygon,S75,train/be6f4361edf1f397f2ad.json,36,1,25,24,False,False,False,False,1,3,AMD EPYC 9V45 96-Core Processor,Intel(R) Xeon(R) 6973P-C
+max_polygon,S75,train/eaecddf0d59ab115a96f.json,24,17,0,-17,False,True,False,False,3,,Intel(R) Xeon(R) 6975P-C,AMD EPYC 9V74 80-Core Processor

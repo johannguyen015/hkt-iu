@@ -1,0 +1,6 @@
+check,common_keys,only_left,only_right,n_mismatch,task_id_mismatch,n_mismatch_examples
+G25 R03 vs R02,1900,0,0,0,0,
+G25 R02 vs R01,1900,0,0,0,0,
+A45 R02 vs R01,1800,0,0,0,0,
+A30 R02 vs R01,1800,0,0,0,0,
+A15 R02 vs R01,1800,0,0,0,0,

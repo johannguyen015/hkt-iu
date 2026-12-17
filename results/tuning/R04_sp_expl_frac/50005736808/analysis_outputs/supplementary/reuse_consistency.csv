@@ -1,0 +1,8 @@
+check,common_keys,left_reused,left_fresh,only_left,only_right,n_mismatch,task_id_mismatch,crash_flag_changed,crash_change_examples,n_mismatch_examples
+G25 R04 vs R03,1900,1900,0,0,0,0,0,0,,
+S70 R04 vs R03,1800,1799,1,0,0,0,0,1,test/f64bae3391aa2cf7c616.json:n=6(True->False),
+G25 R03 vs R02,1900,1900,0,0,0,0,0,0,,
+G25 R02 vs R01,1900,1900,0,0,0,0,0,0,,
+A45 R02 vs R01,1800,1800,0,0,0,0,0,0,,
+A30 R02 vs R01,1800,1800,0,0,0,0,0,0,,
+A15 R02 vs R01,1800,1799,1,0,0,0,0,1,test/a9833b630e6fa2e4f6f0.json:n=10(True->False),

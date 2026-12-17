@@ -1,0 +1,24 @@
+{
+  "script": "r03_cumulative_supplementary.py",
+  "bootstrap_iters": 10000,
+  "signflip_iters": 20000,
+  "rng_seed": 20261217,
+  "figures": true,
+  "input_hashes_before": {
+    "results\\tuning\\R01_angle_step\\49613561629\\raw_results.jsonl": "b223ab77ffb10ae7b861f480fcfa9049864b957925495a0a32b73c57925a5942",
+    "results\\tuning\\R02_tries\\49765297420\\raw_results.jsonl": "98e69fca97f70038b291397981d03950ed9e537c7082ec3e3cdd30e778ae258a",
+    "results\\tuning\\R03_start_ratio\\49896316119\\raw_results.jsonl": "f9feea84e059834e2a2a0a454cee1ab9e9c02b0f9c26f60ddc81dff2a47e289c",
+    "results\\tuning\\R03_start_ratio\\49896316119\\manifest.json": "65da421f1fe29fbc3e5232d4ac0813bdf35704b3de312ccd76a48c102a21a731"
+  },
+  "input_hashes_unchanged": true,
+  "sources": {
+    "R01": "results\\tuning\\R01_angle_step\\49613561629",
+    "R02": "results\\tuning\\R02_tries\\49765297420",
+    "R03": "results\\tuning\\R03_start_ratio\\49896316119"
+  },
+  "notes": [
+    "Cumulative view: R01 configs + G25 + T* taken from R02 artifact (R01 reused, A15 crash re-run clean), S* taken from R03 artifact. Records are not double-counted.",
+    "Pseudo-replicates: start_ratio only sets the first guess; equal first guess => identical solver parameters, so delta is run-to-run noise.",
+    "Bootstrap / sign tests resample inputs at seed 0 only; they do not replace multi-seed replication."
+  ]
+}

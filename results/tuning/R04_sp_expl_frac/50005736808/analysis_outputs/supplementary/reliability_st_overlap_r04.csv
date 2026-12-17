@@ -1,0 +1,13 @@
+family,config_id,completed,fallback_used,supervisor_timeout,st_and_fb,clean_fb_attNone,solver_crashed,n_eq_0
+concave,G25,1200,85,0,0,4,0,0
+concave,S70,1200,94,0,0,3,0,0
+concave,S70E80,1200,88,0,0,4,0,0
+concave,S70E70,1200,86,0,0,4,0,0
+concave,S70E60,1200,84,0,0,4,0,0
+concave,S70T2,1200,90,0,0,4,0,6
+max_polygon,G25,600,38,39,15,16,0,62
+max_polygon,S70,600,36,41,13,18,0,64
+max_polygon,S70E80,600,35,47,17,14,0,65
+max_polygon,S70E70,600,31,42,13,15,0,60
+max_polygon,S70E60,600,41,42,14,21,0,69
+max_polygon,S70T2,600,44,43,15,17,0,72

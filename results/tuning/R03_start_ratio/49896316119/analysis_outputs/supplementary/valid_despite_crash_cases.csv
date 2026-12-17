@@ -1,0 +1,4 @@
+config_id,family,input_file,n_area,n,valid,status,exit_code,error,checker_errors,fallback_used,supervisor_timeout,outer_timeout,actual_sparrow_attempts,greedy_start_n,sparrow_result_n,solver_runtime_s,cpu_model,workflow_run_id,n_G25,n_A45,n_A30,n_A15,n_T1,n_T2,n_T4,n_S60,n_S65,n_S70,n_S75
+S70,max_polygon,test/f64bae3391aa2cf7c616.json,8,6,True,ok,0,,[],False,False,False,3,0,6,94.2973,AMD EPYC 9V74 80-Core Processor,49896316119,6,6,6,6,0,6,6,6,6,6,6
+S75,max_polygon,test/152f09db3dbf14b3259f.json,5,0,True,ok,0,,[],True,False,False,1,0,,95.8467,AMD EPYC 9V45 96-Core Processor,49896316119,0,0,0,0,0,0,0,0,0,0,0
+"A15 (R01 original, re-run clean in R02)",max_polygon,test/a9833b630e6fa2e4f6f0.json,15,10,True,ok,0,,[],False,False,False,3,0,10,93.6112,Intel(R) Xeon(R) 6975P-C,49613561629,,,,,,,,,,,
