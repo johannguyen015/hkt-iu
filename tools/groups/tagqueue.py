@@ -21,7 +21,7 @@ A machine that starts again under the same host name takes its own claims back a
 and reuses the rows of its local CSV for the configs it had already run on a file (same engine / strategy codes).
 
     uv run python -m tools.groups.tagqueue work --home mixed --slots 2 --out results_q [--max-hours 5.4] [--last v2t3]
-    uv run python -m tools.groups.tagqueue status
+    uv run python -m tools.groups.tagqueue status            # OVERALL of `group`
     uv run python -m tools.groups.tagqueue group         (per group: stage, done, machines on it now)
     uv run python -m tools.groups.tagqueue machines      (per machine: state, files now, files done)
     uv run python -m tools.groups.tagqueue collect --out ..\\ketqua_g25\\v2\\queue
@@ -490,6 +490,11 @@ def readOwnRows(csv_path):
 
 
 def runStatus(args):
+    if not args.exit_code:  # people: the OVERALL part of `group`; workflows (--exit-code) keep the short table
+        snap = takeSnapshot()
+        print(f"STATUS  {time.strftime('%d/%m %H:%M', time.localtime(snap['now']))}", end="")
+        printOverall(snap)
+        return EXIT_DONE
     queue = Queue(ALL_TIERS[: ALL_TIERS.index(args.last) + 1])
     board = queue.board(fresh=True)
     left = 0
@@ -875,7 +880,7 @@ def main(argv=None):
     p.add_argument("--out", default="results_queue", help="local copy of every row (CSV)")
     p.add_argument("--host", default=None)
     p.add_argument("--keep-awake", action="store_true", help="Windows: no sleep while running")
-    p = sub.add_parser("status", help="files done per group and tier")
+    p = sub.add_parser("status", help="the OVERALL part of `group` (with --exit-code: short table for workflows)")
     p.add_argument("--last", default="test", choices=ALL_TIERS, help="last tier shown (workflows pass their own)")
     p.add_argument("--exit-code", action="store_true", help="exit 10 while work is left (for scripts / workflows)")
     sub.add_parser("group", help="per group: stage, files done, machines on it now, files done per tier")
