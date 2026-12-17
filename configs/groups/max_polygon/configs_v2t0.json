@@ -1,0 +1,256 @@
+[
+ {
+  "id": "max_polygon-g25",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9
+  },
+  "why": "g25 (reference)"
+ },
+ {
+  "id": "max_polygon-v2t0-g25-seed1",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "seed": 1
+  },
+  "why": "g25, other seed: noise"
+ },
+ {
+  "id": "max_polygon-v2t0-fix",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false
+  },
+  "why": "g25 + no greedy start / fallback (hang on 256 vertices)"
+ },
+ {
+  "id": "max_polygon-v2t0-sr65-t2-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.65
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "max_polygon-v2t0-sr65-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.65
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "max_polygon-v2t0-sr65-t3-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.65
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "max_polygon-v2t0-sr65-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.65
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "max_polygon-v2t0-sr70-t2-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.7
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "max_polygon-v2t0-sr70-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.7
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "max_polygon-v2t0-sr70-t3-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.7
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "max_polygon-v2t0-sr70-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.7
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "max_polygon-v2t0-sr70-t3-a45",
+  "options": {
+   "angle_step": 45,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.7
+  },
+  "why": "rotation step between 90 and free"
+ },
+ {
+  "id": "max_polygon-v2t0-sr70-t3-a30",
+  "options": {
+   "angle_step": 30,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.7
+  },
+  "why": "rotation step between 90 and free"
+ },
+ {
+  "id": "max_polygon-v2t0-sr70-t3-a15",
+  "options": {
+   "angle_step": 15,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.7
+  },
+  "why": "rotation step between 90 and free"
+ },
+ {
+  "id": "max_polygon-v2t0-sr70-t3-free-ex80",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.8,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.7
+  },
+  "why": "exploration / compression share"
+ },
+ {
+  "id": "max_polygon-v2t0-sr70-t3-free-ex95",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.95,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.7
+  },
+  "why": "exploration / compression share"
+ },
+ {
+  "id": "max_polygon-v2t0-sr70-t3-free-simpl1",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.7,
+   "sp_poly_simpl_tolerance": 0.001
+  },
+  "why": "256-vertex pieces: simpler outlines = faster checks = more iterations"
+ },
+ {
+  "id": "max_polygon-v2t0-sr70-t3-free-simpl5",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.7,
+   "sp_poly_simpl_tolerance": 0.005
+  },
+  "why": "same, coarser"
+ },
+ {
+  "id": "max_polygon-v2t0-sr70-t3-free-small30",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.7,
+   "sp_small_step": 30
+  },
+  "why": "30 types, size ratio ~18: finer rotation for small pieces"
+ }
+]

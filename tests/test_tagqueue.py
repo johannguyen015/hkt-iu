@@ -36,6 +36,7 @@ def test_push_ref_is_a_lock(remote):
 
 
 def _plan(monkeypatch, files_per_tier=3):
+    monkeypatch.setattr(tq, "QUEUE_GROUPS", ("mixed", "irregular", "max_mixed"))  # 3 groups keep the tests short
     files = {}
     for g in tq.QUEUE_GROUPS:
         for k, t in enumerate(tq.ALL_TIERS):

@@ -204,13 +204,97 @@ def _v2(group, name, why, **changes):
     return {"id": f"{group}-v2t0-{name}", "options": opts, "why": why}
 
 
-def v2T0(group):
-    """T0 configs of plan v2: g25 (+ a rerun with another seed = noise), then a small grid on the three levers the
-    traces point at (first guess start_ratio, number of packs `tries`, rotation), then group-specific ones."""
+# ---- plan v2 for the 7 other generator groups (17/12, analysis: .context/phan-tich-7-nhom.md) ----------------
+# Pilot on 4 train files per group (g25 vs free rotation with no greedy start): reachable n / n_max is about
+# garment 0.83-0.89, concave 0.5-0.7, circles 0.77-0.82, long 0.6-0.7 (n is small), max_polygon 0.68-0.71,
+# max_vertices 0.55-0.6. In the 4 first groups the best first guess sat a little under the reachable share.
+START.update({"garment": 0.85, "concave": 0.6, "circles": 0.8, "long": 0.65, "max_polygon": 0.7,
+              "max_vertices": 0.55})
+# 256-vertex pieces: the greedy B start hangs like in irregular (g25 gave n = 0 on 3/3 max_vertices files).
+FIX.update({"max_polygon": {"greedy_start": False, "worker_fallback": False},
+            "max_vertices": {"greedy_start": False, "worker_fallback": False}})
+# Rotation grid per group: "full" = 90 / free x start x tries + fixed steps 45 / 30 / 15 (as the first groups);
+# "free" = free rotation only (long: strips drawn at a slant do not fit 1500 mm at 0 / 90 deg, sparrow stops
+# with "could not construct an initial placement" and g25 ends with n = 0); "none" = every piece is a disk, the
+# angle does nothing (circles), so the grid is start x tries instead.
+ROTATION = {"garment": "full", "concave": "full", "max_polygon": "full", "max_vertices": "full", "long": "free",
+            "circles": "none"}
+NO_SEARCH = ("tangent", "oversize")  # n is fixed by geometry: val + test only
+
+
+def _v2Other(group):
     base = baseline(group)
     out = [dict(base, why="g25 (reference)"),
            {"id": f"{group}-v2t0-g25-seed1", "options": dict(baseOptions(group), seed=1), "why": "g25, other seed: noise"}]
-    if group == "tangent":
+    r, rot = START[group], ROTATION[group]
+    tag_r = int(round(r * 100))
+    if group in FIX:
+        out.append(_v2(group, "fix", "g25 + no greedy start / fallback (hang on 256 vertices)"))
+    if group == "long":
+        out.append(_v2(group, "free", "g25 + free rotation only: is the n = 0 of g25 only the 90 deg grid?",
+                       angle_step=None))
+    starts = (round(r - 0.05, 2), r)
+    if rot == "full":
+        for sr in starts:
+            for tries in (2, 3):
+                for angle, tag in ((90, "a90"), (None, "free")):
+                    out.append(_v2(group, f"sr{int(round(sr * 100))}-t{tries}-{tag}",
+                                   "first guess near the reachable n; fewer longer packs; free rotation",
+                                   start_ratio=sr, tries=tries, angle_step=angle))
+        for angle in (45, 30, 15):
+            out.append(_v2(group, f"sr{tag_r}-t3-a{angle}", "rotation step between 90 and free",
+                           start_ratio=r, angle_step=angle))
+    else:
+        for sr in starts:
+            for tries in (2, 3, 4):
+                out.append(_v2(group, f"sr{int(round(sr * 100))}-t{tries}-free",
+                               "first guess near the reachable n; number of packs" + (
+                                   " (disks: angle does nothing)" if rot == "none" else " (free rotation is needed)"),
+                               start_ratio=sr, tries=tries, angle_step=None))
+    for ef in (0.8, 0.95):
+        out.append(_v2(group, f"sr{tag_r}-t3-free-ex{int(ef * 100)}", "exploration / compression share",
+                       start_ratio=r, angle_step=None, sp_expl_frac=ef))
+    free = {"start_ratio": r, "angle_step": None}
+    extra = {
+        "garment": [("pairs", "4 copies per type, near-rectangular (0.88): pre-joined pairs", {"pairs": True}),
+                    ("nopb", "prebuffer off", {"prebuffer": False}),
+                    ("small30", "small pieces (size ratio ~17) get a finer rotation", {"sp_small_step": 30})],
+        "concave": [("pairs", "L / T / U shapes interlock: pre-joined pairs", {"pairs": True}),
+                    ("nc01", "close narrow concavities (sp_nc 0.01): faster checks", {"sp_nc_dist": 0.01,
+                                                                                     "sp_nc_area": 0.01}),
+                    ("nopb", "prebuffer off", {"prebuffer": False})],
+        "circles": [("noimp400", "sparrow gives up a stuck move sooner", {"sp_iter_no_imprv_limit": 400}),
+                    ("noimp800", "sparrow keeps trying a stuck move longer", {"sp_iter_no_imprv_limit": 800}),
+                    ("simpl1", "disks are 64-gons: simpler outlines = faster checks",
+                     {"sp_poly_simpl_tolerance": 0.001}),
+                    ("nopb", "prebuffer off", {"prebuffer": False})],
+        "long": [("small30", "one strip ~69 % of the set, the rest is small (size ratio ~200): finer rotation",
+                  {"sp_small_step": 30}),
+                 ("fill10", "small pieces fill the holes beside the strips: one more set", {"fill_frac": 0.1}),
+                 ("nopb", "prebuffer off", {"prebuffer": False})],
+        "max_polygon": [("simpl1", "256-vertex pieces: simpler outlines = faster checks = more iterations",
+                         {"sp_poly_simpl_tolerance": 0.001}),
+                        ("simpl5", "same, coarser", {"sp_poly_simpl_tolerance": 0.005}),
+                        ("small30", "30 types, size ratio ~18: finer rotation for small pieces", {"sp_small_step": 30})],
+        "max_vertices": [("simpl1", "every piece has 256 vertices: simpler outlines = faster checks",
+                          {"sp_poly_simpl_tolerance": 0.001}),
+                         ("simpl5", "same, coarser", {"sp_poly_simpl_tolerance": 0.005}),
+                         ("simpl10", "same, coarsest", {"sp_poly_simpl_tolerance": 0.01})],
+    }[group]
+    for name, why, changes in extra:
+        out.append(_v2(group, f"sr{tag_r}-t3-free-{name}", why, **free, **changes))
+    return out
+
+
+def v2T0(group):
+    """T0 configs of plan v2: g25 (+ a rerun with another seed = noise), then a small grid on the three levers the
+    traces point at (first guess start_ratio, number of packs `tries`, rotation), then group-specific ones."""
+    if group in ROTATION:
+        return _v2Other(group)
+    base = baseline(group)
+    out = [dict(base, why="g25 (reference)"),
+           {"id": f"{group}-v2t0-g25-seed1", "options": dict(baseOptions(group), seed=1), "why": "g25, other seed: noise"}]
+    if group in NO_SEARCH:
         return out
     r = START[group]
     if group == "irregular":

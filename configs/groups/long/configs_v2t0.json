@@ -1,0 +1,158 @@
+[
+ {
+  "id": "long-g25",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9
+  },
+  "why": "g25 (reference)"
+ },
+ {
+  "id": "long-v2t0-g25-seed1",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "seed": 1
+  },
+  "why": "g25, other seed: noise"
+ },
+ {
+  "id": "long-v2t0-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9
+  },
+  "why": "g25 + free rotation only: is the n = 0 of g25 only the 90 deg grid?"
+ },
+ {
+  "id": "long-v2t0-sr60-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.6
+  },
+  "why": "first guess near the reachable n; number of packs (free rotation is needed)"
+ },
+ {
+  "id": "long-v2t0-sr60-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.6
+  },
+  "why": "first guess near the reachable n; number of packs (free rotation is needed)"
+ },
+ {
+  "id": "long-v2t0-sr60-t4-free",
+  "options": {
+   "tries": 4,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.6
+  },
+  "why": "first guess near the reachable n; number of packs (free rotation is needed)"
+ },
+ {
+  "id": "long-v2t0-sr65-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.65
+  },
+  "why": "first guess near the reachable n; number of packs (free rotation is needed)"
+ },
+ {
+  "id": "long-v2t0-sr65-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.65
+  },
+  "why": "first guess near the reachable n; number of packs (free rotation is needed)"
+ },
+ {
+  "id": "long-v2t0-sr65-t4-free",
+  "options": {
+   "tries": 4,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.65
+  },
+  "why": "first guess near the reachable n; number of packs (free rotation is needed)"
+ },
+ {
+  "id": "long-v2t0-sr65-t3-free-ex80",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.8,
+   "start_ratio": 0.65
+  },
+  "why": "exploration / compression share"
+ },
+ {
+  "id": "long-v2t0-sr65-t3-free-ex95",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.95,
+   "start_ratio": 0.65
+  },
+  "why": "exploration / compression share"
+ },
+ {
+  "id": "long-v2t0-sr65-t3-free-small30",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.65,
+   "sp_small_step": 30
+  },
+  "why": "one strip ~69 % of the set, the rest is small (size ratio ~200): finer rotation"
+ },
+ {
+  "id": "long-v2t0-sr65-t3-free-fill10",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.65,
+   "fill_frac": 0.1
+  },
+  "why": "small pieces fill the holes beside the strips: one more set"
+ },
+ {
+  "id": "long-v2t0-sr65-t3-free-nopb",
+  "options": {
+   "tries": 3,
+   "prebuffer": false,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.65
+  },
+  "why": "prebuffer off"
+ }
+]

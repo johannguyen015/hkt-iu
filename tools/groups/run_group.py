@@ -48,7 +48,8 @@ from .common import (
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG_ROOT = ROOT / "configs" / "groups"
-GROUPS = ("mixed", "irregular", "max_mixed", "tangent")
+GROUPS = ("mixed", "irregular", "max_mixed", "tangent",  # first 4 (16/12), 7 more on 17/12
+          "garment", "concave", "circles", "long", "max_polygon", "max_vertices", "oversize")
 TIERS = ("t0", "t1", "t2", "t3", "v2t0", "v2t1", "v2t2", "v2t3", "val", "test")
 V2_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test")
 V2_SHARE = {"v2t0": 1 / 5, "v2t1": 1 / 4, "v2t2": 1 / 3}  # share of the group's train set (user, 16/12); disjoint
@@ -137,6 +138,9 @@ def cmdPlan2(args):
         writeFileList(sorted(chosen, key=lambda r: r["file"]), filesPath(args.group, tier))
         print(f"{filesPath(args.group, tier)}: {len(chosen)} files")
     writeConfigs(args.group, "v2t0", cfg.v2T0(args.group))
+    if args.group in cfg.NO_SEARCH:  # n is fixed by geometry: only g25 on val + test, run outside the queue
+        for tier in ("val", "test"):
+            writeConfigs(args.group, tier, [cfg.baseline(args.group)])
 
 
 def cmdNeighbours(args):

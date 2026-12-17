@@ -70,11 +70,11 @@ jobs:
                  "machines": pick("IN_MACHINES", "machines", 40), "slots": pick("IN_SLOTS", "slots", 1),
                  "max_hours": pick("IN_HOURS", "max_hours", 5.4),
                  "reverse": "true" if cfg.get("reverse") else "false"}
-          assert out["group"] in ("mixed", "irregular", "max_mixed", "tangent"), out
+          assert out["group"] in ("mixed", "irregular", "max_mixed", "tangent", "garment", "concave", "circles", "long", "max_polygon", "max_vertices", "oversize"), out
           stages = ["v2t0", "v2t1", "v2t2", "v2t3"]
           out["last"] = str(cfg.get("last", "v2t3"))
           if out["tier"] == "queue":
-              assert out["group"] in ("mixed", "irregular", "max_mixed"), out
+              assert out["group"] in ("mixed", "irregular", "max_mixed", "garment", "concave", "circles", "long", "max_polygon", "max_vertices"), out
               out["mode"] = "queue"
               out["reverse"] = "false"
           else:

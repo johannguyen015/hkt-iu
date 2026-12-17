@@ -144,6 +144,23 @@ def test_v2_t0_configs_follow_the_analysis():
     assert all(c["options"].get("worker_fallback") is False for c in irregular[2:])
 
 
+def test_v2_t0_configs_of_the_7_other_groups():
+    from tools.groups.configs import NO_SEARCH, v2T0
+
+    for group in ("garment", "concave", "circles", "long", "max_polygon", "max_vertices"):
+        configs = v2T0(group)
+        ids = [c["id"] for c in configs]
+        assert len(ids) == len(set(ids)) and ids[0] == f"{group}-g25" and 14 <= len(ids) <= 19
+        assert all(c.get("why") for c in configs)
+    for group in ("long", "circles"):  # no fixed angle grid: long fails at 90 deg, disks ignore the angle
+        assert all("angle_step" not in c["options"] for c in v2T0(group)[3:])
+    for group in ("max_polygon", "max_vertices"):  # 256 vertices: no greedy start but in g25 itself
+        configs = v2T0(group)
+        assert "greedy_start" not in configs[0]["options"]
+        assert all(c["options"].get("greedy_start") is False for c in configs[2:])
+    assert "oversize" in NO_SEARCH and [c["id"] for c in v2T0("oversize")] == ["oversize-g25", "oversize-v2t0-g25-seed1"]
+
+
 def test_log_to_csv_reads_full_rows():
     from tools.groups.common import CSV_FIELDS
     from tools.groups.log_to_csv import parseLog
@@ -158,7 +175,8 @@ def test_plan_v2_file_lists_are_1_5_1_4_1_3_of_train_and_disjoint():
     from tools.groups.common import readFileList
     from tools.groups.run_group import V2_SHARE, filesPath
 
-    for group in ("mixed", "irregular", "max_mixed"):
+    for group in ("mixed", "irregular", "max_mixed", "garment", "concave", "circles", "long", "max_polygon",
+                  "max_vertices"):
         train = {r["file"] for r in loadIndex(group) if r["split"] == "train"}
         seen = set()
         for tier, share in V2_SHARE.items():

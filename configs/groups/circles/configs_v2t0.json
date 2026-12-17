@@ -1,0 +1,160 @@
+[
+ {
+  "id": "circles-g25",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9
+  },
+  "why": "g25 (reference)"
+ },
+ {
+  "id": "circles-v2t0-g25-seed1",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "seed": 1
+  },
+  "why": "g25, other seed: noise"
+ },
+ {
+  "id": "circles-v2t0-sr75-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "first guess near the reachable n; number of packs (disks: angle does nothing)"
+ },
+ {
+  "id": "circles-v2t0-sr75-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "first guess near the reachable n; number of packs (disks: angle does nothing)"
+ },
+ {
+  "id": "circles-v2t0-sr75-t4-free",
+  "options": {
+   "tries": 4,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "first guess near the reachable n; number of packs (disks: angle does nothing)"
+ },
+ {
+  "id": "circles-v2t0-sr80-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8
+  },
+  "why": "first guess near the reachable n; number of packs (disks: angle does nothing)"
+ },
+ {
+  "id": "circles-v2t0-sr80-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8
+  },
+  "why": "first guess near the reachable n; number of packs (disks: angle does nothing)"
+ },
+ {
+  "id": "circles-v2t0-sr80-t4-free",
+  "options": {
+   "tries": 4,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8
+  },
+  "why": "first guess near the reachable n; number of packs (disks: angle does nothing)"
+ },
+ {
+  "id": "circles-v2t0-sr80-t3-free-ex80",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.8,
+   "start_ratio": 0.8
+  },
+  "why": "exploration / compression share"
+ },
+ {
+  "id": "circles-v2t0-sr80-t3-free-ex95",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.95,
+   "start_ratio": 0.8
+  },
+  "why": "exploration / compression share"
+ },
+ {
+  "id": "circles-v2t0-sr80-t3-free-noimp400",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8,
+   "sp_iter_no_imprv_limit": 400
+  },
+  "why": "sparrow gives up a stuck move sooner"
+ },
+ {
+  "id": "circles-v2t0-sr80-t3-free-noimp800",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8,
+   "sp_iter_no_imprv_limit": 800
+  },
+  "why": "sparrow keeps trying a stuck move longer"
+ },
+ {
+  "id": "circles-v2t0-sr80-t3-free-simpl1",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8,
+   "sp_poly_simpl_tolerance": 0.001
+  },
+  "why": "disks are 64-gons: simpler outlines = faster checks"
+ },
+ {
+  "id": "circles-v2t0-sr80-t3-free-nopb",
+  "options": {
+   "tries": 3,
+   "prebuffer": false,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8
+  },
+  "why": "prebuffer off"
+ }
+]

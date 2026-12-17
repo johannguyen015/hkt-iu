@@ -58,7 +58,9 @@ from tools.groups.common import (
 
 ROOT = rg.ROOT
 REPO_URL = "https://github.com/tuongvii2327/hkt-iu.git"
-QUEUE_GROUPS = ("mixed", "irregular", "max_mixed")
+# tangent / oversize: n fixed by geometry, not in the queue
+QUEUE_GROUPS = ("mixed", "irregular", "max_mixed",
+                "garment", "concave", "circles", "long", "max_polygon", "max_vertices")
 ALL_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test")
 REFRESH_S = 20.0  # a machine reads the tag list at most this often (shared by its slots)
 WAIT_S = 60.0  # nothing to claim right now: look again after this
@@ -783,7 +785,7 @@ def printGroups(snap):
             print("   dead locks (run gone, file not done yet): "
                   + ", ".join(f"{h} {n}" for h, n in sorted(by.items())))
     print()
-    print("== tangent: not in the queue (val + test on local, see the guide) ==")
+    print("== tangent, oversize: not in the queue (n fixed by geometry; val + test on local, see the guide) ==")
     printOverall(snap)
 
 

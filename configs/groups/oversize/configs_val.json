@@ -1,0 +1,12 @@
+[
+ {
+  "id": "oversize-g25",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9
+  }
+ }
+]
