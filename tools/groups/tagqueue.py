@@ -133,10 +133,11 @@ def detectPlatform():
         return env["G25_PLATFORM"]
     if env.get("GITHUB_ACTIONS"):
         return "actions"
-    if env.get("KAGGLE_KERNEL_RUN_TYPE") or Path("/kaggle").is_dir():
-        return "kaggle"
+    # Colab first: a Colab runtime can also have a /kaggle folder
     if env.get("COLAB_RELEASE_TAG") or Path("/content/sample_data").is_dir():
         return "colab"
+    if env.get("KAGGLE_KERNEL_RUN_TYPE") or Path("/kaggle").is_dir():
+        return "kaggle"
     if env.get("CODESPACES"):
         return "codespace"
     try:
@@ -563,6 +564,13 @@ def guessPlatform(host):
     return next((p for start, p in HOST_PLATFORMS if host.lower().startswith(start)), "?")
 
 
+def _platformOf(host, beat):
+    """Platform of a machine: a colab* host name wins (older code sent 'kaggle' from Colab), then the heartbeat."""
+    if guessPlatform(host) == "colab":
+        return "colab"
+    return (beat or {}).get("platform") or guessPlatform(host)
+
+
 PLATFORM_ORDER = ("actions", "gcp", "kaggle", "colab", "codespace", "local", "?")
 VIEW_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test")  # val + test run in the queue too (16/12)
 
@@ -648,7 +656,7 @@ def buildSnapshot(queue, board, claims, beats, done_hosts, now=None, test_secs=N
     def machine(host):
         if host not in machines:
             b = beats.get(host)
-            machines[host] = {"host": host, "platform": (b or {}).get("platform") or guessPlatform(host),
+            machines[host] = {"host": host, "platform": _platformOf(host, b),
                               "home": (b or {}).get("home", ""), "slots": (b or {}).get("slots"), "beat": b,
                               "live": [], "dead": [], "done": {}}
         return machines[host]
