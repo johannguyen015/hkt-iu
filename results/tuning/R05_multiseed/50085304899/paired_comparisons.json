@@ -1,0 +1,166 @@
+[
+  {
+    "family": "concave",
+    "candidate_id": "S70E70",
+    "baseline_id": "G25",
+    "common_inputs": 1200,
+    "paired_valid": 1200,
+    "packing_ratio_count": 1200,
+    "paired_comparison_coverage": 1.0,
+    "win_count": 113,
+    "tie_count": 1020,
+    "loss_count": 67,
+    "delta_total_n": 97,
+    "improvement_percent": 0.4935,
+    "delta_mean_utilization": 0.002519,
+    "delta_mean_packing_ratio": 0.002535,
+    "delta_total_WA": -27205775.291,
+    "delta_mean_runtime_s": -0.1422,
+    "top_improved": [
+      {
+        "file": "train/11178f21f7ca8f15c1b4.json",
+        "baseline_n": 4,
+        "candidate_n": 51,
+        "delta_n": 47
+      },
+      {
+        "file": "test/4375c5b520aa48d193dd.json",
+        "baseline_n": 38,
+        "candidate_n": 41,
+        "delta_n": 3
+      },
+      {
+        "file": "train/0d7b9c1164f876011d70.json",
+        "baseline_n": 7,
+        "candidate_n": 10,
+        "delta_n": 3
+      },
+      {
+        "file": "train/735b0c8ca070a60080af.json",
+        "baseline_n": 10,
+        "candidate_n": 13,
+        "delta_n": 3
+      },
+      {
+        "file": "test/9444e4389c19ccd756f9.json",
+        "baseline_n": 12,
+        "candidate_n": 14,
+        "delta_n": 2
+      }
+    ],
+    "top_regressed": [
+      {
+        "file": "train/392b126c3452c4647e44.json",
+        "baseline_n": 27,
+        "candidate_n": 25,
+        "delta_n": -2
+      },
+      {
+        "file": "train/4670c0609d67a047afd9.json",
+        "baseline_n": 28,
+        "candidate_n": 26,
+        "delta_n": -2
+      },
+      {
+        "file": "train/cba83e231e180c4376cc.json",
+        "baseline_n": 42,
+        "candidate_n": 40,
+        "delta_n": -2
+      },
+      {
+        "file": "test/5251d471d1132b307199.json",
+        "baseline_n": 54,
+        "candidate_n": 53,
+        "delta_n": -1
+      },
+      {
+        "file": "test/5ee721494e9b7ee398b1.json",
+        "baseline_n": 4,
+        "candidate_n": 3,
+        "delta_n": -1
+      }
+    ]
+  },
+  {
+    "family": "max_polygon",
+    "candidate_id": "S70E70",
+    "baseline_id": "G25",
+    "common_inputs": 600,
+    "paired_valid": 600,
+    "packing_ratio_count": 600,
+    "paired_comparison_coverage": 1.0,
+    "win_count": 45,
+    "tie_count": 526,
+    "loss_count": 29,
+    "delta_total_n": 132,
+    "improvement_percent": 1.3934,
+    "delta_mean_utilization": 0.007414,
+    "delta_mean_packing_ratio": 0.008053,
+    "delta_total_WA": -40037002.305,
+    "delta_mean_runtime_s": -0.114,
+    "top_improved": [
+      {
+        "file": "train/0efef5f1496a0a3960dd.json",
+        "baseline_n": 0,
+        "candidate_n": 41,
+        "delta_n": 41
+      },
+      {
+        "file": "train/db48bd3eff280ffbc30d.json",
+        "baseline_n": 1,
+        "candidate_n": 40,
+        "delta_n": 39
+      },
+      {
+        "file": "train/fdb60ff0d9c138592ce7.json",
+        "baseline_n": 0,
+        "candidate_n": 39,
+        "delta_n": 39
+      },
+      {
+        "file": "train/00fcb22f8c45264840dc.json",
+        "baseline_n": 0,
+        "candidate_n": 19,
+        "delta_n": 19
+      },
+      {
+        "file": "train/eaecddf0d59ab115a96f.json",
+        "baseline_n": 0,
+        "candidate_n": 17,
+        "delta_n": 17
+      }
+    ],
+    "top_regressed": [
+      {
+        "file": "train/617f6dfae8eeeef75735.json",
+        "baseline_n": 27,
+        "candidate_n": 0,
+        "delta_n": -27
+      },
+      {
+        "file": "train/9cdcd39451463f0ecb63.json",
+        "baseline_n": 21,
+        "candidate_n": 0,
+        "delta_n": -21
+      },
+      {
+        "file": "test/0197c005a32e8b32d9c0.json",
+        "baseline_n": 16,
+        "candidate_n": 0,
+        "delta_n": -16
+      },
+      {
+        "file": "train/599661ea7ec9390bd127.json",
+        "baseline_n": 9,
+        "candidate_n": 0,
+        "delta_n": -9
+      },
+      {
+        "file": "train/86f71cc47d7a28fa554d.json",
+        "baseline_n": 9,
+        "candidate_n": 0,
+        "delta_n": -9
+      }
+    ]
+  }
+]

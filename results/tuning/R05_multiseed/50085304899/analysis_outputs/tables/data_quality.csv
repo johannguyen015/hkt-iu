@@ -1,0 +1,6 @@
+family,config_id,is_oversize_family,expected_tasks,completed_tasks,valid_tasks,missing_tasks,invalid_tasks,input_rejected_tasks,missing_output_tasks,solver_error_tasks,checker_error_tasks,infrastructure_error_tasks,outer_timeout_tasks,supervisor_timeout_tasks,solver_crash_tasks,fallback_tasks,over_budget_tasks,over_contest_limit_tasks,conflict_count,incompatible_count,coverage_rate,valid_rate_completed,valid_rate_expected
+concave,G25,False,1200,1200,1200,0,0,0,0,0,0,0,0,0,0,93,0,0,0,0,1.0,1.0,1.0
+concave,S70E70,False,1200,1200,1200,0,0,0,0,0,0,0,0,0,0,88,0,0,0,0,1.0,1.0,1.0
+max_polygon,G25,False,600,600,600,0,0,0,0,0,0,0,0,42,0,36,0,0,0,0,1.0,1.0,1.0
+max_polygon,S70E70,False,600,600,600,0,0,0,0,0,0,0,0,41,0,31,0,0,0,0,1.0,1.0,1.0
+oversize,G25,True,100,100,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.0,1.0,1.0

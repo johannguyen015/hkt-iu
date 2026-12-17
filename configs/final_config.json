@@ -1,5 +1,12 @@
 {
   "strategy": "strip",
-  "options": {"angle_step": 90, "tries": 3, "prebuffer": true, "b_frac": 0.02, "sp_expl_frac": 0.9},
+  "options": {
+    "angle_step": 90,
+    "tries": 3,
+    "start_ratio": 0.7,
+    "sp_expl_frac": 0.7,
+    "prebuffer": true,
+    "b_frac": 0.02
+  },
   "time_limit": 100
 }

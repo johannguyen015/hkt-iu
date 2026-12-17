@@ -1,0 +1,166 @@
+[
+  {
+    "family": "concave",
+    "candidate_id": "S70E70",
+    "baseline_id": "G25",
+    "common_inputs": 1200,
+    "paired_valid": 1200,
+    "packing_ratio_count": 1200,
+    "paired_comparison_coverage": 1.0,
+    "win_count": 108,
+    "tie_count": 1012,
+    "loss_count": 80,
+    "delta_total_n": 29,
+    "improvement_percent": 0.147,
+    "delta_mean_utilization": 0.001293,
+    "delta_mean_packing_ratio": 0.001224,
+    "delta_total_WA": -13959785.5753,
+    "delta_mean_runtime_s": -0.0548,
+    "top_improved": [
+      {
+        "file": "train/17ffcce7cf8312b41891.json",
+        "baseline_n": 12,
+        "candidate_n": 14,
+        "delta_n": 2
+      },
+      {
+        "file": "train/23cf28d99faefa0fcaff.json",
+        "baseline_n": 24,
+        "candidate_n": 26,
+        "delta_n": 2
+      },
+      {
+        "file": "test/0c08cb54532f74781dbe.json",
+        "baseline_n": 52,
+        "candidate_n": 53,
+        "delta_n": 1
+      },
+      {
+        "file": "test/11c95af9390caac37ba7.json",
+        "baseline_n": 28,
+        "candidate_n": 29,
+        "delta_n": 1
+      },
+      {
+        "file": "test/2060bbbf89d525780997.json",
+        "baseline_n": 15,
+        "candidate_n": 16,
+        "delta_n": 1
+      }
+    ],
+    "top_regressed": [
+      {
+        "file": "train/20eca2c16998ac652ae1.json",
+        "baseline_n": 39,
+        "candidate_n": 37,
+        "delta_n": -2
+      },
+      {
+        "file": "test/2a2562699e2fc4428f1a.json",
+        "baseline_n": 61,
+        "candidate_n": 60,
+        "delta_n": -1
+      },
+      {
+        "file": "test/30f0bbead9994dfbca18.json",
+        "baseline_n": 14,
+        "candidate_n": 13,
+        "delta_n": -1
+      },
+      {
+        "file": "test/383c05373f2e48c11d83.json",
+        "baseline_n": 35,
+        "candidate_n": 34,
+        "delta_n": -1
+      },
+      {
+        "file": "test/879a511de7eecf49c8c8.json",
+        "baseline_n": 38,
+        "candidate_n": 37,
+        "delta_n": -1
+      }
+    ]
+  },
+  {
+    "family": "max_polygon",
+    "candidate_id": "S70E70",
+    "baseline_id": "G25",
+    "common_inputs": 600,
+    "paired_valid": 600,
+    "packing_ratio_count": 600,
+    "paired_comparison_coverage": 1.0,
+    "win_count": 52,
+    "tie_count": 515,
+    "loss_count": 33,
+    "delta_total_n": 215,
+    "improvement_percent": 2.2863,
+    "delta_mean_utilization": 0.008541,
+    "delta_mean_packing_ratio": 0.008854,
+    "delta_total_WA": -46123893.7454,
+    "delta_mean_runtime_s": -0.0161,
+    "top_improved": [
+      {
+        "file": "train/a44179f0bb03274d0528.json",
+        "baseline_n": 5,
+        "candidate_n": 53,
+        "delta_n": 48
+      },
+      {
+        "file": "train/db48bd3eff280ffbc30d.json",
+        "baseline_n": 0,
+        "candidate_n": 40,
+        "delta_n": 40
+      },
+      {
+        "file": "train/4132ca6a2d393c7340d7.json",
+        "baseline_n": 2,
+        "candidate_n": 35,
+        "delta_n": 33
+      },
+      {
+        "file": "train/a65fa79b5da066c97ce5.json",
+        "baseline_n": 0,
+        "candidate_n": 31,
+        "delta_n": 31
+      },
+      {
+        "file": "train/713dedf9366812b867fe.json",
+        "baseline_n": 0,
+        "candidate_n": 27,
+        "delta_n": 27
+      }
+    ],
+    "top_regressed": [
+      {
+        "file": "train/deb87b0a19e1c2a16d7d.json",
+        "baseline_n": 15,
+        "candidate_n": 0,
+        "delta_n": -15
+      },
+      {
+        "file": "train/ec8ceb754fc28eedf26b.json",
+        "baseline_n": 11,
+        "candidate_n": 0,
+        "delta_n": -11
+      },
+      {
+        "file": "train/86f71cc47d7a28fa554d.json",
+        "baseline_n": 9,
+        "candidate_n": 0,
+        "delta_n": -9
+      },
+      {
+        "file": "train/a4fe8e9ae0a93d79555c.json",
+        "baseline_n": 8,
+        "candidate_n": 0,
+        "delta_n": -8
+      },
+      {
+        "file": "val/d7c4d32c9c59eed478ef.json",
+        "baseline_n": 33,
+        "candidate_n": 29,
+        "delta_n": -4
+      }
+    ]
+  }
+]

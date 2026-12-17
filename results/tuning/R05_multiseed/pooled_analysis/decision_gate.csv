@@ -1,0 +1,7 @@
+criterion,target,observed,passed
+1. Integrity & Coverage (seed 1 & seed 2),"100% complete, 0 missing/conflict/invalid, 6/6 MATCHED, oversize 100/100","seed 1: 3700/3700, 0 invalid, 6/6 MATCHED, oversize 100/100; seed 2: 3700/3700, 0 invalid, 6/6 MATCHED, oversize 100/100",True
+2. Pooled 3-seed delta_3seed_n > 0 on BOTH families,concave > 0 AND max_polygon > 0,"concave: +157 (95% CI [+69.0, +285.0], perm_p=0.00015); max_polygon: +484 (95% CI [+153.0, +869.0], perm_p=0.00515)",True
+3. Pooled 3-seed delta_3seed_WA < 0 on BOTH families,concave < 0 AND max_polygon < 0,concave: -58.24M mm2; max_polygon: -112.04M mm2,True
+4. Win consistency >= 2/3 seeds per family,>= 2/3 on concave AND >= 2/3 on max_polygon,"concave: 3/3 (+31, +97, +29); max_polygon: 3/3 (+137, +132, +215)",True
+5. No regression in n=0 or supervisor_timeout,cand_n0 <= ref_n0 and cand_ST <= ref_ST (or non-increasing),"C n0: 0 vs 0, ST: 0 vs 0; M n0: 182 vs 193, ST: 126 vs 121",False
+6. Robustness on same_cpu_model & exclude_top5_abs,Positive per-seed mean delta_n on both checks for both families,"C same_cpu=+22.33, trim5=+33.67; M same_cpu=+130.00, trim5=+52.67",True

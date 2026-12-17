@@ -1,0 +1,17 @@
+{
+  "family": "oversize",
+  "expected_tasks": 100,
+  "completed_tasks": 100,
+  "missing_tasks": 0,
+  "conflicting_tasks": 0,
+  "valid_empty_solution_count": 100,
+  "valid_nonzero_solution_count": 0,
+  "input_rejected_count": 0,
+  "missing_output_count": 0,
+  "invalid_output_count": 0,
+  "solver_error_count": 0,
+  "outer_timeout_count": 0,
+  "checker_error_count": 0,
+  "infrastructure_error_count": 0,
+  "sample_errors": []
+}

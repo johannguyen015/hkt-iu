@@ -1,0 +1,9 @@
+family,scope,N_pairs,both_0,both_pos,both_pos_delta_n,ref_0_to_pos,ref_0_to_pos_gain,pos_to_0,pos_to_0_loss,ref_n0,cand_n0,ref_ST,cand_ST,ref_fb,cand_fb,ref_clean_fb_attNone,cand_clean_fb_attNone
+concave,seed_0,1200,0,1200,31,0,0,0,0,0,0,0,0,85,86,4,4
+concave,seed_1,1200,0,1200,97,0,0,0,0,0,0,0,0,93,88,4,4
+concave,seed_2,1200,0,1200,29,0,0,0,0,0,0,0,0,89,89,4,4
+concave,pooled_3seed_sum,3600,0,3600,157,0,0,0,0,0,0,0,0,267,263,12,12
+max_polygon,seed_0,600,53,531,108,9,131,7,102,62,60,39,42,38,31,16,15
+max_polygon,seed_1,600,53,528,57,12,166,7,91,65,60,42,41,36,31,16,19
+max_polygon,seed_2,600,53,525,114,13,154,9,53,66,62,40,43,36,34,17,16
+max_polygon,pooled_3seed_sum,1800,159,1584,279,34,451,23,246,193,182,121,126,110,96,49,50

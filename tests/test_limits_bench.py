@@ -33,7 +33,7 @@ from tools.tune.limits_schema import (
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REAL_DATASET_ROOT = REPO_ROOT / "HKT-Limits-10000-v1" / "HKT-Limits-10000-v1"
 REAL_ROUND_CFG = REPO_ROOT / "configs" / "tuning" / "limits_round.json"
-REAL_BASELINE = REPO_ROOT / "configs" / "final_config.json"
+REAL_BASELINE = REPO_ROOT / "configs" / "tuning" / "baseline_g25.json"
 WORKFLOW_PATH = REPO_ROOT / ".github" / "workflows" / "tune_limits.yml"
 
 

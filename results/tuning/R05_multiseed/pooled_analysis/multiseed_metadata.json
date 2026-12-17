@@ -1,0 +1,149 @@
+{
+  "script": "results/tuning/R05_multiseed/pooled_analysis/r05_multiseed_analysis.py",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "run_ids": {
+    "0": "50005736808",
+    "1": "50085304899",
+    "2": "50085313064"
+  },
+  "bootstrap_iterations": 10000,
+  "permutation_iterations": 20000,
+  "rng_seed": 20261218,
+  "pairing_key": [
+    "family",
+    "input_file",
+    "input_sha256"
+  ],
+  "input_hashes_before": {
+    "seed0/manifest.json": "3fb76c27e3b3c3b3ef412127bddfd1f8a4e18b264229a333a411acb1dcf7ad01",
+    "seed0/raw_results.jsonl": "14f7b48573fa420d053b1122b4fc359cdaaf5e7336f22b0ba2ecd2e01c44c9bc",
+    "seed0/coverage.json": "1f6d6fccf4590c03eaf982cc9e1cd24c3a40a833b6c934cbf83b7038a7a8da5c",
+    "seed1/manifest.json": "8e162a468d0cd1426892fc21342df439de5bfaaf2b31eb3c892ebb999b8afc84",
+    "seed1/raw_results.jsonl": "685dac149f66b0ff65133f3bfa635dbde7545ccd0ac5b9f9ae9ccbeb67e63652",
+    "seed1/coverage.json": "c9fd576651ca6f2d29e150aaafe9b6e4190bd1fa00b80f31840a1c85e9ad01a0",
+    "seed2/manifest.json": "9a10fc9ccdacd1e857d77ab7b6849c7b6a4bb1e40a60b7ba05ee985f352f8130",
+    "seed2/raw_results.jsonl": "2df6b3493721ab7b8048632a518782fd2cd885dd486abda82af31d30d63a1d74",
+    "seed2/coverage.json": "ff74e8ae55726beb797b5f8bf592ede3a76f9b8f6066c2d2db3c18cdd24e297a"
+  },
+  "input_hashes_unchanged": true,
+  "pooled_3seed_primary": [
+    {
+      "family": "concave",
+      "N_problems": 1200,
+      "N_executions_per_cfg": 3600,
+      "ref_3seed_total_n": 59118,
+      "cand_3seed_total_n": 59275,
+      "delta_3seed_n": 157,
+      "ci_3seed_n_low": 69.0,
+      "ci_3seed_n_high": 285.0,
+      "delta_per_seed_mean_n": 52.33333333333333,
+      "ci_per_seed_n_low": 23.0,
+      "ci_per_seed_n_high": 95.0,
+      "improv_pct": 0.26557055380763894,
+      "perm_p_n": 0.00014999250037498125,
+      "sign_p_n": 6.416368575124728e-05,
+      "prob_win": 200,
+      "prob_tie": 873,
+      "prob_loss": 127,
+      "delta_3seed_WA": -58235869.71401356,
+      "ci_3seed_WA_low": -85981028.33621669,
+      "ci_3seed_WA_high": -32234546.3473206,
+      "delta_per_seed_mean_WA": -19411956.571337853,
+      "delta_mean_PR": 0.0017905645586212438,
+      "ci_PR_low": 0.0009222376241453904,
+      "ci_PR_high": 0.0026986425158194195,
+      "seed_wins_n_of_3": 3,
+      "seed_wins_WA_of_3": 3,
+      "problems_all3_pos": 8,
+      "problems_all3_neg": 3,
+      "problems_pos_only": 193,
+      "problems_neg_only": 117,
+      "problems_all3_zero": 835,
+      "problems_mixed_dir": 55,
+      "g25_within_prob_sd_mean": 0.16402812678345532,
+      "s70e70_within_prob_sd_mean": 0.13144156011901642,
+      "g25_probs_with_cross_seed_var": 278,
+      "s70e70_probs_with_cross_seed_var": 263
+    },
+    {
+      "family": "max_polygon",
+      "N_problems": 600,
+      "N_executions_per_cfg": 1800,
+      "ref_3seed_total_n": 28423,
+      "cand_3seed_total_n": 28907,
+      "delta_3seed_n": 484,
+      "ci_3seed_n_low": 153.00000000000003,
+      "ci_3seed_n_high": 868.9999999999999,
+      "delta_per_seed_mean_n": 161.33333333333334,
+      "ci_per_seed_n_low": 51.00000000000001,
+      "ci_per_seed_n_high": 289.66666666666663,
+      "improv_pct": 1.7028462864581502,
+      "perm_p_n": 0.005149742512874356,
+      "sign_p_n": 0.007628288247232738,
+      "prob_win": 94,
+      "prob_tie": 446,
+      "prob_loss": 60,
+      "delta_3seed_WA": -112044555.1119619,
+      "ci_3seed_WA_low": -223645687.386203,
+      "ci_3seed_WA_high": -5158993.75835543,
+      "delta_per_seed_mean_WA": -37348185.037320636,
+      "delta_mean_PR": 0.0072142741194485185,
+      "ci_PR_low": 0.00046131216936497383,
+      "ci_PR_high": 0.014348027703692404,
+      "seed_wins_n_of_3": 3,
+      "seed_wins_WA_of_3": 3,
+      "problems_all3_pos": 4,
+      "problems_all3_neg": 0,
+      "problems_pos_only": 85,
+      "problems_neg_only": 57,
+      "problems_all3_zero": 427,
+      "problems_mixed_dir": 31,
+      "g25_within_prob_sd_mean": 0.5311070215428313,
+      "s70e70_within_prob_sd_mean": 0.5938571695744244,
+      "g25_probs_with_cross_seed_var": 122,
+      "s70e70_probs_with_cross_seed_var": 122
+    }
+  ],
+  "decision_gate": [
+    {
+      "criterion": "1. Integrity & Coverage (seed 1 & seed 2)",
+      "target": "100% complete, 0 missing/conflict/invalid, 6/6 MATCHED, oversize 100/100",
+      "observed": "seed 1: 3700/3700, 0 invalid, 6/6 MATCHED, oversize 100/100; seed 2: 3700/3700, 0 invalid, 6/6 MATCHED, oversize 100/100",
+      "passed": true
+    },
+    {
+      "criterion": "2. Pooled 3-seed delta_3seed_n > 0 on BOTH families",
+      "target": "concave > 0 AND max_polygon > 0",
+      "observed": "concave: +157 (95% CI [+69.0, +285.0], perm_p=0.00015); max_polygon: +484 (95% CI [+153.0, +869.0], perm_p=0.00515)",
+      "passed": true
+    },
+    {
+      "criterion": "3. Pooled 3-seed delta_3seed_WA < 0 on BOTH families",
+      "target": "concave < 0 AND max_polygon < 0",
+      "observed": "concave: -58.24M mm2; max_polygon: -112.04M mm2",
+      "passed": true
+    },
+    {
+      "criterion": "4. Win consistency >= 2/3 seeds per family",
+      "target": ">= 2/3 on concave AND >= 2/3 on max_polygon",
+      "observed": "concave: 3/3 (+31, +97, +29); max_polygon: 3/3 (+137, +132, +215)",
+      "passed": true
+    },
+    {
+      "criterion": "5. No regression in n=0 or supervisor_timeout",
+      "target": "cand_n0 <= ref_n0 and cand_ST <= ref_ST (or non-increasing)",
+      "observed": "C n0: 0 vs 0, ST: 0 vs 0; M n0: 182 vs 193, ST: 126 vs 121",
+      "passed": false
+    },
+    {
+      "criterion": "6. Robustness on same_cpu_model & exclude_top5_abs",
+      "target": "Positive per-seed mean delta_n on both checks for both families",
+      "observed": "C same_cpu=+22.33, trim5=+33.67; M same_cpu=+130.00, trim5=+52.67",
+      "passed": true
+    }
+  ]
+}

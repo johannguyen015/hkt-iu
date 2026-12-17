@@ -17,7 +17,7 @@ from typing import Any
 
 SCHEMA_VERSION = 1
 DEFAULT_DATASET_ROOT = Path("HKT-Limits-10000-v1/HKT-Limits-10000-v1")
-DEFAULT_BASELINE_PATH = Path("configs/final_config.json")
+DEFAULT_BASELINE_PATH = Path("configs/tuning/baseline_g25.json")
 DEFAULT_CPU_BUDGET = 4
 DEFAULT_SHARD_SIZE = 50
 DEFAULT_MAX_PARALLEL = 20

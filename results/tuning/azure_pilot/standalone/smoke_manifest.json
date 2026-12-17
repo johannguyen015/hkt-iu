@@ -1,0 +1,195 @@
+{
+  "commit_sha": "e759fdda8b40550e28b2d1c938e0d845638e63d5",
+  "configs": {
+    "G25": {
+      "config_id": "G25",
+      "effective_config": {
+        "options": {
+          "angle_step": 90,
+          "angles": null,
+          "b_frac": 0.02,
+          "early_stop": false,
+          "fill_frac": 0.0,
+          "pairs": false,
+          "prebuffer": true,
+          "seed": 0,
+          "sp_expl_frac": 0.9,
+          "start_ratio": 0.8,
+          "tile_frac": 0.0,
+          "tile_ks": "4;6;8",
+          "transpose": false,
+          "tries": 3
+        },
+        "strategy": "strip",
+        "time_limit": 100.0
+      },
+      "effective_config_hash": "144b24b31826e51a84780bf08a7c19438ca824179fdebabbbe6d0f49c9463682",
+      "families": [
+        "concave",
+        "max_polygon",
+        "oversize"
+      ],
+      "overrides": {},
+      "spyrrow_defaults": "library_default (spyrrow==0.10.0)"
+    },
+    "S70": {
+      "config_id": "S70",
+      "effective_config": {
+        "options": {
+          "angle_step": 90,
+          "angles": null,
+          "b_frac": 0.02,
+          "early_stop": false,
+          "fill_frac": 0.0,
+          "pairs": false,
+          "prebuffer": true,
+          "seed": 0,
+          "sp_expl_frac": 0.9,
+          "start_ratio": 0.7,
+          "tile_frac": 0.0,
+          "tile_ks": "4;6;8",
+          "transpose": false,
+          "tries": 3
+        },
+        "strategy": "strip",
+        "time_limit": 100.0
+      },
+      "effective_config_hash": "7deca608b5fbec496dbb48c5c3d7cf27b966354547a4012e04ee736f94cdf80f",
+      "families": [
+        "concave",
+        "max_polygon"
+      ],
+      "overrides": {
+        "start_ratio": 0.7
+      },
+      "spyrrow_defaults": "library_default (spyrrow==0.10.0)"
+    }
+  },
+  "cpu_budget": 4,
+  "dataset_family_counts": {
+    "concave": 1200,
+    "max_polygon": 600,
+    "oversize": 100
+  },
+  "dataset_hash": "bccfaa8fe5c600d711e57f734aa181a216c38e11147b0699e27855ed78d06d44",
+  "dataset_root": "HKT-Limits-10000-v1/HKT-Limits-10000-v1",
+  "dependency_lock_hash": "64bd0f0a6f207d5995cd1c5c348d33b70200e43738093306c0262b52161f7485",
+  "engine_version": "003",
+  "index_sha256": "057f4a83ea8168cdbd4eb39d95eb349dbe285927664fe8e8fe8ad55430724b80",
+  "logical_tasks": [
+    {
+      "circle_count": 0,
+      "config_id": "S70",
+      "effective_config_hash": "7deca608b5fbec496dbb48c5c3d7cf27b966354547a4012e04ee736f94cdf80f",
+      "fabric_area": 9000000.0,
+      "family": "max_polygon",
+      "input_file": "val/b88dda9cc267debb2c94.json",
+      "input_sha256": "cd1319f1620b14a6100cc568ea79668d92f40a4e256ea792f9c1e30d9d85be1c",
+      "max_vertices": 256,
+      "n_area": 1,
+      "piece_types": 30,
+      "pieces_per_set": 40,
+      "set_area": 4808735.285066,
+      "split": "val",
+      "task_id": "d12a4a482744d0f60628a93e2a383d3a5f8a94e8e88f2e571a468c8074d4e811",
+      "total_polygon_vertices": 1060
+    },
+    {
+      "circle_count": 0,
+      "config_id": "G25",
+      "effective_config_hash": "144b24b31826e51a84780bf08a7c19438ca824179fdebabbbe6d0f49c9463682",
+      "fabric_area": 9000000.0,
+      "family": "max_polygon",
+      "input_file": "val/b88dda9cc267debb2c94.json",
+      "input_sha256": "cd1319f1620b14a6100cc568ea79668d92f40a4e256ea792f9c1e30d9d85be1c",
+      "max_vertices": 256,
+      "n_area": 1,
+      "piece_types": 30,
+      "pieces_per_set": 40,
+      "set_area": 4808735.285066,
+      "split": "val",
+      "task_id": "8e12ef824d70ef613aeae5becdf97b26a17e2a4a4833435304d73be8286fdd64",
+      "total_polygon_vertices": 1060
+    },
+    {
+      "circle_count": 0,
+      "config_id": "S70",
+      "effective_config_hash": "7deca608b5fbec496dbb48c5c3d7cf27b966354547a4012e04ee736f94cdf80f",
+      "fabric_area": 9000000.0,
+      "family": "concave",
+      "input_file": "test/fb3457a0cc27716f01af.json",
+      "input_sha256": "dee3614d9f75765ca89037ec35bef4bb4a7d1d1608bd9e56444b7158e5362969",
+      "max_vertices": 44,
+      "n_area": 1,
+      "piece_types": 18,
+      "pieces_per_set": 37,
+      "set_area": 4536125.803963,
+      "split": "test",
+      "task_id": "55f508d7ffe1540dbfb7209fa0cc30a6242188cf503b16f2ad31b7a5cd5201f8",
+      "total_polygon_vertices": 526
+    },
+    {
+      "circle_count": 0,
+      "config_id": "G25",
+      "effective_config_hash": "144b24b31826e51a84780bf08a7c19438ca824179fdebabbbe6d0f49c9463682",
+      "fabric_area": 9000000.0,
+      "family": "concave",
+      "input_file": "test/fb3457a0cc27716f01af.json",
+      "input_sha256": "dee3614d9f75765ca89037ec35bef4bb4a7d1d1608bd9e56444b7158e5362969",
+      "max_vertices": 44,
+      "n_area": 1,
+      "piece_types": 18,
+      "pieces_per_set": 37,
+      "set_area": 4536125.803963,
+      "split": "test",
+      "task_id": "d05c6f1c96faad5c0770a76cd7db1bf3abbe80da9aba265bf0face16aec1351b",
+      "total_polygon_vertices": 526
+    }
+  ],
+  "matrix": [
+    "s0000"
+  ],
+  "mode": "full",
+  "resource_budget": {
+    "expected_shards": 1,
+    "ideal_parallel_wall_clock_hours": 0.1111,
+    "logical_tasks": 4,
+    "max_parallel": 1,
+    "pending_tasks": 4,
+    "reused_tasks": 0,
+    "shard_size": 4,
+    "solver_budget_runner_hours": 0.1111,
+    "solver_budget_seconds": 400,
+    "wave_count": 1,
+    "wave_wall_clock_hours_upper_bound": 0.1111
+  },
+  "reuse_stats": {
+    "conflict_skipped": 0,
+    "imported_rows_read": 0,
+    "incompatible_skipped": 0,
+    "reused_count": 0
+  },
+  "reused_results": [],
+  "round_id": "azure_pilot_smoke",
+  "runner_profile": "azure:malaysiawest:Standard_D4s_v4:4cpu",
+  "schema_version": 1,
+  "seed": 0,
+  "shards": [
+    {
+      "shard_id": "s0000",
+      "task_count": 4,
+      "task_ids": [
+        "d12a4a482744d0f60628a93e2a383d3a5f8a94e8e88f2e571a468c8074d4e811",
+        "8e12ef824d70ef613aeae5becdf97b26a17e2a4a4833435304d73be8286fdd64",
+        "55f508d7ffe1540dbfb7209fa0cc30a6242188cf503b16f2ad31b7a5cd5201f8",
+        "d05c6f1c96faad5c0770a76cd7db1bf3abbe80da9aba265bf0face16aec1351b"
+      ]
+    }
+  ],
+  "smoke_inputs": null,
+  "solver_fingerprint": "4de2633de3dc6a489c30d23a8d530419d813d47c525e22eb4cfba299fdf0af30",
+  "spyrrow_version": "0.10.0",
+  "strategy": "strip",
+  "strategy_version": "009",
+  "time_budget_s": 100.0
+}
