@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "round_id": "R05_multiseed_s2",
+  "seed": 2,
+  "configs": [
+    {
+      "id": "G25",
+      "overrides": {},
+      "families": [
+        "concave",
+        "max_polygon",
+        "oversize"
+      ]
+    },
+    {
+      "id": "S70E70",
+      "overrides": {
+        "start_ratio": 0.7,
+        "sp_expl_frac": 0.7
+      },
+      "families": [
+        "concave",
+        "max_polygon"
+      ]
+    }
+  ]
+}
