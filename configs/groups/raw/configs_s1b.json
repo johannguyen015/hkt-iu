@@ -1,0 +1,195 @@
+[
+  {
+    "id": "raw-s1-simpl0005",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_poly_simpl_tolerance": 0.0005
+    },
+    "why": "user 18/12: deeper search (sparrow internals) on raw half A"
+  },
+  {
+    "id": "raw-s1-simpl003",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_poly_simpl_tolerance": 0.003
+    },
+    "why": "user 18/12: deeper search (sparrow internals) on raw half A"
+  },
+  {
+    "id": "raw-s1-simpl01",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_poly_simpl_tolerance": 0.01
+    },
+    "why": "user 18/12: deeper search (sparrow internals) on raw half A"
+  },
+  {
+    "id": "raw-s1-cs25",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_n_container_samples": 25
+    },
+    "why": "user 18/12: deeper search (sparrow internals) on raw half A"
+  },
+  {
+    "id": "raw-s1-cs100",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_n_container_samples": 100
+    },
+    "why": "user 18/12: deeper search (sparrow internals) on raw half A"
+  },
+  {
+    "id": "raw-s1-fs10",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_n_focussed_samples": 10
+    },
+    "why": "user 18/12: deeper search (sparrow internals) on raw half A"
+  },
+  {
+    "id": "raw-s1-fs50",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_n_focussed_samples": 50
+    },
+    "why": "user 18/12: deeper search (sparrow internals) on raw half A"
+  },
+  {
+    "id": "raw-s1-strike2",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_strike_limit": 2
+    },
+    "why": "user 18/12: deeper search (sparrow internals) on raw half A"
+  },
+  {
+    "id": "raw-s1-strike5",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_strike_limit": 5
+    },
+    "why": "user 18/12: deeper search (sparrow internals) on raw half A"
+  },
+  {
+    "id": "raw-s1-noimp100",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_iter_no_imprv_limit": 100
+    },
+    "why": "user 18/12: deeper search (sparrow internals) on raw half A"
+  },
+  {
+    "id": "raw-s1-noimp400",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_iter_no_imprv_limit": 400
+    },
+    "why": "user 18/12: deeper search (sparrow internals) on raw half A"
+  },
+  {
+    "id": "raw-s1-nc01",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_nc_dist": 0.01,
+      "sp_nc_area": 0.01
+    },
+    "why": "user 18/12: deeper search (sparrow internals) on raw half A"
+  },
+  {
+    "id": "raw-s1-small45",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_small_step": 45
+    },
+    "why": "user 18/12: deeper search (sparrow internals) on raw half A"
+  },
+  {
+    "id": "raw-s1-pairs",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "pairs": true
+    },
+    "why": "user 18/12: deeper search (sparrow internals) on raw half A"
+  },
+  {
+    "id": "raw-s1-nogreedy",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "greedy_start": false
+    },
+    "why": "user 18/12: deeper search (sparrow internals) on raw half A"
+  },
+  {
+    "id": "raw-s1-sr90",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "start_ratio": 0.9
+    },
+    "why": "user 18/12: deeper search (sparrow internals) on raw half A"
+  }
+]
