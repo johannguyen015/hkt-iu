@@ -178,6 +178,21 @@ def readBlobs(pattern, shas):
     """Contents of the blobs `shas` (fetched through the tags matching `pattern`, e.g. gq/mixed/v2t0/d/*)."""
     if not shas:
         return {}
+    if set(shas) <= _BLOB_CACHE.keys():
+        return {sha: _BLOB_CACHE[sha] for sha in shas}
+    check = subprocess.run(["git", "cat-file", "--batch-check"], cwd=ROOT, input=("\n".join(shas) + "\n").encode(),
+                           capture_output=True, check=False)
+    if b" missing" in check.stdout or check.returncode != 0:
+        _fetchPattern(pattern)
+    out = _catBlobs(shas)
+    _BLOB_CACHE.update(out)
+    return out
+
+
+_BLOB_CACHE = {}  # sha -> text; blobs never change, so `watch` reads each one once
+
+
+def _fetchPattern(pattern):
     local = pattern.replace(f"{prefix()}/", f"{prefix()}f/", 1)
     for attempt in range(FETCH_TRIES):  # GitHub sometimes drops a connection ("Empty reply from server")
         r = git(["fetch", "--quiet", "--no-tags", remoteUrl(), f"+refs/tags/{pattern}:refs/{local}"])
@@ -187,14 +202,21 @@ def readBlobs(pattern, shas):
             raise RuntimeError(f"cannot fetch {pattern}: {_clean(r.stderr).strip()[-300:]}")
         print(f"fetch {pattern} failed (try {attempt + 1}), trying again", flush=True)
         time.sleep(5 * (attempt + 1))
+
+
+def _catBlobs(shas):
     r = subprocess.run(["git", "cat-file", "--batch"], cwd=ROOT, input=("\n".join(shas) + "\n").encode(), capture_output=True,
                        check=False)
     out, data, pos = {}, r.stdout, 0
     while pos < len(data):
         end = data.index(b"\n", pos)
-        sha, _, size = data[pos:end].decode().split(" ")
-        out[sha] = data[end + 1:end + 1 + int(size)].decode("utf-8")
-        pos = end + 1 + int(size) + 1
+        head = data[pos:end].decode().split(" ")
+        if len(head) < 3:  # "<sha> missing"
+            pos = end + 1
+            continue
+        size = int(head[2])
+        out[head[0]] = data[end + 1:end + 1 + size].decode("utf-8")
+        pos = end + 1 + size + 1
     return out
 
 
@@ -882,6 +904,40 @@ def runGroups(args):
     return EXIT_DONE
 
 
+def runWatch(args):
+    try:
+        return _watchLoop(args)
+    except KeyboardInterrupt:
+        print("\nstopped", flush=True)
+        return EXIT_DONE
+
+
+def _watchLoop(args):
+    """Live screen: OVERALL + the active machines, read again every `--every` seconds (Ctrl+C to stop). Only new
+    tags are downloaded after the first read, so a refresh is much faster than a new `group`."""
+    import contextlib
+    import io
+    os.system("")  # turn on ANSI codes in the Windows console
+    while True:
+        start = time.time()
+        buf = io.StringIO()
+        try:
+            snap = takeSnapshot()
+            with contextlib.redirect_stdout(buf):
+                print(f"WATCH  {time.strftime('%d/%m %H:%M:%S', time.localtime(snap['now']))}"
+                      f"  (read in {time.time() - start:.0f}s, every {args.every}s, Ctrl+C to stop)", end="")
+                printOverall(snap)
+                print()
+                printMachines(snap, args.all)
+        except (RuntimeError, OSError) as err:
+            buf.write(f"\nread failed, keeping the old screen: {err}\n")
+            print(buf.getvalue(), flush=True)
+        else:
+            sys.stdout.write("\033[H\033[2J" + buf.getvalue())
+            sys.stdout.flush()
+        time.sleep(max(1.0, args.every - (time.time() - start)))
+
+
 def runOpen(args):
     """Let the machines start val (then test) of the groups: the user has looked at their v2t3 results."""
     for group in args.group:
@@ -960,12 +1016,16 @@ def main(argv=None):
     p.add_argument("--all", action="store_true", help="also machines stopped more than 1 h ago")
     p = sub.add_parser("collect", help="write every result of the queue as CSVs (for report / merge_group)")
     p.add_argument("--out", required=True)
+    p = sub.add_parser("watch", help="live screen of OVERALL + active machines, refreshed by itself")
+    p.add_argument("--every", type=int, default=30, help="seconds between two reads")
+    p.add_argument("--all", action="store_true", help="also list idle and lost machines")
     sub.add_parser("plan-valx", help="configs of valx: v2t0 configs of delta >= 0 that val did not run")
     p = sub.add_parser("open", help="open val (then test) of groups, after looking at their v2t3 results")
     p.add_argument("--group", nargs="+", required=True, choices=QUEUE_GROUPS)
     args = parser.parse_args(argv)
     commands = {"plan-valx": runPlanValx, "open": runOpen, "work": runWork, "status": runStatus,
-                "machines": runMachines, "group": runGroups, "collect": runCollect}
+                "machines": runMachines, "group": runGroups, "collect": runCollect,
+                "watch": runWatch}
     return commands[args.command](args)
 
 
