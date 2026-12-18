@@ -616,9 +616,9 @@ def guessPlatform(host):
 
 
 def _platformOf(host, beat):
-    """Platform of a machine: a colab* host name wins (older code sent 'kaggle' from Colab), then the heartbeat."""
-    if guessPlatform(host) == "colab":
-        return "colab"
+    """Platform of a machine: a colab* / kag* host name wins (older code sent 'kaggle' from Colab), then the heartbeat."""
+    if guessPlatform(host) in ("colab", "kaggle"):  # the host name says it; the detection can mix the two up
+        return guessPlatform(host)
     return (beat or {}).get("platform") or guessPlatform(host)
 
 
