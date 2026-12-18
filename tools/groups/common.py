@@ -101,6 +101,39 @@ def gitCommit(root):
         return "unknown"
 
 
+# Group rules of strategy auto (branch feat/auto-group, nesting_core/strategies/auto.py) and of
+# tools/groups/newgroups.py: crescent -> notch -> garment -> other. Kept equal (tests/test_auto_skip.py).
+CRESCENT_VERTICES, CRESCENT_SOLIDITY, CRESCENT_TOL = (89, 96), 0.417, 0.005
+NOTCH_VERTICES, NOTCH_SOLIDITY = (50, 79), (0.6, 0.86)
+GARMENT_MAX_VERTICES = 96
+
+
+def detectGroup(raw):
+    """'crescent', 'notch', 'garment' or 'other' for one input JSON (fixed geometry rules, about 1 ms)."""
+    from shapely.geometry import Polygon
+
+    kinds = []
+    for piece in raw["pieces"]:
+        vertices = piece.get("vertices")
+        if not vertices:
+            kinds.append("circle")
+            continue
+        poly = Polygon(vertices)
+        hull = poly.convex_hull.area
+        solidity = poly.area / hull if hull > 0 else 1.0
+        count = len(vertices)
+        if count in CRESCENT_VERTICES and abs(solidity - CRESCENT_SOLIDITY) <= CRESCENT_TOL:
+            kinds.append("crescent")
+        elif NOTCH_VERTICES[0] <= count <= NOTCH_VERTICES[1] and NOTCH_SOLIDITY[0] <= solidity <= NOTCH_SOLIDITY[1]:
+            kinds.append("notch")
+        else:
+            kinds.append("plain" if count <= GARMENT_MAX_VERTICES else "big")
+    for group in ("crescent", "notch"):
+        if group in kinds:
+            return group
+    return "garment" if all(k == "plain" for k in kinds) else "other"
+
+
 def runOne(input_path, options, time_limit=TIME_LIMIT_S, threads=2, host=None):
     """Run g25 (strip + options) on one file under a hard wall-clock limit, in a child process (nesting_core.worker
     through supervise.runSupervised), so a hung attempt cannot block the whole batch. Returns a dict of the row's
@@ -108,6 +141,11 @@ def runOne(input_path, options, time_limit=TIME_LIMIT_S, threads=2, host=None):
     raw = json.loads(Path(input_path).read_text(encoding="utf-8"))
     n_max = loadProblem(json.loads(json.dumps(raw))).n_max
     options = dict(options)
+    only = options.pop("only_groups", None)  # run only on files of these detected groups; the others get n = 0
+    if only is not None and detectGroup(raw) not in only:
+        report = check(raw, {"placements": []})
+        return {"n": 0, "n_max": n_max, "area_ratio": 0.0, "WA": float(report["WA"]), "valid": report["valid"],
+                "time_s": 0.0, "threads": threads, "host": host or platform.node()}
     fallback = options.pop("worker_fallback", True)  # False: skip the worker's greedy B fallback (see nesting_core.worker)
     config = {"strategy": STRATEGY, "options": options, "time_limit": time_limit, "fallback": fallback}
 

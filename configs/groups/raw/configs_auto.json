@@ -1,0 +1,30 @@
+[
+  {
+    "id": "raw-auto-garment-v2t0-sr85-t3-free-ex80",
+    "options": {
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.8,
+      "start_ratio": 0.85,
+      "only_groups": [
+        "garment"
+      ]
+    },
+    "why": "user 18/12: detect the group (rules of strategy auto); garment files run garment-v2t0-sr85-t3-free-ex80, crescent / notch get n = 0"
+  },
+  {
+    "id": "raw-auto-garment-v2t0-sr80-t3-free",
+    "options": {
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "start_ratio": 0.8,
+      "only_groups": [
+        "garment"
+      ]
+    },
+    "why": "user 18/12: detect the group (rules of strategy auto); garment files run garment-v2t0-sr80-t3-free, crescent / notch get n = 0"
+  }
+]
