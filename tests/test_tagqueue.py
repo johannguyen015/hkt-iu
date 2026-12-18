@@ -221,3 +221,21 @@ def test_restart_takes_own_claims_back_and_reuses_local_rows(remote, monkeypatch
     assert "gqt/max_mixed/v2t0/c/max_mixed0f0/a1" in tq.listRefs()
     rows = tq.Queue(["v2t0"]).doneRows("max_mixed", "v2t0", tq.Queue(["v2t0"]).board(fresh=True))
     assert sorted(r["config_id"] for r in rows) == ["max_mixed-g25", "max_mixed-x", "max_mixed-y"]
+
+
+def test_val_waits_for_open_and_machines_help_meanwhile(monkeypatch):
+    monkeypatch.setenv("G25_QUEUE_PREFIX", "gqt")
+    _plan(monkeypatch, files_per_tier=1)
+    q = tq.Queue(["v2t3", "val", "test"])
+    import random
+    refs = {"gqt/max_mixed/v2t3/d/max_mixed3f0": "s"}  # home max_mixed: v2t3 done, val not opened
+    board = tq.Board(refs, now=10_000)
+    v = q.view("max_mixed", board)
+    assert v["tier"] == "val" and v.get("gated") and not v["finished"]
+    assert q.ensurePicks(board) is False  # no val pick before `open`
+    choice = q.choose(board, "max_mixed", random.Random(0))
+    assert choice[0] == "work" and choice[1] != "max_mixed"  # helps another group meanwhile
+    done = {f"gqt/{g}/v2t3/d/{g}3f0": "s" for g in tq.QUEUE_GROUPS}
+    assert q.choose(tq.Board(done, now=10_000), "max_mixed", random.Random(0)) == ("wait",)  # gated: wait, not done
+    done["gqt/max_mixed/val/go"] = "s"
+    assert not q.view("max_mixed", tq.Board(done, now=10_000)).get("gated")

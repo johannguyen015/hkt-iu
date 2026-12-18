@@ -55,6 +55,9 @@ if [ "$mode" = "queue" ]; then
   [ -n "${G25_LAST:-}" ] && extra+=(--last "$G25_LAST")
   [ -z "${G25_TOKEN:-}${GITHUB_TOKEN:-}" ] && echo "WARNING: no G25_TOKEN: this machine cannot claim work"
   for attempt in $(seq 1 1000); do
+    if [ "$attempt" -gt 1 ]; then  # restart: take the newest code of the branch first
+      git fetch -q origin "$BRANCH" && git reset -q --hard "origin/$BRANCH" && uv sync --frozen -q
+    fi
     uv run python -m tools.groups.tagqueue work --home "$home" --slots "$slots" --out "$out" "${extra[@]}" \
       2>&1 | tee -a "$out/start_queue.log"
     code=${PIPESTATUS[0]}

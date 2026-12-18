@@ -188,12 +188,15 @@ def readBlobs(pattern, shas):
     return out
 
 
+GATED_TIERS = ("val",)  # user, 18/12: val (and so test) of a group starts only after `tagqueue open --group g`
+
+
 class Board:
     """State of the queue read from the tag names."""
 
     def __init__(self, refs, now=None):
         self.refs, self.now = refs, now if now is not None else time.time()
-        self.done, self.claims, self.picks = {}, {}, {}
+        self.done, self.claims, self.picks, self.opened = {}, {}, {}, set()
         for name, sha in refs.items():
             parts = name.split("/")
             if len(parts) < 4 or parts[0] != prefix():
@@ -206,6 +209,8 @@ class Board:
                 self.claims.setdefault((group, tier, parts[4]), []).append(k)
             elif kind == "p" and len(parts) == 4:
                 self.picks[(group, tier)] = sha
+            elif kind == "go" and len(parts) == 4:
+                self.opened.add((group, tier))
 
 
 def tierFiles(group, tier):
@@ -279,6 +284,9 @@ class Queue:
             later = sum(len(self.files(group, t)) for t in self.tiers[i + 1:])
             view = {"tier": tier, "claimable": [], "remaining": len(todo) + later, "finished": False,
                     "need_pick": False}
+            if tier in GATED_TIERS and (group, tier) not in board.opened:
+                view["gated"] = True  # waits for `tagqueue open`: machines help other groups meanwhile
+                return view
             configs = self.configs(group, tier, board)
             if configs is None:
                 view["need_pick"] = True
@@ -299,7 +307,7 @@ class Queue:
     def choose(self, board, home, rng):
         """("work", group, tier, stem, attempt) | ("wait",) | ("done",) by the user's policy."""
         views = {g: self.view(g, board) for g in QUEUE_GROUPS}
-        if home and not views[home]["finished"]:
+        if home and not views[home]["finished"] and not views[home].get("gated"):
             order = [home]
         else:
             order = sorted((g for g in QUEUE_GROUPS if views[g]["claimable"]),
@@ -321,6 +329,8 @@ class Queue:
             for tier, nxt in zip(self.tiers, self.tiers[1:], strict=False):
                 if (group, nxt) in board.picks:
                     continue
+                if nxt in GATED_TIERS and (group, nxt) not in board.opened:
+                    break  # the user opens it after looking at the results (tagqueue open)
                 done = board.done.get((group, tier), {})
                 if any(s not in done for s in self.files(group, tier)):
                     break  # tiers run in order: nothing further to pick in this group
@@ -698,7 +708,8 @@ def buildSnapshot(queue, board, claims, beats, done_hosts, now=None, test_secs=N
     fallback = sum(every) / len(every) if every else float(queue.time_limit)
     groups = {}
     for group in QUEUE_GROUPS:
-        stage = queue.view(group, board)["tier"]
+        gview = queue.view(group, board)
+        stage = gview["tier"]
         # the stage is always shown, even val / test (a group past v2t3 waits there)
         tiers = [t for t in queue.tiers if t in VIEW_TIERS or t == stage or board.done.get((group, t))
                  or (group, t) in board.picks]
@@ -715,7 +726,7 @@ def buildSnapshot(queue, board, claims, beats, done_hosts, now=None, test_secs=N
         running = sum(len(f) for f in holders.values())
         wait = estimateWait(queue, board, group, stage, counts, running, per_test)
         groups[group] = {"stage": stage, "counts": counts, "holders": holders, "dead": dead, "picked": picked,
-                         "sec_per_test": per_test, "wait": wait}
+                         "sec_per_test": per_test, "wait": wait, "gated": bool(gview.get("gated"))}
     return {"now": now, "machines": machines, "groups": groups}
 
 
@@ -826,9 +837,14 @@ def printOverall(snap):
     for group, g in snap["groups"].items():
         cells = ["{}/{}".format(*g["counts"][t]) if t in g["counts"] else "-" for t in tiers]
         stage_h, all_h = g["wait"]
-        print(f"    {group:<11}" + "".join(f"{c:>12}" for c in cells) + f"{g['sec_per_test']:>8.0f}"
+        name = group + (" #" if g.get("gated") else "")
+        print(f"    {name:<11}" + "".join(f"{c:>12}" for c in cells) + f"{g['sec_per_test']:>8.0f}"
               f"{_hours(stage_h):>12}{_hours(all_h):>10}")
     print("    (- = no file of the group running now; work moves between groups, so this is rough)")
+    gated = [g for g, v in snap["groups"].items() if v.get("gated")]
+    if gated:
+        print(f"  # v2t3 done, val waits for you: look at the results, then "
+              f"`tagqueue open --group {' '.join(gated)}`")
 
 
 def takeSnapshot():
@@ -846,6 +862,15 @@ def runMachines(args):
 
 def runGroups(args):
     printGroups(takeSnapshot())
+    return EXIT_DONE
+
+
+def runOpen(args):
+    """Let the machines start val (then test) of the groups: the user has looked at their v2t3 results."""
+    for group in args.group:
+        created = pushRef(f"{prefix()}/{group}/val/go", json.dumps({"by": os.environ.get("G25_HOST", "user"),
+                                                                    "time": int(time.time())}))
+        print(f"{group}: val {'opened' if created else 'was already open'}", flush=True)
     return EXIT_DONE
 
 
@@ -876,7 +901,7 @@ def main(argv=None):
     p.add_argument("--threads", type=int, default=2, help="NESTING_CPUS per test")
     p.add_argument("--time", type=float, default=TIME_LIMIT_S)
     p.add_argument("--max-hours", type=float, default=None, help="start no file that would end later than this")
-    p.add_argument("--last", default="v2t3", choices=ALL_TIERS, help="last tier of the queue")
+    p.add_argument("--last", default="test", choices=ALL_TIERS, help="last tier of the queue (val waits for `open`)")
     p.add_argument("--out", default="results_queue", help="local copy of every row (CSV)")
     p.add_argument("--host", default=None)
     p.add_argument("--keep-awake", action="store_true", help="Windows: no sleep while running")
@@ -889,7 +914,9 @@ def main(argv=None):
     p = sub.add_parser("collect", help="write every result of the queue as CSVs (for report / merge_group)")
     p.add_argument("--out", required=True)
     args = parser.parse_args(argv)
-    commands = {"work": runWork, "status": runStatus, "machines": runMachines, "group": runGroups,
+    p = sub.add_parser("open", help="open val (then test) of groups, after looking at their v2t3 results")
+    p.add_argument("--group", nargs="+", required=True, choices=QUEUE_GROUPS)
+    commands = {"open": runOpen, "work": runWork, "status": runStatus, "machines": runMachines, "group": runGroups,
                 "collect": runCollect}
     return commands[args.command](args)
 
