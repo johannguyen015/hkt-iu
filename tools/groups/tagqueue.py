@@ -633,6 +633,16 @@ def runStatus(args):
         return EXIT_DONE
     queue = Queue(tiersUpTo(args.last))
     board = queue.board(fresh=True)
+    entries = planEntries(queue, board)
+    if entries is not None:  # a plan: work left = files of the jobs ON and ready (a job not ready holds no machine)
+        left = 0
+        for name, q, group in entries:
+            v = q.view(group, board)
+            if not v.get("not_ready"):
+                left += v["remaining"]
+                print(f"{name:12s} stage {v['tier'] or 'done'} | files left {v['remaining']}")
+        print(f"files left in the jobs ON: {left}")
+        return EXIT_MORE if args.exit_code and left else EXIT_DONE
     left = 0
     for group in QUEUE_GROUPS:
         cells = []
@@ -1255,18 +1265,20 @@ def runPlanValx(args):
 def runCollect(args):
     queue = Queue(ALL_TIERS)
     board = queue.board(fresh=True)
-    for group in QUEUE_GROUPS:
-        for tier in ALL_TIERS:
-            if not board.done.get((group, tier)) or (args.tiers and tier not in args.tiers):
-                continue
-            rows = queue.doneRows(group, tier, board)
-            path = Path(args.out) / group / f"queue_{group}_{tier}.csv"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with open(path, "w", newline="", encoding="utf-8") as fh:
-                w = csv.DictWriter(fh, fieldnames=CSV_FIELDS, extrasaction="ignore")
-                w.writeheader()
-                w.writerows(rows)
-            print(f"{path}: {len(rows)} rows")
+    extra = sorted({(g, t) for g, t in board.done if g not in QUEUE_GROUPS or t not in ALL_TIERS})  # plan jobs
+    pairs = [(g, t) for g in QUEUE_GROUPS for t in ALL_TIERS] + extra
+    for group, tier in pairs:
+        if (not board.done.get((group, tier)) or (args.tiers and tier not in args.tiers)
+                or (args.groups and group not in args.groups)):
+            continue
+        rows = queue.doneRows(group, tier, board)
+        path = Path(args.out) / group / f"queue_{group}_{tier}.csv"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=CSV_FIELDS, extrasaction="ignore")
+            w.writeheader()
+            w.writerows(rows)
+        print(f"{path}: {len(rows)} rows")
     return EXIT_DONE
 
 
@@ -1291,7 +1303,8 @@ def main(argv=None):
     p.add_argument("--all", action="store_true", help="also machines stopped more than 1 h ago")
     p = sub.add_parser("collect", help="write every result of the queue as CSVs (for report / merge_group)")
     p.add_argument("--out", required=True)
-    p.add_argument("--tiers", nargs="+", choices=ALL_TIERS, help="only these tiers (the others may be partly deleted)")
+    p.add_argument("--tiers", nargs="+", help="only these tiers (the others may be partly deleted)")
+    p.add_argument("--groups", nargs="+", help="only these groups (e.g. raw)")
     p = sub.add_parser("watch", help="live screen of OVERALL + active machines, refreshed by itself")
     p.add_argument("--every", type=int, default=30, help="seconds between two reads")
     p.add_argument("--all", action="store_true", help="also list idle and lost machines")

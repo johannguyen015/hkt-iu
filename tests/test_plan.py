@@ -81,7 +81,9 @@ def test_jobs_in_order_skip_off_and_not_ready(remote, monkeypatch, tmp_path):
         _job("off", ["bb"], ["t1"], on=False), _job("later", ["aa"], ["t1"]), _job("wait", ["cc"], ["t1"])]})
     ids = []
     monkeypatch.setattr(tq, "runOne", _run(ids))
+    assert tq.main(["status", "--exit-code"]) == tq.EXIT_MORE  # aa has files; off / not ready jobs do not count
     assert _work(tmp_path) == 0  # idle exit: nothing claimable
+    assert tq.main(["status", "--exit-code"]) == 0  # workflows start no new round for a job not ready
     assert ids and all(i.startswith("aa") for i in ids)  # only the job ON and ready
     board = tq.Board(tq.listRefs())
     assert set(board.done[("aa", "t1")]) == {"aa0f0", "aa0f1"} and ("bb", "t1") not in board.done

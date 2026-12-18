@@ -1,0 +1,13 @@
+[
+ {
+  "id": "raw-g25",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9
+  },
+  "why": "g25 hi\u1ec7n ch\u1ed1t (configs.G25)"
+ }
+]
