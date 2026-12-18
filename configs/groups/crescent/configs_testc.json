@@ -1,0 +1,46 @@
+[
+  {
+    "id": "crescent-g25",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9
+    },
+    "why": "user 18/12: top 3 by smallest WA on val"
+  },
+  {
+    "id": "crescent-v2t0-sr80-t3-free-ex80",
+    "options": {
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.8,
+      "start_ratio": 0.8
+    },
+    "why": "user 18/12: top 3 by smallest WA on val"
+  },
+  {
+    "id": "crescent-v2t0-sr75-t3-free",
+    "options": {
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "start_ratio": 0.75
+    },
+    "why": "user 18/12: top 3 by smallest WA on val"
+  },
+  {
+    "id": "crescent-v2t0-sr80-t3-free-ex95",
+    "options": {
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.95,
+      "start_ratio": 0.8
+    },
+    "why": "user 18/12: top 3 by smallest WA on val"
+  }
+]
