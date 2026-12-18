@@ -905,11 +905,28 @@ def runGroups(args):
 
 
 def runWatch(args):
+    os.system("")  # turn on ANSI codes in the Windows console
+    sys.stdout.write("\033[?1049h\033[?25l")  # own screen (like htop), hide the cursor
     try:
         return _watchLoop(args)
     except KeyboardInterrupt:
-        print("\nstopped", flush=True)
         return EXIT_DONE
+    finally:
+        sys.stdout.write("\033[?25h\033[?1049l")  # back to the normal screen
+        sys.stdout.flush()
+
+
+def _drawInPlace(text, status):
+    """Write `text` over the old screen line by line (no scrolling): cut to the window, clear what is left."""
+    import shutil
+    size = shutil.get_terminal_size((120, 40))
+    lines = text.rstrip("\n").split("\n")
+    if len(lines) > size.lines - 1:
+        lines = lines[:size.lines - 2] + [f"... {len(lines) - size.lines + 2} more lines (make the window taller)"]
+    lines.append(status)
+    out = "\033[H" + "".join(line[:size.columns - 1] + "\033[K\n" for line in lines[:-1]) + lines[-1][:size.columns - 1]
+    sys.stdout.write(out + "\033[K\033[J")
+    sys.stdout.flush()
 
 
 def _watchLoop(args):
@@ -917,7 +934,8 @@ def _watchLoop(args):
     tags are downloaded after the first read, so a refresh is much faster than a new `group`."""
     import contextlib
     import io
-    os.system("")  # turn on ANSI codes in the Windows console
+    text, note = "reading the queue for the first time (1-2 min)...", ""
+    _drawInPlace(text, "")
     while True:
         start = time.time()
         buf = io.StringIO()
@@ -929,13 +947,14 @@ def _watchLoop(args):
                 printOverall(snap)
                 print()
                 printMachines(snap, args.all)
+            text, note = buf.getvalue(), ""
         except (RuntimeError, OSError) as err:
-            buf.write(f"\nread failed, keeping the old screen: {err}\n")
-            print(buf.getvalue(), flush=True)
-        else:
-            sys.stdout.write("\033[H\033[2J" + buf.getvalue())
-            sys.stdout.flush()
-        time.sleep(max(1.0, args.every - (time.time() - start)))
+            note = f"  last read failed, showing the old data: {str(err)[:80]}"
+        wake = start + max(args.every, time.time() - start + 1)
+        while time.time() < wake:  # count down on the last line, numbers above change only on a new read
+            _drawInPlace(text, f"next read in {wake - time.time():.0f}s{note}")
+            time.sleep(1)
+        _drawInPlace(text, "reading...")
 
 
 def runOpen(args):
