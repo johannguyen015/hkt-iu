@@ -185,7 +185,7 @@ class PlanState:
     def __init__(self, shared, cpu_budget=None):
         self.shared = shared
         self.plan, self.sha, self.queues = None, None, {}
-        self.cpu_budget = cpu_budget  # vCPU per slot of this machine: a job needing more threads is left to others
+        self.cpu_budget = cpu_budget  # vCPU of this machine: a job needing more threads is left to others
 
     def refresh(self, board):
         sha = board.refs.get(planTag())
@@ -228,7 +228,7 @@ class PlanState:
             if not job["on"]:
                 continue
             if self.cpu_budget and int(job["threads"]) > self.cpu_budget:
-                continue  # e.g. a 4-thread job on a machine running 2 slots on 4 vCPU
+                continue  # e.g. a 4-thread job on a 2-vCPU Colab
             q = self.queues[job["id"]]
             views = {g: q.view(g, board) for g in job["groups"]}
             ready = [g for g in job["groups"] if views[g]["claimable"]]

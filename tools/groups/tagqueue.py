@@ -424,11 +424,32 @@ class Queue:
             return True
 
 
+class CpuPool:
+    """vCPU of the machine shared by its slots: a file holds `threads` of them while it runs, so a 4-thread file on a
+    4-vCPU machine runs alone, while 2-thread files run two at a time."""
+
+    def __init__(self, total):
+        self.total, self.free = total, total
+        self.cond = threading.Condition()
+
+    def take(self, n):
+        n = min(n, self.total)
+        with self.cond:
+            self.cond.wait_for(lambda: self.free >= n)
+            self.free -= n
+
+    def give(self, n):
+        with self.cond:
+            self.free += min(n, self.total)
+            self.cond.notify_all()
+
+
 def runWork(args):
     from tools.groups import plan as qp  # plan imports this module
 
     queue = Queue(tiersUpTo(args.last), args.time)  # old policy; also reads the tags for every job of a plan
-    plan_state, updater = qp.PlanState(queue, max(1, (os.cpu_count() or 2) // max(1, args.slots))), qp.Updater()
+    cpus = CpuPool(os.cpu_count() or 2)
+    plan_state, updater = qp.PlanState(queue, cpus.total), qp.Updater()
     host = args.host or os.environ.get("G25_HOST") or __import__("platform").node()
     out = Path(args.out)
     csv_path = out / f"queue_{host}_e{ENGINE_VERSION}_s{STRATEGY_VERSION}.csv"
@@ -527,53 +548,57 @@ def runWork(args):
             if deadline and time.time() + len(configs) * limit_s > deadline:
                 stopped["by_time"] = True
                 return
-            claim = f"{prefix()}/{group}/{tier}/c/{stem}/a{attempt}"
-            if not pushRef(claim, json.dumps({"host": host, "slot": j, "time": int(time.time())})):
-                queue.board(fresh=True)
-                continue
-            name = q.files(group, tier)[stem]
-            with print_lock:
-                busy[j] = {"group": group, "tier": tier, "file": stem, "since": int(time.time())}
-            if count["files"] == 0 and len(busy) == 1:
-                beat("working")  # show up at once, not only after 5 min
-            rows, given_back = [], False
-            for config in configs:
-                if cancelled(q):
-                    given_back = True
-                    break
-                old = reuse.get((group, tier, config["id"], name))
-                if old is not None:
-                    rows.append(old)
+            cpus.take(threads)  # wait until this machine has `threads` free vCPU (a 4-thread file waits for the others)
+            try:
+                claim = f"{prefix()}/{group}/{tier}/c/{stem}/a{attempt}"
+                if not pushRef(claim, json.dumps({"host": host, "slot": j, "time": int(time.time())})):
+                    queue.board(fresh=True)
                     continue
-                result = runOne(q.path(group, name), config["options"], limit_s, threads, host)
-                row = {"group": group, "tier": tier, "config_id": config["id"], "file": name,
-                       **{k: result[k] for k in ("n", "n_max", "area_ratio", "WA", "valid", "time_s", "threads",
-                                                 "host")},
-                       "git_commit": commit, "strategy": STRATEGY, "strategy_version": STRATEGY_VERSION,
-                       "engine_version": ENGINE_VERSION}
-                rows.append(row)
-                reuse[(group, tier, config["id"], name)] = row  # a file given back and taken again reuses it
+                name = q.files(group, tier)[stem]
                 with print_lock:
-                    appendRow(csv_path, row)
-                    print("CSV|" + "|".join(str(row.get(k, "")) for k in CSV_FIELDS), flush=True)
-            if given_back:
-                gone = qp.deleteRef(claim)
+                    busy[j] = {"group": group, "tier": tier, "file": stem, "since": int(time.time())}
+                if count["files"] == 0 and len(busy) == 1:
+                    beat("working")  # show up at once, not only after 5 min
+                rows, given_back = [], False
+                for config in configs:
+                    if cancelled(q):
+                        given_back = True
+                        break
+                    old = reuse.get((group, tier, config["id"], name))
+                    if old is not None:
+                        rows.append(old)
+                        continue
+                    result = runOne(q.path(group, name), config["options"], limit_s, threads, host)
+                    row = {"group": group, "tier": tier, "config_id": config["id"], "file": name,
+                           **{k: result[k] for k in ("n", "n_max", "area_ratio", "WA", "valid", "time_s", "threads",
+                                                     "host")},
+                           "git_commit": commit, "strategy": STRATEGY, "strategy_version": STRATEGY_VERSION,
+                           "engine_version": ENGINE_VERSION}
+                    rows.append(row)
+                    reuse[(group, tier, config["id"], name)] = row  # a file given back and taken again reuses it
+                    with print_lock:
+                        appendRow(csv_path, row)
+                        print("CSV|" + "|".join(str(row.get(k, "")) for k in CSV_FIELDS), flush=True)
+                if given_back:
+                    gone = qp.deleteRef(claim)
+                    with print_lock:
+                        busy.pop(j, None)
+                        print(f"{group} {tier} {stem}: job {q.job['id']} turned off with cancel, file given back "
+                              f"({'claim removed' if gone else 'claim NOT removed: taken again after the stale delay'})",
+                              flush=True)
+                    queue.board(fresh=True)
+                    continue
+                created = pushRef(f"{prefix()}/{group}/{tier}/d/{stem}", json.dumps({"host": host, "rows": rows}))
                 with print_lock:
                     busy.pop(j, None)
-                    print(f"{group} {tier} {stem}: job {q.job['id']} turned off with cancel, file given back "
-                          f"({'claim removed' if gone else 'claim NOT removed: taken again after the stale delay'})",
+                    count["files"] += 1
+                    best = max(rows, key=lambda r: (int(r["n"]), -float(r["time_s"])))
+                    print(f"[{count['files']}] {group} {tier} {stem} a{attempt}: {len(rows)} configs, best n={best['n']}/"
+                          f"{best['n_max']} ({best['config_id']}){'' if created else ' (result already there)'}",
                           flush=True)
                 queue.board(fresh=True)
-                continue
-            created = pushRef(f"{prefix()}/{group}/{tier}/d/{stem}", json.dumps({"host": host, "rows": rows}))
-            with print_lock:
-                busy.pop(j, None)
-                count["files"] += 1
-                best = max(rows, key=lambda r: (int(r["n"]), -float(r["time_s"])))
-                print(f"[{count['files']}] {group} {tier} {stem} a{attempt}: {len(rows)} configs, best n={best['n']}/"
-                      f"{best['n_max']} ({best['config_id']}){'' if created else ' (result already there)'}",
-                      flush=True)
-            queue.board(fresh=True)
+            finally:
+                cpus.give(threads)
 
     if args.keep_awake:
         rg.keepAwake(True)
