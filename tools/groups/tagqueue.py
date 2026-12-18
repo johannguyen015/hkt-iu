@@ -61,10 +61,11 @@ REPO_URL = "https://github.com/tuongvii2327/hkt-iu.git"
 # tangent / oversize: n fixed by geometry, not in the queue
 QUEUE_GROUPS = ("mixed", "irregular", "max_mixed",
                 "garment", "concave", "circles", "long", "max_polygon", "max_vertices")
-ALL_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test", "testx", "valx")
+ALL_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test", "testx", "valx", "testv")
 # valx (user, 18/12): the val files again, with every v2t0 config of delta >= 0 that val did not run; its configs
 # come from configs_valx.json (`tagqueue plan-valx`), not from a pick
-FIXED_TIERS = ("testx", "valx")  # testx (user, 18/12): the test files with the configs Tien and Duy chose
+FIXED_TIERS = ("testx", "valx", "testv")  # testx (user, 18/12): the test files with the configs Tien and Duy chose
+# testv (user, 18/12 13:47): the test files with the valx configs that beat the best config of the original val
 
 
 def tiersUpTo(last):
@@ -623,7 +624,7 @@ def _platformOf(host, beat):
 
 
 PLATFORM_ORDER = ("actions", "gcp", "kaggle", "colab", "codespace", "local", "?")
-VIEW_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test", "testx", "valx")  # val + test run in the queue too (16/12)
+VIEW_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test", "testx", "valx", "testv")  # val + test run in the queue too (16/12)
 
 
 def _natural(host):
@@ -1054,6 +1055,48 @@ def runOpen(args):
     return EXIT_DONE
 
 
+def pickBeaters(per, src, n_files, invalid=()):
+    """Configs that ran only in valx, on every val file, with a valid result and a Σn/Σn_max above the best config
+    of the original val. per = {config: {file: (n, n_max)}}, src = {config: set of tiers}. Returns [(ratio, config)]."""
+    def ratio(c):
+        return sum(n for n, _ in per[c].values()) / sum(m for _, m in per[c].values())
+    original = [c for c in per if "val" in src[c]]
+    if not original:
+        return []
+    top = max(ratio(c) for c in original)
+    found = [(ratio(c), c) for c in per if "val" not in src[c] and len(per[c]) >= n_files and c not in invalid
+             and ratio(c) > top]
+    return sorted(found, reverse=True)
+
+
+def runPlanTestv(args):
+    """Write configs_testv.json + files_testv.txt of every group: the valx configs that beat the best config of the
+    original val (read from the collected CSVs `queue_<group>_val.csv` and `queue_<group>_valx.csv`)."""
+    for group in QUEUE_GROUPS:
+        per, src, invalid = {}, {}, set()
+        for root in args.results:
+            for tier in ("val", "valx"):
+                for path in Path(root).rglob(f"queue_{group}_{tier}.csv"):
+                    with open(path, encoding="utf-8") as fh:
+                        for r in csv.DictReader(fh):
+                            per.setdefault(r["config_id"], {})[r["file"]] = (int(r["n"]), int(r["n_max"]))
+                            src.setdefault(r["config_id"], set()).add(tier)
+                            if r.get("valid") not in ("True", "true", "1"):
+                                invalid.add(r["config_id"])
+        n_files = len(rg.filesPath(group, "val").read_text(encoding="utf-8").split())
+        found = pickBeaters(per, src, n_files, invalid)
+        if not found:
+            print(f"{group}: no valx config beats the original val")
+            for path in (rg.configPath(group, "testv"), rg.filesPath(group, "testv")):
+                path.unlink(missing_ok=True)
+            continue
+        known = rg.allKnownConfigs(group)
+        configs = [dict(known[c], why=f"valx {r:.4f} beats the original val") for r, c in found]
+        rg.writeConfigs(group, "testv", configs)
+        rg.filesPath(group, "testv").write_text(rg.filesPath(group, "test").read_text(encoding="utf-8"), encoding="utf-8")
+    return EXIT_DONE
+
+
 def runPlanValx(args):
     """Write configs_valx.json + files_valx.txt of every queue group: the v2t0 configs with delta >= 0 (sum n minus
     g25's on the same files, over sum n_max) that the val pick does not hold yet."""
@@ -1128,11 +1171,13 @@ def main(argv=None):
     p.add_argument("--every", type=int, default=30, help="seconds between two reads")
     p.add_argument("--all", action="store_true", help="also list idle and lost machines")
     p.add_argument("--all-tiers", action="store_true", help="show every tier, not only testx / valx")
+    p = sub.add_parser("plan-testv", help="configs of testv: valx configs that beat the best config of the original val")
+    p.add_argument("--results", nargs="+", required=True, help="folders with the collected queue_<group>_val[x].csv")
     sub.add_parser("plan-valx", help="configs of valx: v2t0 configs of delta >= 0 that val did not run")
     p = sub.add_parser("open", help="open val (then test) of groups, after looking at their v2t3 results")
     p.add_argument("--group", nargs="+", required=True, choices=QUEUE_GROUPS)
     args = parser.parse_args(argv)
-    commands = {"plan-valx": runPlanValx, "open": runOpen, "work": runWork, "status": runStatus,
+    commands = {"plan-testv": runPlanTestv, "plan-valx": runPlanValx, "open": runOpen, "work": runWork, "status": runStatus,
                 "machines": runMachines, "group": runGroups, "collect": runCollect,
                 "watch": runWatch}
     return commands[args.command](args)
