@@ -35,9 +35,8 @@ def test_one_file_is_valid_deterministic_and_has_its_raw_piece(group, lib):
     data = json.loads(blob)
     feat = ng.fileFeatures(data)  # also runs the input rules
     assert rec["n_area"] == feat["n_area"] and 1 <= rec["n_area"] <= 100
-    known = {json.dumps(v) for v in lib["crescent" if group == "crescent" else "notch"]}
-    special = [p for p in data["pieces"] if json.dumps(p["vertices"]) in known]
-    assert special  # a raw piece, vertex by vertex
+    test = ng.isCrescent if group == "crescent" else ng.isNotch
+    assert [p for p in data["pieces"] if test(p["vertices"])]  # a raw piece (vertex by vertex) or a new shape
     if group == "crescent":
         assert 1 <= feat["crescent_types"] <= 2
     else:
@@ -50,3 +49,25 @@ def test_files_on_disk_if_generated():
         if not index.exists():
             pytest.skip("groups not generated in this checkout")
         assert sum(1 for _ in open(index, encoding="utf-8")) - 1 == ng.COUNTS[group]
+
+
+def test_new_shapes_follow_the_raw_rules():
+    import random
+
+    r = random.Random(3)
+    for _ in range(40):
+        c = ng.newPiece(r, "crescent")
+        assert ng.isCrescent(c) and len(c) in (89, 96) and 3700 <= ng.shapeArea(c) <= 10300
+        n = ng.newPiece(r, "notch")
+        assert ng.isNotch(n) and not ng.isCrescent(n)
+
+
+def test_special_pieces_mix_raw_and_new(lib):
+    raw = {json.dumps(v) for v in lib["crescent"]}
+    kinds = set()
+    for task in ng.planTasks("crescent")[:60]:
+        _rec, blob = ng.generateOne("crescent", task, lib)
+        for p in json.loads(blob)["pieces"]:
+            if ng.isCrescent(p["vertices"]):
+                kinds.add(json.dumps(p["vertices"]) in raw)
+    assert kinds == {True, False}

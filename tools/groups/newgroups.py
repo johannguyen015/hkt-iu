@@ -10,6 +10,10 @@ packed by a shelf witness and accepted by the checker) with pieces of the raw se
 Layout like the other groups: data/groups-10000/<group>/{train,val,test}/<20 hex>.json + index_<group>.csv (same columns
 as the 10K index); lists configs/groups/<group>/files_{v2t0,v2t1,v2t2,v2t3,val,test}.txt (1/5, 1/4, 1/3 of train, disjoint).
 
+Special pieces: half are raw pieces unchanged (2 crescent shapes, 7 notch shapes: too few to tune on), half are new
+shapes made here under the same rules (SYNTH_SHARE): a lune between two arcs with the raw vertex counts and convexity,
+and a panel with a deep dent, 50-79 vertices, convexity 0.6-0.86.
+
     uv run python -m tools.groups.newgroups gen        # writes both groups (refuses to overwrite)
     uv run python -m tools.groups.newgroups lists      # only the file lists, from the index
     uv run python -m tools.groups.newgroups check --report data/groups-10000/new-groups-check.md
@@ -43,6 +47,9 @@ NOTCH_VERTICES, NOTCH_SOLIDITY = (50, 79), (0.6, 0.86)
 # n_area of a new file is drawn from the n_area of the raw files of that kind (crescent files; notch-only files)
 # types per file that are the special piece (raw: crescent 253 / 51 / 8 files with 1 / 2 / 3-4 types; notch-only
 # files 248 / 98 / 15 with 1 / 2 / 3+)
+SYNTH_SHARE = 0.5  # share of the special pieces that are new shapes (the rest are raw pieces, unchanged)
+CRESCENT_AREA = (3700.0, 10300.0)  # area of a raw crescent piece (mm2): min and max
+NOTCH_AREA = (9800.0, 95000.0)  # same for the raw notch pieces
 INSERT_WEIGHTS = {"crescent": ([1, 2], [253, 51]), "notch": ([1, 2, 3], [248, 98, 14])}
 INDEX_FIELDS = ["file", "split", "family", "types", "pieces", "circles", "max_vertices", "area_mm2", "n_area",
                 "sha256", "geometry", "pattern"]
@@ -126,15 +133,88 @@ def spec(r, k, n):
     return items
 
 
+def rotateScale(points, area, theta):
+    """Points scaled to `area` and turned by `theta` (a list of [x, y], rounded to 6 decimals)."""
+    k = math.sqrt(area / shapeArea(points))
+    c, s = k * math.cos(theta), k * math.sin(theta)
+    return [[round(c * x - s * y, 6), round(s * x + c * y, 6)] for x, y in points]
+
+
+def newCrescent(r):
+    """A lune between two shallow curves with 89 or 96 vertices and convexity 0.417 +- 0.005 (raw: aspect 5.3,
+    area 3700-10300 mm2). Tips are shared; the inner curve is lowered until the convexity is right."""
+    n_vertices = r.choice(CRESCENT_VERTICES)
+    aspect = r.uniform(3.2, 7.5)  # chord length / depth of the outer curve
+    power = r.uniform(0.75, 1.35)  # 1 = parabola; < 1 blunter middle, > 1 sharper
+    skew = r.uniform(-0.35, 0.35)  # moves the deepest point along the chord
+    goal = CRESCENT_SOLIDITY + r.uniform(-0.003, 0.003)
+    outer_count = n_vertices // 2 + 1
+
+    def lune(ratio):
+        def f(t):
+            u = t + skew * t * (1 - t)  # monotone for |skew| < 1
+            return max(0.0, 1 - (2 * u - 1) ** 2) ** power
+        outer = [(t, -f(t) / aspect) for t in (j / (outer_count - 1) for j in range(outer_count))]
+        inner_count = n_vertices - outer_count
+        inner = [(t, -ratio * f(t) / aspect) for t in (j / (inner_count + 1) for j in range(1, inner_count + 1))]
+        return outer + inner[::-1]
+
+    lo, hi = 0.2, 0.9  # ratio inner / outer depth; larger = thinner lune = lower convexity
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        poly = Polygon(lune(mid))
+        if not poly.is_valid:
+            return None
+        if poly.area / poly.convex_hull.area > goal:
+            lo = mid
+        else:
+            hi = mid
+    points = lune((lo + hi) / 2)
+    area = math.exp(r.uniform(math.log(CRESCENT_AREA[0]), math.log(CRESCENT_AREA[1])))
+    v = rotateScale(points, area, r.uniform(-math.pi, math.pi))
+    return v if isCrescent(v) and Polygon(v).is_valid and Polygon(v).exterior.is_ccw else None
+
+
+def newNotch(r):
+    """A panel (the garment `curve` with a deep, wide dent) with 50-79 vertices and convexity 0.6-0.86 (raw: area
+    9800-95000 mm2, aspect 1.5-3.5)."""
+    m = r.randint(NOTCH_VERTICES[0], NOTCH_VERTICES[1])
+    a, b, c, d = [r.uniform(0.02, 0.24) for _ in range(4)]
+    hollow, centre, width = r.uniform(0.3, 0.75), r.uniform(0.35, 0.8), r.uniform(0.09, 0.22)
+    left, right = [], []
+    for j in range(m // 2):
+        t = j / (m // 2 - 1)
+        left.append((a * (1 - t) + b * t - 0.08 * math.sin(math.pi * t), t))
+    for j in range(m - m // 2):
+        t = j / (m - m // 2 - 1)
+        right.append((1 - c * (1 - t) - d * t - hollow * math.exp(-(((t - centre) / width) ** 2)), t))
+    ratio = r.uniform(1.5, 3.5)
+    points = [(x * math.sqrt(ratio), y / math.sqrt(ratio)) for x, y in right + left[::-1]]
+    area = math.exp(r.uniform(math.log(NOTCH_AREA[0]), math.log(NOTCH_AREA[1])))
+    v = rotateScale(points, area, r.uniform(-math.pi, math.pi))
+    poly = Polygon(v)
+    return v if len(v) == m and isNotch(v) and poly.is_valid and poly.exterior.is_ccw else None
+
+
+def newPiece(r, kind):
+    make = newCrescent if kind == "crescent" else newNotch
+    for _ in range(200):
+        v = make(r)
+        if v is not None:
+            return v
+    raise RuntimeError(f"no new {kind} piece")
+
+
 def putRawPieces(r, group, items, lib):
-    """Replace 1-3 types by raw pieces (same quantity). Returns the new items."""
+    """Replace 1-3 types by special pieces (same quantity): a raw piece unchanged or, SYNTH_SHARE of them, a new shape.
+    Returns the new items."""
     values, weights = INSERT_WEIGHTS[group]
     count = r.choices(values, weights)[0]
     kind = "crescent" if group == "crescent" else "notch"
     items = list(items)
     for j in r.sample(range(len(items)), count):
         q = items[j][0]
-        v = [list(pt) for pt in r.choice(lib[kind])]
+        v = newPiece(r, kind) if r.random() < SYNTH_SHARE else [list(pt) for pt in r.choice(lib[kind])]
         xs, ys = [pt[0] for pt in v], [pt[1] for pt in v]
         items[j] = (q, v, max(xs) - min(xs), max(ys) - min(ys), 0.0, True)
     return items
@@ -399,7 +479,7 @@ def runCheck(args):
         folder = GROUPS_DIR / group
         with (folder / f"index_{group}.csv").open(encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
-        feats, problems = [], []
+        feats, problems, made = [], [], Counter()
         counts = Counter(r["split"] for r in rows)
         for r in rows:
             blob = (folder / r["file"]).read_bytes()
@@ -408,14 +488,15 @@ def runCheck(args):
             feats.append(f)
             if digest(blob) != r["sha256"] or r["n_area"] != str(f["n_area"]) or r["types"] != str(f["types"]):
                 problems.append(f"index khác file: {r['file']}")
-            if group == "crescent":
-                crescent_ok = [p for p in data["pieces"] if json.dumps(p["vertices"]) in library["crescent"]]
-                if not crescent_ok or f["crescent_types"] != len(crescent_ok) or not 1 <= f["crescent_types"] <= 2:
-                    problems.append(f"crescent sai: {r['file']}")
-            else:
-                notch_ok = [p for p in data["pieces"] if json.dumps(p["vertices"]) in library["notch"]]
-                if not notch_ok or f["crescent_types"] or not 1 <= len(notch_ok) <= 3:
-                    problems.append(f"notch sai: {r['file']}")
+            kind = "crescent" if group == "crescent" else "notch"
+            special = [p for p in data["pieces"] if (isCrescent if kind == "crescent" else isNotch)(p["vertices"])]
+            raw_made = sum(1 for p in special if json.dumps(p["vertices"]) in library[kind])
+            made["raw"] += raw_made
+            made["new"] += len(special) - raw_made
+            if group == "crescent" and not 1 <= len(special) <= 2:
+                problems.append(f"crescent sai: {r['file']}")
+            if group == "notch" and (f["crescent_types"] or not 1 <= len(special) <= 3):
+                problems.append(f"notch sai: {r['file']}")
             if not (6 <= f["types"] <= 16 and f["pieces"] <= 40 and f["max_copies"] <= 4):
                 problems.append(f"cấu trúc ngoài khoảng raw: {r['file']}")
             if r["sha256"] in hashes or r["geometry"] in geoms or r["pattern"] in patterns:
@@ -431,8 +512,9 @@ def runCheck(args):
         group_kind = "crescent" if group == "crescent" else "notch"
         kind_text = "có lưỡi liềm" if group == "crescent" else "có mảnh khuyết, không có lưỡi liềm"
         lines += [f"## {group}: {len(rows)} file ({counts['train']} / {counts['val']} / {counts['test']})", "",
-                  f"Mảnh lấy nguyên từ raw: {len(lib[group_kind])} mảnh khác nhau trong thư viện "
-                  f"(raw: {len(ref)} file {kind_text}).", "",
+                  f"Mảnh đặc biệt: {made['raw']} mảnh lấy nguyên từ raw (thư viện {len(lib[group_kind])} mảnh, chỉ "
+                  f"{2 if group == 'crescent' else 7} hình) và {made['new']} mảnh hình mới tự sinh cùng quy tắc "
+                  f"(số đỉnh, độ lồi, diện tích như raw). Raw: {len(ref)} file {kind_text}.", "",
                   "| Đặc trưng theo file | Raw: min / thập phân vị / max | Sinh: min / thập phân vị / max |", "|---|---|---|"]
         for key in ("types", "pieces", "max_vertices", "n_area", "max_copies"):
             a, b = [x[key] for x in ref], [x[key] for x in feats]
@@ -446,9 +528,9 @@ def runCheck(args):
         if group == "notch":
             panels = sum(1 for x in feats if x["notch_types"] > 0)
             low, hits = panelSolidity()
-            lines += [f"Mọi file notch đều có ≥ 1 mảnh khuyết ({panels}/{len(feats)}). Bộ sinh panel không tự tạo được loại mảnh "
-                      f"này: trong 3000 panel mẫu độ lồi thấp nhất là {low:.3f} (> 0,86), có {hits} panel nằm trong khoảng "
-                      f"độ lồi 0,6-0,86 với 50-79 đỉnh; nên mảnh khuyết lấy nguyên từ raw.", ""]
+            lines += [f"Mọi file notch đều có ≥ 1 mảnh khuyết ({panels}/{len(feats)}). Bộ sinh panel thường không tự tạo được "
+                      f"loại mảnh này: trong 3000 panel mẫu độ lồi thấp nhất là {low:.3f} (> 0,86), có {hits} panel trong khoảng "
+                      f"0,6-0,86 với 50-79 đỉnh; nên mảnh khuyết là mảnh raw hoặc panel có vết lõm sâu (`newNotch`).", ""]
         lines.append("Kết quả kiểm: " + ("**đạt**" if not problems else f"**{len(problems)} lỗi**: " + "; ".join(problems[:8])))
         lines.append("")
         ok &= not problems
