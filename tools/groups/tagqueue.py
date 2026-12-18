@@ -877,7 +877,7 @@ def printGroups(snap):
     printOverall(snap)
 
 
-def printOverall(snap):
+def printOverall(snap, only_tiers=None):
     machines = snap["machines"].values()
     running = [m for m in machines if m["state"].startswith("running")]
     idle = [m for m in machines if m["state"].startswith("idle")]
@@ -896,6 +896,8 @@ def printOverall(snap):
         n, r, f = per[name]
         print(f"    {name:<11}{n:>3} machines ({r} running), {f} files running")
     tiers = [t for t in ALL_TIERS if any(t in g["counts"] for g in snap["groups"].values())]
+    if only_tiers:
+        tiers = [t for t in tiers if t in only_tiers] or tiers
     print("  files done per tier, and hours left at the current speed (files of the group running now):")
     print(f"    {'group':<11}" + "".join(f"{t:>12}" for t in tiers) + f"{'s/test':>8}{'stage left':>12}{'all left':>10}")
     for group, g in snap["groups"].items():
@@ -944,46 +946,85 @@ def runWatch(args):
         sys.stdout.flush()
 
 
-def _drawInPlace(text, status):
-    """Write `text` over the old screen line by line (no scrolling): cut to the window, clear what is left."""
+def _drawInPlace(text, status, top=0):
+    """Write lines top.. of `text` over the old screen (no scrolling of the terminal itself); clear what is left.
+    Returns the top actually used (kept inside the text)."""
     import shutil
     size = shutil.get_terminal_size((120, 40))
     lines = text.rstrip("\n").split("\n")
-    if len(lines) > size.lines - 1:
-        lines = lines[:size.lines - 2] + [f"... {len(lines) - size.lines + 2} more lines (make the window taller)"]
-    lines.append(status)
-    out = "\033[H" + "".join(line[:size.columns - 1] + "\033[K\n" for line in lines[:-1]) + lines[-1][:size.columns - 1]
+    room = max(1, size.lines - 1)
+    top = max(0, min(top, len(lines) - room))
+    shown = lines[top:top + room]
+    if len(lines) > room:
+        status = f"[lines {top + 1}-{top + len(shown)} of {len(lines)}, up/down/PgUp/PgDn/Home/End to scroll]  " + status
+    out = "\033[H" + "".join(line[:size.columns - 1] + "\033[K\n" for line in shown) + status[:size.columns - 1]
     sys.stdout.write(out + "\033[K\033[J")
     sys.stdout.flush()
+    return top
 
 
-def _watchLoop(args):
-    """Live screen: OVERALL + the active machines, read again every `--every` seconds (Ctrl+C to stop). Only new
-    tags are downloaded after the first read, so a refresh is much faster than a new `group`."""
+def _readKey():
+    """A scroll step from the keyboard, or None (Windows: msvcrt; elsewhere no keys, the screen still works)."""
+    try:
+        import msvcrt
+    except ImportError:
+        return None
+    if not msvcrt.kbhit():
+        return None
+    ch = msvcrt.getwch()
+    if ch in ("\x00", "\xe0"):
+        return {"H": -1, "P": 1, "I": -20, "Q": 20, "G": -10**6, "O": 10**6}.get(msvcrt.getwch())
+    return {"k": -1, "j": 1, "q": "quit"}.get(ch)
+
+
+def _watchText(args, started):
     import contextlib
     import io
     import shutil
-    text, note = "reading the queue for the first time (1-2 min)...", ""
-    _drawInPlace(text, "")
+    buf = io.StringIO()
+    snap = takeSnapshot()
+    fixed = [t for t in FIXED_TIERS if any(t in g["counts"] for g in snap["groups"].values())]
+    with contextlib.redirect_stdout(buf):
+        print(f"WATCH  {time.strftime('%d/%m %H:%M:%S', time.localtime(snap['now']))}"
+              f"  (read in {time.time() - started:.0f}s, every {args.every}s, q / Ctrl+C to stop)", end="")
+        printOverall(snap, None if args.all_tiers else fixed)
+        print()
+        printMachinesShort(snap, args.all, shutil.get_terminal_size((120, 40)).columns - 1)
+    return buf.getvalue()
+
+
+def _watchLoop(args):
+    """Live screen: OVERALL + the machines. A thread reads the queue every `--every` seconds (only new tags after
+    the first read); meanwhile the screen redraws every 0.1 s on keys / resize and counts down."""
+    state = {"text": "reading the queue for the first time (1-2 min)...", "note": "", "next": 0.0, "busy": True}
+
+    def reader():
+        while True:
+            started = time.time()
+            state["busy"] = True
+            try:
+                state["text"], state["note"] = _watchText(args, started), ""
+            except (RuntimeError, OSError) as err:
+                state["note"] = f"  last read failed, showing the old data: {str(err)[:80]}"
+            state["busy"] = False
+            state["next"] = started + max(args.every, time.time() - started + 1)
+            time.sleep(max(0.0, state["next"] - time.time()))
+
+    threading.Thread(target=reader, daemon=True).start()
+    import shutil
+    top, last = 0, None
     while True:
-        start = time.time()
-        buf = io.StringIO()
-        try:
-            snap = takeSnapshot()
-            with contextlib.redirect_stdout(buf):
-                print(f"WATCH  {time.strftime('%d/%m %H:%M:%S', time.localtime(snap['now']))}"
-                      f"  (read in {time.time() - start:.0f}s, every {args.every}s, Ctrl+C to stop)", end="")
-                printOverall(snap)
-                print()
-                printMachinesShort(snap, args.all, shutil.get_terminal_size((120, 40)).columns - 1)
-            text, note = buf.getvalue(), ""
-        except (RuntimeError, OSError) as err:
-            note = f"  last read failed, showing the old data: {str(err)[:80]}"
-        wake = start + max(args.every, time.time() - start + 1)
-        while time.time() < wake:  # count down on the last line, numbers above change only on a new read
-            _drawInPlace(text, f"next read in {wake - time.time():.0f}s{note}")
-            time.sleep(1)
-        _drawInPlace(text, "reading...")
+        key = _readKey()
+        if key == "quit":
+            return EXIT_DONE
+        if key:
+            top += key
+        status = "reading..." if state["busy"] else f"next read in {max(0, state['next'] - time.time()):.0f}s"
+        now = (state["text"], status + state["note"], top, tuple(shutil.get_terminal_size((120, 40))))
+        if now != last:  # draw only when something changed: no flicker
+            top = _drawInPlace(state["text"], status + state["note"], top)
+            last = (state["text"], status + state["note"], top, now[3])
+        time.sleep(0.1)
 
 
 def runOpen(args):
@@ -1067,6 +1108,7 @@ def main(argv=None):
     p = sub.add_parser("watch", help="live screen of OVERALL + active machines, refreshed by itself")
     p.add_argument("--every", type=int, default=30, help="seconds between two reads")
     p.add_argument("--all", action="store_true", help="also list idle and lost machines")
+    p.add_argument("--all-tiers", action="store_true", help="show every tier, not only testx / valx")
     sub.add_parser("plan-valx", help="configs of valx: v2t0 configs of delta >= 0 that val did not run")
     p = sub.add_parser("open", help="open val (then test) of groups, after looking at their v2t3 results")
     p.add_argument("--group", nargs="+", required=True, choices=QUEUE_GROUPS)
