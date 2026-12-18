@@ -61,7 +61,17 @@ REPO_URL = "https://github.com/tuongvii2327/hkt-iu.git"
 # tangent / oversize: n fixed by geometry, not in the queue
 QUEUE_GROUPS = ("mixed", "irregular", "max_mixed",
                 "garment", "concave", "circles", "long", "max_polygon", "max_vertices")
-ALL_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test")
+ALL_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test", "valx")
+# valx (user, 18/12): the val files again, with every v2t0 config of delta >= 0 that val did not run; its configs
+# come from configs_valx.json (`tagqueue plan-valx`), not from a pick
+FIXED_TIERS = ("valx",)
+
+
+def tiersUpTo(last):
+    """Tiers a queue runs: v2t0 .. last; `valx` is a round of its own (the tags of the earlier tiers may be gone)."""
+    if last in FIXED_TIERS:
+        return [last]
+    return [t for t in ALL_TIERS[: ALL_TIERS.index(last) + 1] if t not in FIXED_TIERS]
 REFRESH_S = 20.0  # a machine reads the tag list at most this often (shared by its slots)
 WAIT_S = 60.0  # nothing to claim right now: look again after this
 STALE_MARGIN_S = 600.0
@@ -247,7 +257,7 @@ class Queue:
         with self.lock:
             if (group, tier) in self._configs:
                 return self._configs[(group, tier)]
-            if tier == self.tiers[0]:
+            if tier == self.tiers[0] or tier in FIXED_TIERS:
                 found = rg.loadConfigs(group, tier)
             elif (group, tier) in board.picks:
                 sha = board.picks[(group, tier)]
@@ -327,7 +337,7 @@ class Queue:
         made = False
         for group in QUEUE_GROUPS:
             for tier, nxt in zip(self.tiers, self.tiers[1:], strict=False):
-                if (group, nxt) in board.picks:
+                if (group, nxt) in board.picks or nxt in FIXED_TIERS:
                     continue
                 if nxt in GATED_TIERS and (group, nxt) not in board.opened:
                     break  # the user opens it after looking at the results (tagqueue open)
@@ -367,7 +377,7 @@ class Queue:
 
 
 def runWork(args):
-    queue = Queue(ALL_TIERS[: ALL_TIERS.index(args.last) + 1], args.time)
+    queue = Queue(tiersUpTo(args.last), args.time)
     host = args.host or os.environ.get("G25_HOST") or __import__("platform").node()
     out = Path(args.out)
     csv_path = out / f"queue_{host}_e{ENGINE_VERSION}_s{STRATEGY_VERSION}.csv"
@@ -505,7 +515,7 @@ def runStatus(args):
         print(f"STATUS  {time.strftime('%d/%m %H:%M', time.localtime(snap['now']))}", end="")
         printOverall(snap)
         return EXIT_DONE
-    queue = Queue(ALL_TIERS[: ALL_TIERS.index(args.last) + 1])
+    queue = Queue(tiersUpTo(args.last))
     board = queue.board(fresh=True)
     left = 0
     for group in QUEUE_GROUPS:
@@ -587,7 +597,7 @@ def _platformOf(host, beat):
 
 
 PLATFORM_ORDER = ("actions", "gcp", "kaggle", "colab", "codespace", "local", "?")
-VIEW_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test")  # val + test run in the queue too (16/12)
+VIEW_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test", "valx")  # val + test run in the queue too (16/12)
 
 
 def _natural(host):
@@ -850,6 +860,9 @@ def printOverall(snap):
 def takeSnapshot():
     queue = Queue(ALL_TIERS)
     board = queue.board(fresh=True)
+    if not any(board.done.get((g, "v2t0")) for g in QUEUE_GROUPS) and any(t == "valx" for _, t in board.done):
+        queue = Queue(["valx"])  # the tags of the main round are deleted: only the valx round is left
+        board = queue.board(fresh=True)
     test_secs = {}
     done_hosts = readDoneHosts(board, test_secs)
     return buildSnapshot(queue, board, readActiveClaims(board), readMachines(), done_hosts, test_secs=test_secs)
@@ -871,6 +884,36 @@ def runOpen(args):
         created = pushRef(f"{prefix()}/{group}/val/go", json.dumps({"by": os.environ.get("G25_HOST", "user"),
                                                                     "time": int(time.time())}))
         print(f"{group}: val {'opened' if created else 'was already open'}", flush=True)
+    return EXIT_DONE
+
+
+def runPlanValx(args):
+    """Write configs_valx.json + files_valx.txt of every queue group: the v2t0 configs with delta >= 0 (sum n minus
+    g25's on the same files, over sum n_max) that the val pick does not hold yet."""
+    queue = Queue(ALL_TIERS)
+    board = queue.board(fresh=True)
+    for group in QUEUE_GROUPS:
+        rows = queue.doneRows(group, "v2t0", board)
+        per = {}
+        for r in rows:
+            per.setdefault(r["config_id"], {})[r["file"]] = r
+        base = per.get(f"{group}-g25", {})
+        in_val = {c["id"] for c in (queue.configs(group, "val", board) or [])}
+        if (group, "val") not in board.picks:
+            print(f"{group}: val not picked yet: no config left out for val (run this again after the pick)")
+        known = {c["id"]: c for c in rg.loadConfigs(group, "v2t0")}
+        chosen = []
+        for cid, files in per.items():
+            common = [f for f in files if f in base]
+            n_max = sum(int(files[f]["n_max"]) for f in common)
+            if cid == f"{group}-g25" or cid in in_val or not n_max:
+                continue
+            delta = (sum(int(files[f]["n"]) for f in common) - sum(int(base[f]["n"]) for f in common)) / n_max
+            if delta >= 0:
+                chosen.append((delta, cid))
+        configs = [dict(known[cid], why=f"v2t0 delta {d:+.4f}") for d, cid in sorted(chosen, reverse=True)]
+        rg.writeConfigs(group, "valx", configs)
+        rg.filesPath(group, "valx").write_text(rg.filesPath(group, "val").read_text(encoding="utf-8"), encoding="utf-8")
     return EXIT_DONE
 
 
@@ -913,11 +956,12 @@ def main(argv=None):
     p.add_argument("--all", action="store_true", help="also machines stopped more than 1 h ago")
     p = sub.add_parser("collect", help="write every result of the queue as CSVs (for report / merge_group)")
     p.add_argument("--out", required=True)
+    sub.add_parser("plan-valx", help="configs of valx: v2t0 configs of delta >= 0 that val did not run")
     p = sub.add_parser("open", help="open val (then test) of groups, after looking at their v2t3 results")
     p.add_argument("--group", nargs="+", required=True, choices=QUEUE_GROUPS)
     args = parser.parse_args(argv)
-    commands = {"open": runOpen, "work": runWork, "status": runStatus, "machines": runMachines, "group": runGroups,
-                "collect": runCollect}
+    commands = {"plan-valx": runPlanValx, "open": runOpen, "work": runWork, "status": runStatus,
+                "machines": runMachines, "group": runGroups, "collect": runCollect}
     return commands[args.command](args)
 
 

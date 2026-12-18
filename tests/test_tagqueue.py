@@ -246,3 +246,16 @@ def test_open_is_a_command(monkeypatch):
     monkeypatch.setattr(tq, "pushRef", lambda name, content: pushed.append(name) or True)
     assert tq.main(["open", "--group", "circles", "long"]) == tq.EXIT_DONE
     assert pushed == [f"{tq.prefix()}/circles/val/go", f"{tq.prefix()}/long/val/go"]
+
+
+def test_valx_round_runs_alone_with_fixed_configs(monkeypatch):
+    monkeypatch.setenv("G25_QUEUE_PREFIX", "gqt")
+    _plan(monkeypatch, files_per_tier=1)
+    assert tq.tiersUpTo("valx") == ["valx"] and "valx" not in tq.tiersUpTo("test")
+    q = tq.Queue(tq.tiersUpTo("valx"))
+    board = tq.Board({}, now=10_000)  # tags of the main round deleted
+    v = q.view("mixed", board)
+    assert v["tier"] == "valx" and v["claimable"] == [("mixed6f0", 0)]
+    q2 = tq.Queue(tq.tiersUpTo("test") + ["valx"])
+    done = {f"gqt/mixed/{t}/d/mixed{k}f0": "s" for k, t in enumerate(tq.ALL_TIERS[:6])}
+    assert q2.ensurePicks(tq.Board(done, now=1)) is False  # valx never gets a pick
