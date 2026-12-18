@@ -913,9 +913,9 @@ def main(argv=None):
     p.add_argument("--all", action="store_true", help="also machines stopped more than 1 h ago")
     p = sub.add_parser("collect", help="write every result of the queue as CSVs (for report / merge_group)")
     p.add_argument("--out", required=True)
-    args = parser.parse_args(argv)
     p = sub.add_parser("open", help="open val (then test) of groups, after looking at their v2t3 results")
     p.add_argument("--group", nargs="+", required=True, choices=QUEUE_GROUPS)
+    args = parser.parse_args(argv)
     commands = {"open": runOpen, "work": runWork, "status": runStatus, "machines": runMachines, "group": runGroups,
                 "collect": runCollect}
     return commands[args.command](args)

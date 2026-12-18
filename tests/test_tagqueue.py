@@ -239,3 +239,10 @@ def test_val_waits_for_open_and_machines_help_meanwhile(monkeypatch):
     assert q.choose(tq.Board(done, now=10_000), "max_mixed", random.Random(0)) == ("wait",)  # gated: wait, not done
     done["gqt/max_mixed/val/go"] = "s"
     assert not q.view("max_mixed", tq.Board(done, now=10_000)).get("gated")
+
+
+def test_open_is_a_command(monkeypatch):
+    pushed = []
+    monkeypatch.setattr(tq, "pushRef", lambda name, content: pushed.append(name) or True)
+    assert tq.main(["open", "--group", "circles", "long"]) == tq.EXIT_DONE
+    assert pushed == [f"{tq.prefix()}/circles/val/go", f"{tq.prefix()}/long/val/go"]
