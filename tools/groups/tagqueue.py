@@ -258,6 +258,27 @@ def tierFiles(group, tier):
 
 
 class Queue:
+    """The tiers of the old policy (every queue group, file lists and configs of configs/groups/). plan.JobQueue
+    overrides the hooks below for the jobs of a plan."""
+
+    gated = None  # tiers that wait for `tagqueue open` (None = GATED_TIERS)
+    view_tiers = None  # tiers the views count (None = VIEW_TIERS)
+
+    def groupNames(self):
+        return QUEUE_GROUPS
+
+    def isFixed(self, tier):
+        return tier in FIXED_TIERS
+
+    def gatedTiers(self):
+        return GATED_TIERS if self.gated is None else self.gated
+
+    def viewTiers(self):
+        return VIEW_TIERS if self.view_tiers is None else self.view_tiers
+
+    def path(self, group, name):
+        return groupDir(group) / name
+
     def __init__(self, tiers, time_limit=TIME_LIMIT_S):
         self.tiers, self.time_limit = list(tiers), time_limit
         self.lock = threading.RLock()
@@ -282,9 +303,9 @@ class Queue:
         with self.lock:
             if (group, tier) in self._configs:
                 return self._configs[(group, tier)]
-            if tier in FIXED_TIERS and not rg.configPath(group, tier).exists():
+            if self.isFixed(tier) and not rg.configPath(group, tier).exists():
                 return []  # valx not planned yet: no config, no file
-            if tier == self.tiers[0] or tier in FIXED_TIERS:
+            if tier == self.tiers[0] or self.isFixed(tier):
                 found = rg.loadConfigs(group, tier)
             elif (group, tier) in board.picks:
                 sha = board.picks[(group, tier)]
@@ -321,7 +342,7 @@ class Queue:
             later = sum(len(self.files(group, t)) for t in self.tiers[i + 1:])
             view = {"tier": tier, "claimable": [], "remaining": len(todo) + later, "finished": False,
                     "need_pick": False}
-            if tier in GATED_TIERS and (group, tier) not in board.opened:
+            if tier in self.gatedTiers() and (group, tier) not in board.opened:
                 view["gated"] = True  # waits for `tagqueue open`: machines help other groups meanwhile
                 return view
             configs = self.configs(group, tier, board)
@@ -362,11 +383,11 @@ class Queue:
     def ensurePicks(self, board):
         """Write the pick tag of every tier whose previous tier is complete and that has none yet."""
         made = False
-        for group in QUEUE_GROUPS:
+        for group in self.groupNames():
             for tier, nxt in zip(self.tiers, self.tiers[1:], strict=False):
-                if (group, nxt) in board.picks or nxt in FIXED_TIERS:
+                if (group, nxt) in board.picks or self.isFixed(nxt):
                     continue
-                if nxt in GATED_TIERS and (group, nxt) not in board.opened:
+                if nxt in self.gatedTiers() and (group, nxt) not in board.opened:
                     break  # the user opens it after looking at the results (tagqueue open)
                 done = board.done.get((group, tier), {})
                 if any(s not in done for s in self.files(group, tier)):
@@ -404,16 +425,22 @@ class Queue:
 
 
 def runWork(args):
-    queue = Queue(tiersUpTo(args.last), args.time)
+    from tools.groups import plan as qp  # plan imports this module
+
+    queue = Queue(tiersUpTo(args.last), args.time)  # old policy; also reads the tags for every job of a plan
+    plan_state, updater = qp.PlanState(queue), qp.Updater()
     host = args.host or os.environ.get("G25_HOST") or __import__("platform").node()
     out = Path(args.out)
     csv_path = out / f"queue_{host}_e{ENGINE_VERSION}_s{STRATEGY_VERSION}.csv"
     commit = gitCommit(ROOT)
     deadline = time.time() + args.max_hours * 3600 if args.max_hours else None
+    if os.environ.get("G25_DEADLINE"):  # started again by a code update: keep the first run's deadline
+        deadline = min(deadline or float("inf"), float(os.environ["G25_DEADLINE"]))
     print(f"queue: home={args.home or '-'} tiers={queue.tiers[0]}..{queue.tiers[-1]} slots={args.slots} x "
-          f"{args.threads} threads, {args.time:g} s; tags {prefix()}/...; csv {csv_path}", flush=True)
+          f"{args.threads} threads, {args.time:g} s; tags {prefix()}/...; csv {csv_path}; code {commit[:8]}", flush=True)
     print_lock = threading.Lock()
-    stopped = {"by_time": False}
+    stopped = {"by_time": False, "idle": False}
+    control = {"update": None}  # commit the plan wants: slots take no new file, the machine updates when they end
     count = {"files": 0}
     busy = {}  # slot -> running file {"group", "tier", "file", "since"}
     started = int(time.time())
@@ -438,57 +465,106 @@ def runWork(args):
         moveRef(beat_name, json.dumps({
             "host": host, "platform": platform_name, "home": args.home, "slots": args.slots,
             "threads": args.threads, "cpus": os.cpu_count(), "running": running, "files_done": count["files"],
-            "state": state, "started": started, "time": int(time.time())}))
+            "state": state, "started": started, "time": int(time.time()), "commit": commit,
+            "plan": bool(plan_state.plan)}))
 
     def beating():
         while not finished.wait(HEARTBEAT_S):
-            beat("working")
+            beat("updating" if control["update"] else "working")
+
+    def pickWork(board, rng):
+        """("work", queue, group, tier, stem, attempt) | ("wait",) | ("done",) | ("update",)."""
+        plan = plan_state.refresh(board)
+        if plan is None:  # no plan: the old policy (--home, --last)
+            if queue.ensurePicks(board):
+                return None
+            choice = queue.choose(board, args.home, rng)
+            return ("work", queue, *choice[1:]) if choice[0] == "work" else choice
+        if updater.wanted(plan):
+            return ("update",)
+        if plan_state.ensurePicks(board):
+            return None
+        return plan_state.choose(board, args.home, rng)
+
+    def cancelled(q):
+        """True when the plan turned the job of `q` off with cancel: the file in flight is given back."""
+        if not isinstance(q, qp.JobQueue):
+            return False
+        plan_state.refresh(queue.board())
+        job = plan_state.job(q.job["id"])
+        return bool(job and not job["on"] and job.get("cancel"))
 
     def slot(j):
         rng = random.Random(f"{host}-{j}-{time.time()}")
-        while True:
+        idle_since = None
+        while not control["update"]:
             board = queue.board()
-            if queue.ensurePicks(board):
+            choice = pickWork(board, rng)
+            if choice is None:  # wrote a pick: read again
                 continue
-            choice = queue.choose(board, args.home, rng)
+            if choice[0] == "update":
+                control["update"] = plan_state.plan["code_rev"]
+                print(f"slot {j}: the plan wants code {control['update'][:8]}; no new file here", flush=True)
+                return
             if choice[0] == "done":
                 return
             if choice[0] == "wait":
                 if deadline and time.time() > deadline:
                     stopped["by_time"] = True
                     return
+                limit = (plan_state.plan or {}).get("idle_exit_min", {}).get(platform_name)
+                idle_since = idle_since or time.time()
+                if limit and time.time() - idle_since > float(limit) * 60:
+                    stopped["idle"] = True
+                    return
                 time.sleep(WAIT_S * rng.uniform(0.7, 1.3))
                 continue
-            _, group, tier, stem, attempt = choice
-            configs = queue.configs(group, tier, board)
-            if deadline and time.time() + len(configs) * args.time > deadline:
+            idle_since = None
+            _, q, group, tier, stem, attempt = choice
+            configs = q.configs(group, tier, board)
+            limit_s = q.time_limit
+            threads = int(q.job["threads"]) if isinstance(q, qp.JobQueue) else args.threads
+            if deadline and time.time() + len(configs) * limit_s > deadline:
                 stopped["by_time"] = True
                 return
             claim = f"{prefix()}/{group}/{tier}/c/{stem}/a{attempt}"
             if not pushRef(claim, json.dumps({"host": host, "slot": j, "time": int(time.time())})):
                 queue.board(fresh=True)
                 continue
-            name = queue.files(group, tier)[stem]
+            name = q.files(group, tier)[stem]
             with print_lock:
                 busy[j] = {"group": group, "tier": tier, "file": stem, "since": int(time.time())}
             if count["files"] == 0 and len(busy) == 1:
                 beat("working")  # show up at once, not only after 5 min
-            rows = []
+            rows, given_back = [], False
             for config in configs:
+                if cancelled(q):
+                    given_back = True
+                    break
                 old = reuse.get((group, tier, config["id"], name))
                 if old is not None:
                     rows.append(old)
                     continue
-                result = runOne(groupDir(group) / name, config["options"], args.time, args.threads, host)
+                result = runOne(q.path(group, name), config["options"], limit_s, threads, host)
                 row = {"group": group, "tier": tier, "config_id": config["id"], "file": name,
                        **{k: result[k] for k in ("n", "n_max", "area_ratio", "WA", "valid", "time_s", "threads",
                                                  "host")},
                        "git_commit": commit, "strategy": STRATEGY, "strategy_version": STRATEGY_VERSION,
                        "engine_version": ENGINE_VERSION}
                 rows.append(row)
+                reuse[(group, tier, config["id"], name)] = row  # a file given back and taken again reuses it
                 with print_lock:
                     appendRow(csv_path, row)
                     print("CSV|" + "|".join(str(row.get(k, "")) for k in CSV_FIELDS), flush=True)
+            if given_back:
+                gone = qp.deleteRef(claim)
+                with print_lock:
+                    busy.pop(j, None)
+                    print(f"{group} {tier} {stem}: job {q.job['id']} turned off with cancel, file given back "
+                          f"({'claim removed' if gone else 'claim NOT removed: taken again after the stale delay'})",
+                          flush=True)
+                queue.board(fresh=True)
+                continue
             created = pushRef(f"{prefix()}/{group}/{tier}/d/{stem}", json.dumps({"host": host, "rows": rows}))
             with print_lock:
                 busy.pop(j, None)
@@ -499,26 +575,39 @@ def runWork(args):
                       flush=True)
             queue.board(fresh=True)
 
-    threads = [threading.Thread(target=slot, args=(j,), daemon=True) for j in range(args.slots)]
     if args.keep_awake:
         rg.keepAwake(True)
     beat("working")
     threading.Thread(target=beating, daemon=True).start()
     try:
-        for t in threads:
-            t.start()
-        for t in threads:
-            t.join()
+        while True:
+            threads = [threading.Thread(target=slot, args=(j,), daemon=True) for j in range(args.slots)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+            if not control["update"]:
+                break
+            beat("updating")
+            print(f"update: every slot is free; taking code {control['update'][:8]}", flush=True)
+            if updater.run(plan_state.plan):
+                finished.set()
+                beat("stopped (updating)")
+                if args.keep_awake:
+                    rg.keepAwake(False)
+                return qp.restartSelf(args.argv, deadline)
+            control["update"] = None  # could not update: go on with this code, try again later
     finally:
-        finished.set()
-        beat("stopped (time limit)" if stopped["by_time"] else "stopped (queue done)"
-             if not any(t.is_alive() for t in threads) else "stopped")
-        if args.keep_awake:
-            rg.keepAwake(False)
+        if not finished.is_set():
+            finished.set()
+            beat("stopped (time limit)" if stopped["by_time"] else "stopped (idle)" if stopped["idle"]
+                 else "stopped (queue done)")
+            if args.keep_awake:
+                rg.keepAwake(False)
     if stopped["by_time"]:
         print("STOPPED BY TIME LIMIT WITH WORK LEFT", flush=True)
         return EXIT_MORE
-    print("queue: every group is done", flush=True)
+    print("queue: nothing left for this machine" if stopped["idle"] else "queue: every group is done", flush=True)
     return EXIT_DONE
 
 
@@ -678,7 +767,7 @@ def remainingWork(queue, board, group, stage, counts, running, sec_per_test):
     stage_s = total_s = 0.0
     for i in range(tiers.index(stage), len(tiers)):
         tier = tiers[i]
-        if tier not in VIEW_TIERS:
+        if tier not in queue.viewTiers():
             break  # val / test are not in the queue
         configs = queue.configs(group, tier, board)
         n_cfg = len(configs) if configs else rg.V2_KEEP.get(tiers[i - 1], 0) + 1
@@ -704,13 +793,14 @@ def estimateWait(queue, board, group, stage, counts, running, sec_per_test):
     return stage_s / running / 3600, total_s / running / 3600
 
 
-def buildSnapshot(queue, board, claims, beats, done_hosts, now=None, test_secs=None):
+def buildSnapshot(queue, board, claims, beats, done_hosts, now=None, test_secs=None, entries=None):
     """Everything the `machines` and `group` views print, from one read of the queue.
 
     A claim is live when its machine still works on it: the claim is newer than the start of the machine's current
     process (heartbeat), or, for a machine without heartbeat (older code), it is not older than the stale delay.
     Other claims are dead (left by a process that is gone); they are taken back after the stale delay, or at once
-    when a machine starts again under the same name."""
+    when a machine starts again under the same name. entries = [(row name, queue, group)] (default: every queue
+    group with `queue`; a plan gives one row per job ON and group)."""
     now = now if now is not None else time.time()
     beats = {b["host"]: b for b in beats}
     machines = {}
@@ -754,11 +844,11 @@ def buildSnapshot(queue, board, claims, beats, done_hosts, now=None, test_secs=N
     every = [s for secs in test_secs.values() for s in secs]
     fallback = sum(every) / len(every) if every else float(queue.time_limit)
     groups = {}
-    for group in QUEUE_GROUPS:
+    for row_name, queue, group in entries or [(g, queue, g) for g in QUEUE_GROUPS]:
         gview = queue.view(group, board)
-        stage = gview["tier"]
+        stage = None if gview.get("not_ready") else gview["tier"]
         # the stage is always shown, even val / test (a group past v2t3 waits there)
-        tiers = [t for t in queue.tiers if t in VIEW_TIERS or t == stage or board.done.get((group, t))
+        tiers = [t for t in queue.tiers if t in queue.viewTiers() or t == stage or board.done.get((group, t))
                  or (group, t) in board.picks]
         counts = {t: (len(board.done.get((group, t), {})), len(queue.files(group, t))) for t in tiers}
         holders = {}
@@ -773,7 +863,8 @@ def buildSnapshot(queue, board, claims, beats, done_hosts, now=None, test_secs=N
         running = sum(len(f) for f in holders.values())
         wait = estimateWait(queue, board, group, stage, counts, running, per_test)
         work = remainingWork(queue, board, group, stage, counts, running, per_test)[1]
-        groups[group] = {"stage": stage, "counts": counts, "holders": holders, "dead": dead, "picked": picked,
+        groups[row_name] = {"group": group, "stage": stage, "not_ready": bool(gview.get("not_ready")),
+                            "counts": counts, "holders": holders, "dead": dead, "picked": picked,
                          "sec_per_test": per_test, "wait": wait, "work": work, "gated": bool(gview.get("gated"))}
     # every group together: all the work left over all the slots of the machines that are alive now
     slots = sum(max(m["slots"] or 0, len(m["live"])) for m in machines.values()
@@ -865,6 +956,9 @@ def printGroups(snap):
     for group, g in snap["groups"].items():
         stage = g["stage"]
         print()
+        if g.get("not_ready"):
+            print(f"== {group}: not ready yet (no data / file list / configs in this checkout) ==")
+            continue
         if stage is None:
             print(f"== {group}: every tier done ==")
             continue
@@ -874,7 +968,7 @@ def printGroups(snap):
               f"machines  left {total - done - running}  wait ~{_hours(g['wait'][0])} stage, "
               f"~{_hours(g['wait'][1])} all tiers =="
               + ("" if g["picked"] else "  (configs of this stage not picked yet)"))
-        done_here = {m["host"]: m["done"].get((group, stage), 0) for m in snap["machines"].values()}
+        done_here = {m["host"]: m["done"].get((g.get("group", group), stage), 0) for m in snap["machines"].values()}
         for host in sorted(g["holders"], key=_natural):
             files = g["holders"][host]
             word = "file " if len(files) == 1 else "files"
@@ -889,7 +983,7 @@ def printGroups(snap):
             print("   dead locks (run gone, file not done yet): "
                   + ", ".join(f"{h} {n}" for h, n in sorted(by.items())))
     print()
-    print("== tangent, oversize: not in the queue (n fixed by geometry; val + test on local, see the guide) ==")
+    print("== jobs and their order: `tagqueue plan show` ==")
     printOverall(snap)
 
 
@@ -911,7 +1005,8 @@ def printOverall(snap, only_tiers=None):
     for name in sorted(per, key=lambda n: PLATFORM_ORDER.index(n) if n in PLATFORM_ORDER else 99):
         n, r, f = per[name]
         print(f"    {name:<11}{n:>3} machines ({r} running), {f} files running")
-    tiers = [t for t in ALL_TIERS if any(t in g["counts"] for g in snap["groups"].values())]
+    tiers = list(dict.fromkeys(t for g in snap["groups"].values() for t in g["counts"]))
+    tiers = [t for t in ALL_TIERS if t in tiers] + [t for t in tiers if t not in ALL_TIERS]
     if only_tiers:
         tiers = [t for t in tiers if t in only_tiers] or tiers
     print("  files done per tier, and hours left at the current speed (files of the group running now):")
@@ -920,21 +1015,42 @@ def printOverall(snap, only_tiers=None):
     for k, (group, g) in enumerate(snap["groups"].items()):
         cells = ["{}/{}".format(*g["counts"][t]) if t in g["counts"] else "-" for t in tiers]
         stage_h, all_h = g["wait"]
-        name = group + (" #" if g.get("gated") else "")
+        name = group + (" #" if g.get("gated") else "") + (" ~" if g.get("not_ready") else "")
         total = f"{_hours(snap.get('all_hours')):>8}" if k == 0 else ""  # one number: every group, all machines now
         print(f"    {name:<11}" + "".join(f"{c:>12}" for c in cells) + f"{g['sec_per_test']:>8.0f}"
               f"{_hours(stage_h):>12}{_hours(all_h):>10}{total}")
     print(f"    (- = no file of the group running now; all = hours for every group together with the "
           f"{snap.get('slots', 0)} slots of the machines alive now; rough, machines move between groups)")
+    if any(v.get("not_ready") for v in snap["groups"].values()):
+        print("  ~ not ready yet (no data / file list / configs in this checkout): starts by itself when they come")
     gated = [g for g, v in snap["groups"].items() if v.get("gated")]
     if gated:
         print(f"  # v2t3 done, val waits for you: look at the results, then "
               f"`tagqueue open --group {' '.join(gated)}`")
 
 
+def planEntries(queue, board):
+    """[(row name, job queue, group)] of the jobs ON in the plan, or None without a plan."""
+    from tools.groups import plan as qp
+
+    state = qp.PlanState(queue)
+    plan = state.refresh(board)
+    if plan is None:
+        return None
+    names = [g for j in plan["jobs"] for g in j["groups"]]
+    return [((g if names.count(g) == 1 else f"{j['id']}:{g}"), state.queues[j["id"]], g)
+            for j in plan["jobs"] if j["on"] for g in j["groups"]]
+
+
 def takeSnapshot():
     queue = Queue(ALL_TIERS)
     board = queue.board(fresh=True)
+    entries = planEntries(queue, board)
+    if entries is not None:  # a plan: one row per job ON and group, in plan order
+        test_secs = {}
+        done_hosts = readDoneHosts(board, test_secs)
+        return buildSnapshot(queue, board, readActiveClaims(board), readMachines(), done_hosts, test_secs=test_secs,
+                             entries=entries)
     if any(f"/{t}/" in name for name in board.refs for t in FIXED_TIERS):
         queue = Queue(list(FIXED_TIERS))  # testx / valx round: the tiers of the main round are (being) deleted
         board = queue.board(fresh=True)
@@ -1185,8 +1301,12 @@ def main(argv=None):
     sub.add_parser("plan-valx", help="configs of valx: v2t0 configs of delta >= 0 that val did not run")
     p = sub.add_parser("open", help="open val (then test) of groups, after looking at their v2t3 results")
     p.add_argument("--group", nargs="+", required=True, choices=QUEUE_GROUPS)
+    from tools.groups import plan as qp  # plan imports this module
+    qp.addParser(sub)
     args = parser.parse_args(argv)
-    commands = {"plan-testv": runPlanTestv, "plan-valx": runPlanValx, "open": runOpen, "work": runWork, "status": runStatus,
+    args.argv = list(sys.argv[1:] if argv is None else argv)  # a code update starts the same command again
+    commands = {"plan": qp.runPlan,
+                "plan-testv": runPlanTestv, "plan-valx": runPlanValx, "open": runOpen, "work": runWork, "status": runStatus,
                 "machines": runMachines, "group": runGroups, "collect": runCollect,
                 "watch": runWatch}
     return commands[args.command](args)
