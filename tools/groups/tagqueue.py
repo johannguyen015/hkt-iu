@@ -259,6 +259,8 @@ class Queue:
         with self.lock:
             if (group, tier) in self._configs:
                 return self._configs[(group, tier)]
+            if tier in FIXED_TIERS and not rg.configPath(group, tier).exists():
+                return []  # valx not planned yet: no config, no file
             if tier == self.tiers[0] or tier in FIXED_TIERS:
                 found = rg.loadConfigs(group, tier)
             elif (group, tier) in board.picks:
