@@ -225,6 +225,8 @@ class Board:
 
 def tierFiles(group, tier):
     """{file stem: file path relative to data/groups-10000/<group>} of the tier, in list order."""
+    if tier in FIXED_TIERS and not rg.filesPath(group, tier).exists():
+        return {}  # valx not planned yet (tagqueue plan-valx): an empty tier
     files = readFileList(rg.filesPath(group, tier))
     out = {Path(f).stem: f for f in files}
     if len(out) != len(files):
