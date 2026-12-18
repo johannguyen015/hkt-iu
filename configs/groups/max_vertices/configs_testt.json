@@ -1,0 +1,7 @@
+[
+  {
+    "id": "max_vertices-tien-max_vertices_6-120s",
+    "options": {"angle_step": 45, "tries": 2, "prebuffer": true, "b_frac": 0, "sp_expl_frac": 0.7, "start_ratio": 0.55, "sp_poly_simpl_tolerance": 0.015},
+    "why": "chosen by tien (their report); rerun 18/12 with a 120 s limit (user exception): at 110 s it gave n = 0 on 15/15 test files"
+  }
+]
