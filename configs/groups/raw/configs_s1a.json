@@ -1,0 +1,180 @@
+[
+  {
+    "id": "raw-s1-g25",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9
+    },
+    "why": "user 18/12: deeper search around g25 / f24 on raw half A"
+  },
+  {
+    "id": "raw-s1-f24",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "tries": 3
+    },
+    "why": "user 18/12: deeper search around g25 / f24 on raw half A"
+  },
+  {
+    "id": "raw-s1-seed1",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "seed": 1
+    },
+    "why": "user 18/12: deeper search around g25 / f24 on raw half A"
+  },
+  {
+    "id": "raw-s1-t2",
+    "options": {
+      "angle_step": 90,
+      "tries": 2,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9
+    },
+    "why": "user 18/12: deeper search around g25 / f24 on raw half A"
+  },
+  {
+    "id": "raw-s1-t4",
+    "options": {
+      "angle_step": 90,
+      "tries": 4,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9
+    },
+    "why": "user 18/12: deeper search around g25 / f24 on raw half A"
+  },
+  {
+    "id": "raw-s1-sr75",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "start_ratio": 0.75
+    },
+    "why": "user 18/12: deeper search around g25 / f24 on raw half A"
+  },
+  {
+    "id": "raw-s1-sr85",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "start_ratio": 0.85
+    },
+    "why": "user 18/12: deeper search around g25 / f24 on raw half A"
+  },
+  {
+    "id": "raw-s1-ex70",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.7
+    },
+    "why": "user 18/12: deeper search around g25 / f24 on raw half A"
+  },
+  {
+    "id": "raw-s1-ex80",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.8
+    },
+    "why": "user 18/12: deeper search around g25 / f24 on raw half A"
+  },
+  {
+    "id": "raw-s1-ex95",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.95
+    },
+    "why": "user 18/12: deeper search around g25 / f24 on raw half A"
+  },
+  {
+    "id": "raw-s1-b0",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.0,
+      "sp_expl_frac": 0.9
+    },
+    "why": "user 18/12: deeper search around g25 / f24 on raw half A"
+  },
+  {
+    "id": "raw-s1-b05",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.05,
+      "sp_expl_frac": 0.9
+    },
+    "why": "user 18/12: deeper search around g25 / f24 on raw half A"
+  },
+  {
+    "id": "raw-s1-a180",
+    "options": {
+      "angle_step": 180,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9
+    },
+    "why": "user 18/12: deeper search around g25 / f24 on raw half A"
+  },
+  {
+    "id": "raw-s1-a45",
+    "options": {
+      "angle_step": 45,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9
+    },
+    "why": "user 18/12: deeper search around g25 / f24 on raw half A"
+  },
+  {
+    "id": "raw-s1-nopb",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": false,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9
+    },
+    "why": "user 18/12: deeper search around g25 / f24 on raw half A"
+  },
+  {
+    "id": "raw-s1-fill10",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "fill_frac": 0.1
+    },
+    "why": "user 18/12: deeper search around g25 / f24 on raw half A"
+  }
+]
