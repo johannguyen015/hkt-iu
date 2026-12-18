@@ -81,3 +81,5 @@ Thêm dữ liệu `data/groups-10000/{garment,concave,circles,long,max_polygon,m
 - Lệnh: `tagqueue plan show | enable | disable [--cancel] | move --to N | add | remove | set-rev | load`. `status --exit-code`, `group`, `watch`, `collect` đọc kế hoạch.
 - Kế hoạch đầu: `configs/groups/plan_start.json` (testv, tangent tắt, crescent + notch kiểu ladder, g25 trên 1000 file raw: `configs/groups/raw/`).
 - Đã kiểm: `tests/test_plan.py` (thứ tự, tắt, chưa sẵn sàng, ladder pick, cancel, tự cập nhật, lệnh plan); chạy thử thật với tiền tố `gqtest`, 3 worker (kết quả trong `.context/1.plan/3.3.g25-13-nhom.md`, phía Claude).
+
+- 2026-12-18: `group-queue.yml` reads secret `G25_TOKEN` (fallback `GITHUB_TOKEN`) and optional repo variable `G25_HOST_TAG` (machine name `gh_<tag>_q<round>_<slot>`), so a fork run by another account can join the queue of `tuongvii2327/hkt-iu`. Guide: `.context/09-huong-dan-fork-chay-phu.md` in the private root.

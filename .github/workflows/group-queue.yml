@@ -43,7 +43,9 @@ jobs:
       - run: uv sync --frozen
       - name: Queue worker ${{ matrix.slot }}
         env:
-          G25_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # a fork has no write access to the queue repo: it sets its own secret G25_TOKEN (see .context guide 09)
+          G25_TOKEN: ${{ secrets.G25_TOKEN || secrets.GITHUB_TOKEN }}
+          HOST_TAG: ${{ vars.G25_HOST_TAG }}  # optional repo variable: keeps machine names of two accounts apart
         run: |
           slots="${{ inputs.slots }}"
           if [ "$slots" = "auto" ]; then slots=$(( $(nproc) / 2 )); [ "$slots" -lt 1 ] && slots=1; fi  # 2 threads per test
@@ -51,7 +53,7 @@ jobs:
           code=0
           uv run python -m tools.groups.tagqueue work --home "${{ inputs.home }}" --slots "$slots" \
             --max-hours "${{ inputs.max_hours }}" --last "${{ inputs.last }}" --out out \
-            --host "gh_q${{ inputs.round }}_${{ matrix.slot }}" || code=$?
+            --host "gh_${HOST_TAG:+${HOST_TAG}_}q${{ inputs.round }}_${{ matrix.slot }}" || code=$?
           if [ "$code" -ne 0 ] && [ "$code" -ne 10 ]; then exit "$code"; fi
       - uses: actions/upload-artifact@v4
         if: always()
