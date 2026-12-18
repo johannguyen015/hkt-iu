@@ -74,3 +74,10 @@ Thêm dữ liệu `data/groups-10000/{garment,concave,circles,long,max_polygon,m
 
 - `data/groups/` đổi tên thành `data/groups-10000/` (bộ 10 000 file); `GROUPS_DIR` trong `tools/groups/common.py` trỏ tới tên mới. `configs/groups/` (danh sách file, cấu hình) giữ nguyên.
 - Thêm `data/crescent-3000/`: 131 file của G3000 (`data/gen`) có mảnh lưỡi liềm (89 hoặc 96 đỉnh, độ lồi 0,417) giống raw; xem `README.md` trong thư mục.
+
+## Hàng đợi ưu tiên theo kế hoạch (18/12)
+
+- `tools/groups/plan.py`: kế hoạch ở tag `gq/_plan` (JSON): danh sách việc có thứ tự (id, nhóm, cấp, kind `fixed` / `ladder`, bật/tắt, mẫu đường dẫn danh sách file / cấu hình / dữ liệu, time, threads, gate, cancel, ghi chú) và `code_rev`. Máy lấy file của việc BẬT, SẴN SÀNG, đứng đầu; việc tắt không nhận file mới (`--cancel`: trả khóa file đang chạy); `code_rev` mới thì máy chạy hết file dở, fast-forward, `uv sync`, tự chạy lại cùng tham số. Không có kế hoạch thì chạy chính sách cũ.
+- Lệnh: `tagqueue plan show | enable | disable [--cancel] | move --to N | add | remove | set-rev | load`. `status --exit-code`, `group`, `watch`, `collect` đọc kế hoạch.
+- Kế hoạch đầu: `configs/groups/plan_start.json` (testv, tangent tắt, crescent + notch kiểu ladder, g25 trên 1000 file raw: `configs/groups/raw/`).
+- Đã kiểm: `tests/test_plan.py` (thứ tự, tắt, chưa sẵn sàng, ladder pick, cancel, tự cập nhật, lệnh plan); chạy thử thật với tiền tố `gqtest`, 3 worker (kết quả trong `.context/1.plan/3.3.g25-13-nhom.md`, phía Claude).
