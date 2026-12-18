@@ -19,7 +19,7 @@ from .log_to_csv import parseLog
 from .merge_group import sixNumbers
 
 GROUPS = ("mixed", "irregular", "max_mixed", "tangent",
-          "garment", "concave", "circles", "long", "max_polygon", "max_vertices", "oversize")
+          "garment", "concave", "circles", "long", "max_polygon", "max_vertices", "oversize", "crescent", "notch")
 TIER_ORDER = ["t0", "t1", "t2", "t3", "v2t0", "v2t1", "v2t2", "v2t3", "val", "test"]
 TIER_NAME = {"t0": "KH cũ T0", "t1": "KH cũ T1 (60 file)", "t2": "KH cũ T2", "t3": "KH cũ T3 (toàn train)",
              "v2t0": "KH mới T0 (1/5 train)", "v2t1": "KH mới T1 (1/4 train)", "v2t2": "KH mới T2 (1/3 train)",

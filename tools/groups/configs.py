@@ -219,6 +219,11 @@ FIX.update({"max_polygon": {"greedy_start": False, "worker_fallback": False},
 # angle does nothing (circles), so the grid is start x tries instead.
 ROTATION = {"garment": "full", "concave": "full", "max_polygon": "full", "max_vertices": "full", "long": "free",
             "circles": "none"}
+# crescent / notch (18/12, data: tools/groups/newgroups.py): garment files with crescent (lune, convexity 0.42)
+# or notched (convexity 0.6-0.86) pieces. g25 on the BTC raw files: sum n / sum n_max 0.79 on files with a
+# crescent, 0.80 with a notch only (ketqua_g25/raw-1000). Start a little under, like garment (0.85).
+START.update({"crescent": 0.8, "notch": 0.8})
+ROTATION.update({"crescent": "full", "notch": "full"})
 NO_SEARCH = ("tangent", "oversize")  # n is fixed by geometry: val + test only
 
 
@@ -280,6 +285,13 @@ def _v2Other(group):
                           {"sp_poly_simpl_tolerance": 0.001}),
                          ("simpl5", "same, coarser", {"sp_poly_simpl_tolerance": 0.005}),
                          ("simpl10", "same, coarsest", {"sp_poly_simpl_tolerance": 0.01})],
+        "crescent": [("pairs", "two lunes nest into one compact shape: pre-joined pairs", {"pairs": True}),
+                     ("nopb", "prebuffer off", {"prebuffer": False}),
+                     ("small30", "lunes are thin and small next to panels: finer rotation", {"sp_small_step": 30})],
+        "notch": [("pairs", "a dent takes the bump of the same piece: pre-joined pairs", {"pairs": True}),
+                  ("nc01", "close narrow concavities (sp_nc 0.01): faster checks", {"sp_nc_dist": 0.01,
+                                                                                   "sp_nc_area": 0.01}),
+                  ("nopb", "prebuffer off", {"prebuffer": False})],
     }[group]
     for name, why, changes in extra:
         out.append(_v2(group, f"sr{tag_r}-t3-free-{name}", why, **free, **changes))

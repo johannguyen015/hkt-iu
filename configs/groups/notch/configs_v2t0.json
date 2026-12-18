@@ -1,0 +1,211 @@
+[
+ {
+  "id": "notch-g25",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9
+  },
+  "why": "g25 (reference)"
+ },
+ {
+  "id": "notch-v2t0-g25-seed1",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "seed": 1
+  },
+  "why": "g25, other seed: noise"
+ },
+ {
+  "id": "notch-v2t0-sr75-t2-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "notch-v2t0-sr75-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "notch-v2t0-sr75-t3-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "notch-v2t0-sr75-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "notch-v2t0-sr80-t2-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "notch-v2t0-sr80-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "notch-v2t0-sr80-t3-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "notch-v2t0-sr80-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8
+  },
+  "why": "first guess near the reachable n; fewer longer packs; free rotation"
+ },
+ {
+  "id": "notch-v2t0-sr80-t3-a45",
+  "options": {
+   "angle_step": 45,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8
+  },
+  "why": "rotation step between 90 and free"
+ },
+ {
+  "id": "notch-v2t0-sr80-t3-a30",
+  "options": {
+   "angle_step": 30,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8
+  },
+  "why": "rotation step between 90 and free"
+ },
+ {
+  "id": "notch-v2t0-sr80-t3-a15",
+  "options": {
+   "angle_step": 15,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8
+  },
+  "why": "rotation step between 90 and free"
+ },
+ {
+  "id": "notch-v2t0-sr80-t3-free-ex80",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.8,
+   "start_ratio": 0.8
+  },
+  "why": "exploration / compression share"
+ },
+ {
+  "id": "notch-v2t0-sr80-t3-free-ex95",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.95,
+   "start_ratio": 0.8
+  },
+  "why": "exploration / compression share"
+ },
+ {
+  "id": "notch-v2t0-sr80-t3-free-pairs",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8,
+   "pairs": true
+  },
+  "why": "a dent takes the bump of the same piece: pre-joined pairs"
+ },
+ {
+  "id": "notch-v2t0-sr80-t3-free-nc01",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8,
+   "sp_nc_dist": 0.01,
+   "sp_nc_area": 0.01
+  },
+  "why": "close narrow concavities (sp_nc 0.01): faster checks"
+ },
+ {
+  "id": "notch-v2t0-sr80-t3-free-nopb",
+  "options": {
+   "tries": 3,
+   "prebuffer": false,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8
+  },
+  "why": "prebuffer off"
+ }
+]

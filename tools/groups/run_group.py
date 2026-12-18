@@ -49,7 +49,7 @@ from .common import (
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG_ROOT = ROOT / "configs" / "groups"
 GROUPS = ("mixed", "irregular", "max_mixed", "tangent",  # first 4 (16/12), 7 more on 17/12
-          "garment", "concave", "circles", "long", "max_polygon", "max_vertices", "oversize")
+          "garment", "concave", "circles", "long", "max_polygon", "max_vertices", "oversize", "crescent", "notch")
 TIERS = ("t0", "t1", "t2", "t3", "v2t0", "v2t1", "v2t2", "v2t3", "val", "test", "testx", "valx", "testv")
 V2_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test")
 V2_SHARE = {"v2t0": 1 / 5, "v2t1": 1 / 4, "v2t2": 1 / 3}  # share of the group's train set (user, 16/12); disjoint
