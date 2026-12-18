@@ -214,7 +214,7 @@ class Board:
 
 
 def tierFiles(group, tier):
-    """{file stem: file path relative to data/groups/<group>} of the tier, in list order."""
+    """{file stem: file path relative to data/groups-10000/<group>} of the tier, in list order."""
     files = readFileList(rg.filesPath(group, tier))
     out = {Path(f).stem: f for f in files}
     if len(out) != len(files):

@@ -14,7 +14,7 @@ Hàng đợi tag chung (16/12, `tools/groups/tagqueue.py`, test `tests/test_tagq
 
 | Đường dẫn | Vai trò |
 |---|---|
-| `data/groups/<nhóm>/` | 3400 file của 4 nhóm (train / val / test) + `index_<nhóm>.csv` |
+| `data/groups-10000/<nhóm>/` | 3400 file của 4 nhóm (train / val / test) + `index_<nhóm>.csv` |
 | `configs/groups/<nhóm>/files_<cấp>.txt` | danh sách file từng cấp: t0 (20, nằm trong t1), t1 (60; tangent 35), t2 (200, không trùng t1), t3 (toàn train), val, test. Chọn bằng seed cố định, phân tầng theo số mảnh |
 | `configs/groups/<nhóm>/configs_<cấp>.json` | cấu hình từng cấp: t0 = g25 + g25 chạy lại (seed 1, đo nhiễu); t1 = g25 + đổi từng tham số (`s..`) + dò chung nhiều tham số (`j..`, Halton có xáo chữ số) |
 | `tools/groups/configs.py` | không gian tham số, g25, sinh cấu hình đơn lẻ / dò chung / lân cận |
@@ -68,4 +68,9 @@ Lấy kết quả: `gh run download <run id> -R tuongvii2327/hkt-iu -p "g25-mixe
 
 ## 7 nhóm còn lại (17/12)
 
-Thêm dữ liệu `data/groups/{garment,concave,circles,long,max_polygon,max_vertices,oversize}` (copy từ HKT Limits 10K v1), danh sách file v2 (`run_group plan2`) và cấu hình T0 (`configs.v2T0` → `_v2Other`): mức đoán đầu `START` theo thử nghiệm (pilot 4 file / nhóm), `FIX` (tắt greedy) cho max_polygon / max_vertices (256 đỉnh, g25 treo ra n = 0), `ROTATION` (long chỉ xoay tự do: g25 lỗi "could not construct an initial placement" vì mảnh dài nằm xiên; circles không lưới góc vì toàn đĩa), thêm tùy chọn riêng (pairs, nc, simpl, noimp, fill, small). oversize như tangent: không dò (n = 0 vì đĩa đường kính 1502 > 1500), chỉ g25 val + test. `QUEUE_GROUPS` có thêm 6 nhóm; test mới `test_v2_t0_configs_of_the_7_other_groups`. 164 test đạt, `ruff` sạch.
+Thêm dữ liệu `data/groups-10000/{garment,concave,circles,long,max_polygon,max_vertices,oversize}` (copy từ HKT Limits 10K v1), danh sách file v2 (`run_group plan2`) và cấu hình T0 (`configs.v2T0` → `_v2Other`): mức đoán đầu `START` theo thử nghiệm (pilot 4 file / nhóm), `FIX` (tắt greedy) cho max_polygon / max_vertices (256 đỉnh, g25 treo ra n = 0), `ROTATION` (long chỉ xoay tự do: g25 lỗi "could not construct an initial placement" vì mảnh dài nằm xiên; circles không lưới góc vì toàn đĩa), thêm tùy chọn riêng (pairs, nc, simpl, noimp, fill, small). oversize như tangent: không dò (n = 0 vì đĩa đường kính 1502 > 1500), chỉ g25 val + test. `QUEUE_GROUPS` có thêm 6 nhóm; test mới `test_v2_t0_configs_of_the_7_other_groups`. 164 test đạt, `ruff` sạch.
+
+## Dữ liệu đổi tên (18/12)
+
+- `data/groups/` đổi tên thành `data/groups-10000/` (bộ 10 000 file); `GROUPS_DIR` trong `tools/groups/common.py` trỏ tới tên mới. `configs/groups/` (danh sách file, cấu hình) giữ nguyên.
+- Thêm `data/crescent-3000/`: 131 file của G3000 (`data/gen`) có mảnh lưỡi liềm (89 hoặc 96 đỉnh, độ lồi 0,417) giống raw; xem `README.md` trong thư mục.

@@ -23,7 +23,7 @@ from nesting_core.preprocess import loadProblem
 from nesting_core.strategies import getStrategy
 from nesting_core.supervise import EXIT_MARGIN_S, SOFT_MARGIN_S, killTree
 
-GROUPS_DIR = Path(__file__).resolve().parents[2] / "data" / "groups"
+GROUPS_DIR = Path(__file__).resolve().parents[2] / "data" / "groups-10000"
 STRATEGY = "strip"
 STRATEGY_VERSION = getStrategy(STRATEGY).STRATEGY_VERSION
 TIME_LIMIT_S = 110.0  # contest budget; checker + a bit of slack is left to the strategy itself (see strip.solve)
@@ -38,12 +38,12 @@ CSV_FIELDS = [
 def groupDir(group):
     d = GROUPS_DIR / group
     if not d.is_dir():
-        raise FileNotFoundError(f"no data/groups/{group}; run tools/groups/<group>.py's own module or check the copy")
+        raise FileNotFoundError(f"no data/groups-10000/{group}; run tools/groups/<group>.py's own module or check the copy")
     return d
 
 
 def loadIndex(group):
-    """List of dict rows of data/groups/<group>/index_<group>.csv (file path is relative to that folder)."""
+    """List of dict rows of data/groups-10000/<group>/index_<group>.csv (file path is relative to that folder)."""
     path = groupDir(group) / f"index_{group}.csv"
     with path.open(encoding="utf-8") as fh:
         return list(csv.DictReader(fh))
