@@ -146,6 +146,7 @@ jobs:
     needs: setup
     if: needs.setup.outputs.mode == 'queue'
     uses: ./.github/workflows/group-queue.yml
+    secrets: inherit
     with:
       home: ${{ needs.setup.outputs.group }}
       machines: ${{ needs.setup.outputs.machines }}
@@ -158,6 +159,7 @@ jobs:
     needs: [setup, q1]
     if: ${{ !cancelled() && needs.setup.outputs.mode == 'queue' && needs.q1.outputs.left != '0' }}
     uses: ./.github/workflows/group-queue.yml
+    secrets: inherit
     with:
       home: ${{ needs.setup.outputs.group }}
       machines: ${{ needs.setup.outputs.machines }}
@@ -170,6 +172,7 @@ jobs:
     needs: [setup, q2]
     if: ${{ !cancelled() && needs.setup.outputs.mode == 'queue' && needs.q2.outputs.left != '0' }}
     uses: ./.github/workflows/group-queue.yml
+    secrets: inherit
     with:
       home: ${{ needs.setup.outputs.group }}
       machines: ${{ needs.setup.outputs.machines }}
@@ -182,6 +185,7 @@ jobs:
     needs: [setup, q3]
     if: ${{ !cancelled() && needs.setup.outputs.mode == 'queue' && needs.q3.outputs.left != '0' }}
     uses: ./.github/workflows/group-queue.yml
+    secrets: inherit
     with:
       home: ${{ needs.setup.outputs.group }}
       machines: ${{ needs.setup.outputs.machines }}

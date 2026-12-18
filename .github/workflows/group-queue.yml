@@ -39,6 +39,9 @@ jobs:
         slot: ${{ fromJSON(needs.plan.outputs.slots) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 50
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --frozen
       - name: Queue worker ${{ matrix.slot }}
