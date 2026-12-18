@@ -873,7 +873,9 @@ def buildSnapshot(queue, board, claims, beats, done_hosts, now=None, test_secs=N
         running = sum(len(f) for f in holders.values())
         wait = estimateWait(queue, board, group, stage, counts, running, per_test)
         work = remainingWork(queue, board, group, stage, counts, running, per_test)[1]
-        groups[row_name] = {"group": group, "stage": stage, "not_ready": bool(gview.get("not_ready")),
+        stage_cfg = queue.configs(group, stage, board) if stage else None
+        groups[row_name] = {"group": group, "n_cfg": len(stage_cfg) if stage_cfg else "",
+                            "stage": stage, "not_ready": bool(gview.get("not_ready")),
                             "counts": counts, "holders": holders, "dead": dead, "picked": picked,
                          "sec_per_test": per_test, "wait": wait, "work": work, "gated": bool(gview.get("gated"))}
     # every group together: all the work left over all the slots of the machines that are alive now
@@ -1015,6 +1017,9 @@ def printOverall(snap, only_tiers=None):
     for name in sorted(per, key=lambda n: PLATFORM_ORDER.index(n) if n in PLATFORM_ORDER else 99):
         n, r, f = per[name]
         print(f"    {name:<11}{n:>3} machines ({r} running), {f} files running")
+    if snap.get("plan"):
+        printPlanOverall(snap)
+        return
     tiers = list(dict.fromkeys(t for g in snap["groups"].values() for t in g["counts"]))
     tiers = [t for t in ALL_TIERS if t in tiers] + [t for t in tiers if t not in ALL_TIERS]
     if only_tiers:
@@ -1039,28 +1044,74 @@ def printOverall(snap, only_tiers=None):
               f"`tagqueue open --group {' '.join(gated)}`")
 
 
-def planEntries(queue, board):
-    """[(row name, job queue, group)] of the jobs ON in the plan, or None without a plan."""
+def planEntries(queue, board, with_plan=False):
+    """[(row name, job queue, group)] of the jobs ON in the plan, or None without a plan (with_plan: also the plan
+    and {row name: job id})."""
     from tools.groups import plan as qp
 
     state = qp.PlanState(queue)
     plan = state.refresh(board)
     if plan is None:
-        return None
+        return (None, None, None) if with_plan else None
     names = [g for j in plan["jobs"] for g in j["groups"]]
-    return [((g if names.count(g) == 1 else f"{j['id']}:{g}"), state.queues[j["id"]], g)
+    rows = [((g if names.count(g) == 1 else f"{j['id']}:{g}"), state.queues[j["id"]], g, j["id"])
             for j in plan["jobs"] if j["on"] for g in j["groups"]]
+    entries = [r[:3] for r in rows]
+    return (entries, plan, {r[0]: r[3] for r in rows}) if with_plan else entries
+
+
+def printPlanOverall(snap):
+    """OVERALL with a plan: one row per job and group in plan order (what the machines take first is on top)."""
+    plan, row_job = snap["plan"], snap.get("row_job", {})
+    commits = {}
+    for m in snap["machines"].values():
+        if m["state"].startswith(("running", "idle")):
+            c = str((m["beat"] or {}).get("commit", "?"))[:8]
+            commits[c] = commits.get(c, 0) + 1
+    def mark(c):  # ok = this commit holds the plan's code_rev (a machine on it never updates)
+        base = c.split("-")[0]
+        ok = not plan["code_rev"] or git(["merge-base", "--is-ancestor", plan["code_rev"], base]).returncode == 0
+        return f"{c} {commits[c]} ({'ok' if ok else 'OLD: updates itself or needs a restart'})"
+
+    print(f"  plan: code {plan['code_rev'][:8] or '-'}; machines alive by code: "
+          + (", ".join(mark(c) for c in sorted(commits)) or "-"))
+    print(f"  {'#':>2} {'job':<11}{'group':<13}{'stage':<7}{'stage done':>11}{'cfg':>5}{'run':>5}"
+          f"{'all tiers':>11}{'left':>8}")
+    order = {j["id"]: k for k, j in enumerate(plan["jobs"], 1)}
+    for row, g in snap["groups"].items():
+        job = row_job.get(row, "?")
+        group = g.get("group", row)
+        head = f"  {order.get(job, 0):>2} {job[:10]:<11}{group[:12]:<13}"
+        if g.get("not_ready"):
+            print(head + "not ready (no data / file list / configs yet): starts by itself")
+            continue
+        done_all = sum(c[0] for c in g["counts"].values())
+        total_all = sum(c[1] for c in g["counts"].values())
+        run = sum(len(f) for f in g["holders"].values())
+        stage = g["stage"]
+        if stage is None:
+            print(head + f"{'done':<7}{'':>11}{'':>5}{run:>5}{f'{done_all}/{total_all}':>11}{'0':>8}")
+            continue
+        done, total = g["counts"][stage]
+        print(head + f"{stage[:6]:<7}{f'{done}/{total}':>11}{(str(g.get('n_cfg', '')) or '-'):>5}{run:>5}"
+              f"{f'{done_all}/{total_all}':>11}{_hours(g['work'] / 3600):>8}"
+              + ("" if g["picked"] else "  (pick not written yet)"))
+    off = [f"{k}. {j['id']}" for k, j in enumerate(plan["jobs"], 1) if not j["on"]]
+    print(f"  left = slot-hours of work; all jobs together: ~{_hours(snap.get('all_hours'))} with the "
+          f"{snap.get('slots', 0)} slots alive now" + (f"; OFF: {', '.join(off)}" if off else ""))
 
 
 def takeSnapshot():
     queue = Queue(ALL_TIERS)
     board = queue.board(fresh=True)
-    entries = planEntries(queue, board)
+    entries, plan, row_job = planEntries(queue, board, with_plan=True)
     if entries is not None:  # a plan: one row per job ON and group, in plan order
         test_secs = {}
         done_hosts = readDoneHosts(board, test_secs)
-        return buildSnapshot(queue, board, readActiveClaims(board), readMachines(), done_hosts, test_secs=test_secs,
+        snap = buildSnapshot(queue, board, readActiveClaims(board), readMachines(), done_hosts, test_secs=test_secs,
                              entries=entries)
+        snap["plan"], snap["row_job"] = plan, row_job
+        return snap
     if any(f"/{t}/" in name for name in board.refs for t in FIXED_TIERS):
         queue = Queue(list(FIXED_TIERS))  # testx / valx round: the tiers of the main round are (being) deleted
         board = queue.board(fresh=True)
