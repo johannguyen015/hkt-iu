@@ -1,0 +1,28 @@
+[
+  {
+    "id": "irregular-v2t0-sr55-t3-free",
+    "options": {
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "greedy_start": false,
+      "worker_fallback": false,
+      "start_ratio": 0.55
+    },
+    "why": "user 18/12: run on v2t3 (valx 0.7165 beats the original val)"
+  },
+  {
+    "id": "irregular-v2t0-sr60-t3-free",
+    "options": {
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "greedy_start": false,
+      "worker_fallback": false,
+      "start_ratio": 0.6
+    },
+    "why": "user 18/12: run on v2t3 (valx 0.7174 beats the original val)"
+  }
+]

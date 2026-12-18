@@ -1,0 +1,25 @@
+[
+  {
+    "id": "max_mixed-v2t0-sr70-t3-free-small15",
+    "options": {
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "start_ratio": 0.7,
+      "sp_small_step": 15
+    },
+    "why": "user 18/12: run on test (tiny pieces (size ratio ~9500): finer rotation)"
+  },
+  {
+    "id": "max_mixed-v2t0-sr65-t3-free",
+    "options": {
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "start_ratio": 0.65
+    },
+    "why": "user 18/12: run on test (first guess near the reachable n; fewer longer packs; free rotation)"
+  }
+]
