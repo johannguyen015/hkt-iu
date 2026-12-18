@@ -5,7 +5,7 @@
   {"id": "testv", "kind": "fixed", "groups": ["irregular", "max_mixed", "max_vertices"], "tiers": ["testv"], "on": true,
    "note": "test: cấu hình có val tốt hơn cấu hình tốt nhất đã chạy test (plan-testv)"},
   {"id": "tangent", "kind": "fixed", "groups": ["tangent"], "tiers": ["testr"], "on": false,
-   "note": "tangent chạy lại nếu bước 2 kết luận cần (mặc định tắt)"},
+   "note": "không cần (18/12): g25 đạt n = 3 = tối ưu hình học trên 100/100 file; n_max = 4 là cận diện tích"},
   {"id": "new-groups", "kind": "ladder", "groups": ["crescent", "notch"],
    "tiers": ["v2t0", "v2t1", "v2t2", "v2t3", "val", "test"], "on": true,
    "note": "nhóm mới: tự chạy khi có data/groups-10000/<nhóm>, files_<cấp>.txt, configs_v2t0.json"},
