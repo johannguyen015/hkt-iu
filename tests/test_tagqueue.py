@@ -251,11 +251,11 @@ def test_open_is_a_command(monkeypatch):
 def test_valx_round_runs_alone_with_fixed_configs(monkeypatch):
     monkeypatch.setenv("G25_QUEUE_PREFIX", "gqt")
     _plan(monkeypatch, files_per_tier=1)
-    assert tq.tiersUpTo("valx") == ["valx"] and "valx" not in tq.tiersUpTo("test")
-    q = tq.Queue(tq.tiersUpTo("valx"))
+    assert tq.tiersUpTo("valx") == ["testx", "valx"] and "valx" not in tq.tiersUpTo("test")
+    q = tq.Queue(["valx"])
     board = tq.Board({}, now=10_000)  # tags of the main round deleted
     v = q.view("mixed", board)
-    assert v["tier"] == "valx" and v["claimable"] == [("mixed6f0", 0)]
+    assert v["tier"] == "valx" and v["claimable"] == [("mixed7f0", 0)]
     q2 = tq.Queue(tq.tiersUpTo("test") + ["valx"])
     done = {f"gqt/mixed/{t}/d/mixed{k}f0": "s" for k, t in enumerate(tq.ALL_TIERS[:6])}
     assert q2.ensurePicks(tq.Board(done, now=1)) is False  # valx never gets a pick
@@ -268,7 +268,7 @@ def test_snapshot_works_before_valx_is_planned(monkeypatch):
     monkeypatch.setattr(tq.rg, "loadConfigs", lambda g, t: real(g, t) if t == "valx" else [{"id": f"{g}-g25", "options": {}}])
     monkeypatch.setattr(tq.rg, "configPath", lambda g, t: tq.Path("no/such/file.json"))
     for g in tq.QUEUE_GROUPS:
-        files[(g, "valx")] = {}
+        files[(g, "valx")] = files[(g, "testx")] = {}
     q = tq.Queue(tq.ALL_TIERS)
     done = {f"gqt/{g}/{t}/d/{g}{k}f0": "s" for g in tq.QUEUE_GROUPS for k, t in enumerate(tq.ALL_TIERS[:6])}
     snap = tq.buildSnapshot(q, tq.Board(done, now=1), [], [], {})

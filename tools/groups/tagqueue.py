@@ -61,16 +61,16 @@ REPO_URL = "https://github.com/tuongvii2327/hkt-iu.git"
 # tangent / oversize: n fixed by geometry, not in the queue
 QUEUE_GROUPS = ("mixed", "irregular", "max_mixed",
                 "garment", "concave", "circles", "long", "max_polygon", "max_vertices")
-ALL_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test", "valx")
+ALL_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test", "testx", "valx")
 # valx (user, 18/12): the val files again, with every v2t0 config of delta >= 0 that val did not run; its configs
 # come from configs_valx.json (`tagqueue plan-valx`), not from a pick
-FIXED_TIERS = ("valx",)
+FIXED_TIERS = ("testx", "valx")  # testx (user, 18/12): the test files with the configs Tien and Duy chose
 
 
 def tiersUpTo(last):
     """Tiers a queue runs: v2t0 .. last; `valx` is a round of its own (the tags of the earlier tiers may be gone)."""
     if last in FIXED_TIERS:
-        return [last]
+        return [t for t in FIXED_TIERS if FIXED_TIERS.index(t) <= FIXED_TIERS.index(last)]
     return [t for t in ALL_TIERS[: ALL_TIERS.index(last) + 1] if t not in FIXED_TIERS]
 REFRESH_S = 20.0  # a machine reads the tag list at most this often (shared by its slots)
 WAIT_S = 60.0  # nothing to claim right now: look again after this
@@ -623,7 +623,7 @@ def _platformOf(host, beat):
 
 
 PLATFORM_ORDER = ("actions", "gcp", "kaggle", "colab", "codespace", "local", "?")
-VIEW_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test", "valx")  # val + test run in the queue too (16/12)
+VIEW_TIERS = ("v2t0", "v2t1", "v2t2", "v2t3", "val", "test", "testx", "valx")  # val + test run in the queue too (16/12)
 
 
 def _natural(host):
@@ -886,8 +886,8 @@ def printOverall(snap):
 def takeSnapshot():
     queue = Queue(ALL_TIERS)
     board = queue.board(fresh=True)
-    if not any(board.done.get((g, "v2t0")) for g in QUEUE_GROUPS) and any(t == "valx" for _, t in board.done):
-        queue = Queue(["valx"])  # the tags of the main round are deleted: only the valx round is left
+    if not any(board.done.get((g, "v2t0")) for g in QUEUE_GROUPS) and any(t in FIXED_TIERS for _, t in board.done):
+        queue = Queue(list(FIXED_TIERS))  # the tags of the main round are deleted: only the valx round is left
         board = queue.board(fresh=True)
     test_secs = {}
     done_hosts = readDoneHosts(board, test_secs)

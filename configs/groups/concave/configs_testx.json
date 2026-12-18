@@ -1,0 +1,14 @@
+[
+ {
+  "id": "concave-duy-S70E70",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "start_ratio": 0.7,
+   "sp_expl_frac": 0.7,
+   "prebuffer": true,
+   "b_frac": 0.02
+  },
+  "why": "chosen by duy (their report); run on 110 s, 2 threads like the rest"
+ }
+]

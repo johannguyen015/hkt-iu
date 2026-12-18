@@ -1,0 +1,13 @@
+[
+ {
+  "id": "garment-tien-garment_4",
+  "options": {
+   "angle_step": null,
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9
+  },
+  "why": "chosen by tien (their report); run on 110 s, 2 threads like the rest"
+ }
+]

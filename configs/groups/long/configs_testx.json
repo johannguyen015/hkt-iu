@@ -1,0 +1,14 @@
+[
+ {
+  "id": "long-tien-long_5",
+  "options": {
+   "angle_step": 5,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "transpose": true
+  },
+  "why": "chosen by tien (their report); run on 110 s, 2 threads like the rest"
+ }
+]
