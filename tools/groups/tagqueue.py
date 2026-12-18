@@ -667,15 +667,12 @@ def readDoneHosts(board, test_secs=None):
     return out
 
 
-def estimateWait(queue, board, group, stage, counts, running, sec_per_test):
-    """(hours to finish the current stage, hours to finish every tier) at the current speed, or (None, None) when
-    no file of the group runs now. Work = files left x configs x mean seconds of one test; a running file counts
-    as half done; tiers whose configs are not picked yet are counted with V2_KEEP of the tier before + g25.
-    Speed = files of the group running now (one file per slot). Rough: machines move between groups."""
+def remainingWork(queue, board, group, stage, counts, running, sec_per_test):
+    """(slot-seconds to finish the current stage, slot-seconds to finish every tier) of a group: files left x configs
+    x mean seconds of one test; the `running` files of the stage count as half done; tiers whose configs are not
+    picked yet use V2_KEEP of the tier before + g25."""
     if stage is None:
         return 0.0, 0.0
-    if not running:
-        return None, None
     tiers = list(queue.tiers)
     stage_s = total_s = 0.0
     for i in range(tiers.index(stage), len(tiers)):
@@ -686,11 +683,24 @@ def estimateWait(queue, board, group, stage, counts, running, sec_per_test):
         n_cfg = len(configs) if configs else rg.V2_KEEP.get(tiers[i - 1], 0) + 1
         done, total = counts.get(tier, (0, len(queue.files(group, tier))))
         left = total - done - (running / 2 if tier == stage else 0)
-        work = max(0.0, left) * n_cfg * sec_per_test / running
+        work = max(0.0, left) * n_cfg * sec_per_test
         total_s += work
         if tier == stage:
             stage_s = work
-    return stage_s / 3600, total_s / 3600
+    return stage_s, total_s
+
+
+def estimateWait(queue, board, group, stage, counts, running, sec_per_test):
+    """(hours to finish the current stage, hours to finish every tier) at the current speed, or (None, None) when
+    no file of the group runs now. Work = files left x configs x mean seconds of one test; a running file counts
+    as half done; tiers whose configs are not picked yet are counted with V2_KEEP of the tier before + g25.
+    Speed = files of the group running now (one file per slot). Rough: machines move between groups."""
+    if stage is None:
+        return 0.0, 0.0
+    if not running:
+        return None, None
+    stage_s, total_s = remainingWork(queue, board, group, stage, counts, running, sec_per_test)
+    return stage_s / running / 3600, total_s / running / 3600
 
 
 def buildSnapshot(queue, board, claims, beats, done_hosts, now=None, test_secs=None):
@@ -761,9 +771,14 @@ def buildSnapshot(queue, board, claims, beats, done_hosts, now=None, test_secs=N
         per_test = sum(secs) / len(secs) if secs else fallback
         running = sum(len(f) for f in holders.values())
         wait = estimateWait(queue, board, group, stage, counts, running, per_test)
+        work = remainingWork(queue, board, group, stage, counts, running, per_test)[1]
         groups[group] = {"stage": stage, "counts": counts, "holders": holders, "dead": dead, "picked": picked,
-                         "sec_per_test": per_test, "wait": wait, "gated": bool(gview.get("gated"))}
-    return {"now": now, "machines": machines, "groups": groups}
+                         "sec_per_test": per_test, "wait": wait, "work": work, "gated": bool(gview.get("gated"))}
+    # every group together: all the work left over all the slots of the machines that are alive now
+    slots = sum(max(m["slots"] or 0, len(m["live"])) for m in machines.values()
+                if m["state"].startswith(("running", "idle")))
+    all_h = sum(g["work"] for g in groups.values()) / slots / 3600 if slots else None
+    return {"now": now, "machines": machines, "groups": groups, "all_hours": all_h, "slots": slots}
 
 
 def _sortedMachines(snap):
@@ -899,14 +914,17 @@ def printOverall(snap, only_tiers=None):
     if only_tiers:
         tiers = [t for t in tiers if t in only_tiers] or tiers
     print("  files done per tier, and hours left at the current speed (files of the group running now):")
-    print(f"    {'group':<11}" + "".join(f"{t:>12}" for t in tiers) + f"{'s/test':>8}{'stage left':>12}{'all left':>10}")
-    for group, g in snap["groups"].items():
+    print(f"    {'group':<11}" + "".join(f"{t:>12}" for t in tiers)
+          + f"{'s/test':>8}{'stage left':>12}{'all left':>10}{'all':>8}")
+    for k, (group, g) in enumerate(snap["groups"].items()):
         cells = ["{}/{}".format(*g["counts"][t]) if t in g["counts"] else "-" for t in tiers]
         stage_h, all_h = g["wait"]
         name = group + (" #" if g.get("gated") else "")
+        total = f"{_hours(snap.get('all_hours')):>8}" if k == 0 else ""  # one number: every group, all machines now
         print(f"    {name:<11}" + "".join(f"{c:>12}" for c in cells) + f"{g['sec_per_test']:>8.0f}"
-              f"{_hours(stage_h):>12}{_hours(all_h):>10}")
-    print("    (- = no file of the group running now; work moves between groups, so this is rough)")
+              f"{_hours(stage_h):>12}{_hours(all_h):>10}{total}")
+    print(f"    (- = no file of the group running now; all = hours for every group together with the "
+          f"{snap.get('slots', 0)} slots of the machines alive now; rough, machines move between groups)")
     gated = [g for g, v in snap["groups"].items() if v.get("gated")]
     if gated:
         print(f"  # v2t3 done, val waits for you: look at the results, then "
@@ -916,8 +934,8 @@ def printOverall(snap, only_tiers=None):
 def takeSnapshot():
     queue = Queue(ALL_TIERS)
     board = queue.board(fresh=True)
-    if not any(board.done.get((g, "v2t0")) for g in QUEUE_GROUPS) and any(t in FIXED_TIERS for _, t in board.done):
-        queue = Queue(list(FIXED_TIERS))  # the tags of the main round are deleted: only the valx round is left
+    if any(f"/{t}/" in name for name in board.refs for t in FIXED_TIERS):
+        queue = Queue(list(FIXED_TIERS))  # testx / valx round: the tiers of the main round are (being) deleted
         board = queue.board(fresh=True)
     test_secs = {}
     done_hosts = readDoneHosts(board, test_secs)
