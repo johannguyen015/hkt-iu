@@ -24,7 +24,7 @@ and reuses the rows of its local CSV for the configs it had already run on a fil
     uv run python -m tools.groups.tagqueue status            # OVERALL of `group`
     uv run python -m tools.groups.tagqueue group         (per group: stage, done, machines on it now)
     uv run python -m tools.groups.tagqueue machines      (per machine: state, files now, files done)
-    uv run python -m tools.groups.tagqueue collect --out ..\\ketqua_g25\\v2\\queue
+    uv run python -m tools.groups.tagqueue collect --out ..\\ketqua_g25\\full-vi\\queue
 Pushing needs env G25_TOKEN (or GITHUB_TOKEN) with contents write on the repo; reading needs nothing.
 """
 

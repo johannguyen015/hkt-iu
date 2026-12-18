@@ -1,6 +1,6 @@
 """Gather every result of the g25 group search found under a folder and write one Markdown report (4 groups).
 
-    uv run python -m tools.groups.report --root ../ketqua_g25 --out ../ketqua_g25/BAO_CAO.md
+    uv run python -m tools.groups.report --root ../ketqua_g25/v2-vi   (4 groups; ../ketqua_g25/full-vi for the 7 others)
 
 Reads every *.csv (rows of run_group) and every *.txt / *.log (pasted Kaggle logs: CSV| lines, or the older
 [k/N] lines, which have no area_ratio / WA) below --root, in any sub-folder. The same (tier, config, file) seen
@@ -146,7 +146,7 @@ def groupSection(group, tiers):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m tools.groups.report")
-    ap.add_argument("--root", default="../ketqua_g25")
+    ap.add_argument("--root", default="../ketqua_g25/v2-vi")
     ap.add_argument("--out", default=None, help="Markdown file (default: <root>/BAO_CAO.md)")
     ap.add_argument("--old", action="store_true", help="also show the tiers of the old plan v1 (t0..t3)")
     args = ap.parse_args(argv)
