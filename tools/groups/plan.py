@@ -182,9 +182,10 @@ class JobQueue(tq.Queue):
 class PlanState:
     """The plan read through the main queue's tag list; one JobQueue per job (kept while the job is unchanged)."""
 
-    def __init__(self, shared):
+    def __init__(self, shared, cpu_budget=None):
         self.shared = shared
         self.plan, self.sha, self.queues = None, None, {}
+        self.cpu_budget = cpu_budget  # vCPU per slot of this machine: a job needing more threads is left to others
 
     def refresh(self, board):
         sha = board.refs.get(planTag())
@@ -226,6 +227,8 @@ class PlanState:
         for job in self.plan["jobs"]:
             if not job["on"]:
                 continue
+            if self.cpu_budget and int(job["threads"]) > self.cpu_budget:
+                continue  # e.g. a 4-thread job on a machine running 2 slots on 4 vCPU
             q = self.queues[job["id"]]
             views = {g: q.view(g, board) for g in job["groups"]}
             ready = [g for g in job["groups"] if views[g]["claimable"]]

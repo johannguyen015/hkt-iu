@@ -38,3 +38,10 @@ def test_skipped_file_gets_n_zero_at_once():
                 if common.detectGroup(json.loads(p.read_text(encoding="utf-8"))) == "crescent")
     out = common.runOne(path, {"tries": 3, "only_groups": ["garment"]}, 5)
     assert out["n"] == 0 and out["time_s"] == 0.0 and out["n_max"] > 0 and out["valid"]
+
+
+def test_by_group_without_the_group_is_skipped():
+    path = next(p for p in sorted((RAW).glob("*.json"))
+                if common.detectGroup(json.loads(p.read_text(encoding="utf-8"))) == "crescent")
+    out = common.runOne(path, {"by_group": {"garment": {"tries": 3}}}, 5)
+    assert out["n"] == 0 and out["time_s"] == 0.0 and out["valid"]

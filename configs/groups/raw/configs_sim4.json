@@ -1,0 +1,42 @@
+[
+  {
+    "id": "raw-sim-chot",
+    "options": {
+      "by_group": {
+        "garment": {
+          "tries": 3,
+          "prebuffer": true,
+          "b_frac": 0.02,
+          "sp_expl_frac": 0.8,
+          "start_ratio": 0.85
+        },
+        "crescent": {
+          "tries": 3,
+          "prebuffer": true,
+          "b_frac": 0.02,
+          "sp_expl_frac": 0.8,
+          "start_ratio": 0.8
+        },
+        "notch": {
+          "tries": 3,
+          "prebuffer": true,
+          "b_frac": 0.02,
+          "sp_expl_frac": 0.8,
+          "start_ratio": 0.8
+        }
+      }
+    },
+    "why": "user 18/12: detectGroup picks the final config of garment / crescent / notch; other files skipped (use g25)"
+  },
+  {
+    "id": "raw-g25",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9
+    },
+    "why": "g25 again at 4 threads (the 2-thread g25 run is tier g25)"
+  }
+]

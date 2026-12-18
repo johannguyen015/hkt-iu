@@ -141,7 +141,16 @@ def runOne(input_path, options, time_limit=TIME_LIMIT_S, threads=2, host=None):
     raw = json.loads(Path(input_path).read_text(encoding="utf-8"))
     n_max = loadProblem(json.loads(json.dumps(raw))).n_max
     options = dict(options)
+    by_group = options.pop("by_group", None)  # {detected group: options}: the options of the file's group
     only = options.pop("only_groups", None)  # run only on files of these detected groups; the others get n = 0
+    if by_group is not None:
+        group = detectGroup(raw)
+        if group in by_group:
+            options = dict(by_group[group])
+        elif "default" in by_group:
+            options = dict(by_group["default"])
+        else:
+            only = []  # no options for this group: skipped like only_groups (n = 0, time 0)
     if only is not None and detectGroup(raw) not in only:
         report = check(raw, {"placements": []})
         return {"n": 0, "n_max": n_max, "area_ratio": 0.0, "WA": float(report["WA"]), "valid": report["valid"],

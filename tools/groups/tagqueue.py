@@ -428,7 +428,7 @@ def runWork(args):
     from tools.groups import plan as qp  # plan imports this module
 
     queue = Queue(tiersUpTo(args.last), args.time)  # old policy; also reads the tags for every job of a plan
-    plan_state, updater = qp.PlanState(queue), qp.Updater()
+    plan_state, updater = qp.PlanState(queue, max(1, (os.cpu_count() or 2) // max(1, args.slots))), qp.Updater()
     host = args.host or os.environ.get("G25_HOST") or __import__("platform").node()
     out = Path(args.out)
     csv_path = out / f"queue_{host}_e{ENGINE_VERSION}_s{STRATEGY_VERSION}.csv"
