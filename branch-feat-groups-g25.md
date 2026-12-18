@@ -83,3 +83,9 @@ Thêm dữ liệu `data/groups-10000/{garment,concave,circles,long,max_polygon,m
 - Đã kiểm: `tests/test_plan.py` (thứ tự, tắt, chưa sẵn sàng, ladder pick, cancel, tự cập nhật, lệnh plan); chạy thử thật với tiền tố `gqtest`, 3 worker (kết quả trong `.context/1.plan/3.3.g25-13-nhom.md`, phía Claude).
 
 - 2026-12-18: `group-queue.yml` reads secret `G25_TOKEN` (fallback `GITHUB_TOKEN`) and optional repo variable `G25_HOST_TAG` (machine name `gh_<tag>_q<round>_<slot>`), so a fork run by another account can join the queue of `tuongvii2327/hkt-iu`. Guide: `.context/09-huong-dan-fork-chay-phu.md` in the private root.
+
+## Hai nhóm mới crescent và notch (18/12)
+
+- `tools/groups/newgroups.py` (`gen`, `lists`, `check`): sinh 1000 crescent và 600 notch (70/15/15) vào `data/groups-10000/<nhóm>/`, danh sách file `configs/groups/<nhóm>/files_{v2t0,v2t1,v2t2,v2t3,val,test}.txt` (1/5, 1/4, 1/3 train rời nhau, toàn train). Bộ sinh panel của garment (bản `tien`, `tools/gen/hkt10k/limits10k.py`) cộng mảnh nguyên bản lấy từ raw; chi tiết ở docstring và `data/groups-10000/README.md`.
+- Kiểm: `tests/test_newgroups.py`; báo cáo so với raw `data/groups-10000/new-groups-check.md`.
+- Chưa có `configs/groups/<nhóm>/configs_v2t0.json` (chặng C): việc `new-groups` của kế hoạch chờ file này mới chạy.
