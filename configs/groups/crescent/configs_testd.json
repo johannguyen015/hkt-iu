@@ -1,0 +1,13 @@
+[
+  {
+    "id": "crescent-v2t0-sr80-t3-free",
+    "options": {
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "start_ratio": 0.8
+    },
+    "why": "user 18/12: added to the picked configs (test and T3)"
+  }
+]
