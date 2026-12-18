@@ -815,6 +815,34 @@ def printMachines(snap, show_all=False):
     printOverall(snap)
 
 
+def printMachinesShort(snap, show_all=False, width=120):
+    """Grid, one block per platform: `name 2/2` = files running / slots, `name(i)` idle, `name(x)` stopped,
+    `name(!)` lost (no heartbeat > 17 min). No file names, so it fits on one screen. Stopped / lost machines
+    older than 1 h are left out unless show_all."""
+    now = snap["now"]
+    print("MACHINES  name files/slots | (i) idle | (x) stopped | (!) lost")
+    blocks = {}
+    for m in _sortedMachines(snap):
+        state = m["state"]
+        if not show_all and state.startswith(("stopped", "lost")) and not m["live"]:
+            b = m["beat"]
+            if not b or now - b.get("time", 0) > 3600:
+                continue
+        if state.startswith("running") or m["live"]:
+            mark = f" {len(m['live'])}/{m['slots']}" if m["slots"] else f" {len(m['live'])}"
+        else:
+            mark = "(i)" if state.startswith("idle") else "(x)" if state.startswith("stopped") else "(!)"
+        blocks.setdefault(m["platform"], []).append(m["host"] + mark)
+    cell = max((len(x) for items in blocks.values() for x in items), default=10) + 2
+    cols = max(1, (width - 11) // cell)
+    for platform, items in blocks.items():
+        busy = sum(1 for x in items if not x.endswith(")"))
+        for k in range(0, len(items), cols):
+            head = f"  {platform:<9}" if k == 0 else " " * 11
+            print(head + "".join(x.ljust(cell) for x in items[k:k + cols]).rstrip())
+        print(f"{'':11}({busy}/{len(items)} running)")
+
+
 def printGroups(snap):
     now = snap["now"]
     print(f"GROUPS  {time.strftime('%d/%m %H:%M', time.localtime(now))}")
@@ -934,6 +962,7 @@ def _watchLoop(args):
     tags are downloaded after the first read, so a refresh is much faster than a new `group`."""
     import contextlib
     import io
+    import shutil
     text, note = "reading the queue for the first time (1-2 min)...", ""
     _drawInPlace(text, "")
     while True:
@@ -946,7 +975,7 @@ def _watchLoop(args):
                       f"  (read in {time.time() - start:.0f}s, every {args.every}s, Ctrl+C to stop)", end="")
                 printOverall(snap)
                 print()
-                printMachines(snap, args.all)
+                printMachinesShort(snap, args.all, shutil.get_terminal_size((120, 40)).columns - 1)
             text, note = buf.getvalue(), ""
         except (RuntimeError, OSError) as err:
             note = f"  last read failed, showing the old data: {str(err)[:80]}"
