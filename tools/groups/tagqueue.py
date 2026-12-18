@@ -1283,6 +1283,11 @@ def runCollect(args):
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):  # Vietnamese notes / help on a cp1252 pipe: never crash on print
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
     parser = argparse.ArgumentParser(prog="python -m tools.groups.tagqueue")
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("work", help="take files from the queue until every group is done (or --max-hours)")
