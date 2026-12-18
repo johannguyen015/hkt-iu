@@ -1,0 +1,73 @@
+[
+ {
+  "id": "max_mixed-v2t0-sr70-t3-free-fill10",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7,
+   "fill_frac": 0.1
+  },
+  "why": "v2t0 delta +0.0121"
+ },
+ {
+  "id": "max_mixed-v2t0-sr65-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.65
+  },
+  "why": "v2t0 delta +0.0112"
+ },
+ {
+  "id": "max_mixed-v2t0-sr70-t3-free-small30",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7,
+   "sp_small_step": 30
+  },
+  "why": "v2t0 delta +0.0052"
+ },
+ {
+  "id": "max_mixed-v2t0-sr70-t3-free-small15",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7,
+   "sp_small_step": 15
+  },
+  "why": "v2t0 delta +0.0030"
+ },
+ {
+  "id": "max_mixed-v2t0-g25-seed1",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "seed": 1
+  },
+  "why": "v2t0 delta +0.0026"
+ },
+ {
+  "id": "max_mixed-v2t0-sr70-t3-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7
+  },
+  "why": "v2t0 delta +0.0013"
+ }
+]

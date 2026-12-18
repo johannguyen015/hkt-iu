@@ -1,0 +1,25 @@
+[
+ {
+  "id": "circles-v2t0-sr80-t3-free-simpl1",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8,
+   "sp_poly_simpl_tolerance": 0.001
+  },
+  "why": "v2t0 delta +0.0000"
+ },
+ {
+  "id": "circles-v2t0-sr80-t3-free-ex80",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.8,
+   "start_ratio": 0.8
+  },
+  "why": "v2t0 delta +0.0000"
+ }
+]

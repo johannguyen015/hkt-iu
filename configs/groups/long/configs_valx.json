@@ -1,0 +1,115 @@
+[
+ {
+  "id": "long-v2t0-sr65-t3-free-nopb",
+  "options": {
+   "tries": 3,
+   "prebuffer": false,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.65
+  },
+  "why": "v2t0 delta +0.1927"
+ },
+ {
+  "id": "long-v2t0-sr65-t3-free-ex80",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.8,
+   "start_ratio": 0.65
+  },
+  "why": "v2t0 delta +0.1882"
+ },
+ {
+  "id": "long-v2t0-sr65-t3-free-fill10",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.65,
+   "fill_frac": 0.1
+  },
+  "why": "v2t0 delta +0.1859"
+ },
+ {
+  "id": "long-v2t0-sr65-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.65
+  },
+  "why": "v2t0 delta +0.1859"
+ },
+ {
+  "id": "long-v2t0-sr65-t3-free-ex95",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.95,
+   "start_ratio": 0.65
+  },
+  "why": "v2t0 delta +0.1837"
+ },
+ {
+  "id": "long-v2t0-sr65-t3-free-small30",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.65,
+   "sp_small_step": 30
+  },
+  "why": "v2t0 delta +0.1814"
+ },
+ {
+  "id": "long-v2t0-sr60-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.6
+  },
+  "why": "v2t0 delta +0.1769"
+ },
+ {
+  "id": "long-v2t0-sr60-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.6
+  },
+  "why": "v2t0 delta +0.1020"
+ },
+ {
+  "id": "long-v2t0-sr65-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.65
+  },
+  "why": "v2t0 delta +0.0998"
+ },
+ {
+  "id": "long-v2t0-g25-seed1",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "seed": 1
+  },
+  "why": "v2t0 delta +0.0023"
+ }
+]

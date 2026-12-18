@@ -1,0 +1,48 @@
+[
+ {
+  "id": "mixed-v2t0-sr75-t3-free-nopb",
+  "options": {
+   "tries": 3,
+   "prebuffer": false,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "v2t0 delta +0.0065"
+ },
+ {
+  "id": "mixed-v2t0-sr75-t3-free-ex95",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.95,
+   "start_ratio": 0.75
+  },
+  "why": "v2t0 delta +0.0057"
+ },
+ {
+  "id": "mixed-v2t0-sr75-t3-free-small30",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75,
+   "sp_small_step": 30
+  },
+  "why": "v2t0 delta +0.0024"
+ },
+ {
+  "id": "mixed-v2t0-sr75-t3-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.75
+  },
+  "why": "v2t0 delta +0.0000"
+ }
+]

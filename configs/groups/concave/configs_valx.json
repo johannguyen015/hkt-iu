@@ -1,0 +1,60 @@
+[
+ {
+  "id": "concave-v2t0-sr60-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.6
+  },
+  "why": "v2t0 delta +0.0027"
+ },
+ {
+  "id": "concave-v2t0-sr60-t3-free-nopb",
+  "options": {
+   "tries": 3,
+   "prebuffer": false,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.6
+  },
+  "why": "v2t0 delta +0.0016"
+ },
+ {
+  "id": "concave-v2t0-sr60-t3-free-nc01",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.6,
+   "sp_nc_dist": 0.01,
+   "sp_nc_area": 0.01
+  },
+  "why": "v2t0 delta +0.0013"
+ },
+ {
+  "id": "concave-v2t0-sr60-t3-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.6
+  },
+  "why": "v2t0 delta +0.0004"
+ },
+ {
+  "id": "concave-v2t0-sr55-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.55
+  },
+  "why": "v2t0 delta +0.0000"
+ }
+]

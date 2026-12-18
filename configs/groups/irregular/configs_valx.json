@@ -1,0 +1,179 @@
+[
+ {
+  "id": "irregular-v2t0-sr60-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6
+  },
+  "why": "v2t0 delta +0.1292"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t3-free-simpl5",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6,
+   "sp_poly_simpl_tolerance": 0.005
+  },
+  "why": "v2t0 delta +0.1283"
+ },
+ {
+  "id": "irregular-v2t0-sr55-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.55
+  },
+  "why": "v2t0 delta +0.1258"
+ },
+ {
+  "id": "irregular-v2t0-fix",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false
+  },
+  "why": "v2t0 delta +0.1233"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t3-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6
+  },
+  "why": "v2t0 delta +0.1187"
+ },
+ {
+  "id": "irregular-v2t0-sr55-t3-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.55
+  },
+  "why": "v2t0 delta +0.1178"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t3-a30",
+  "options": {
+   "angle_step": 30,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6
+  },
+  "why": "v2t0 delta +0.1153"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t3-a15",
+  "options": {
+   "angle_step": 15,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6
+  },
+  "why": "v2t0 delta +0.1147"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t3-a45",
+  "options": {
+   "angle_step": 45,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6
+  },
+  "why": "v2t0 delta +0.1106"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t2-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6
+  },
+  "why": "v2t0 delta +0.0734"
+ },
+ {
+  "id": "irregular-v2t0-sr60-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.6
+  },
+  "why": "v2t0 delta +0.0707"
+ },
+ {
+  "id": "irregular-v2t0-sr55-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.55
+  },
+  "why": "v2t0 delta +0.0462"
+ },
+ {
+  "id": "irregular-v2t0-sr55-t2-a90",
+  "options": {
+   "angle_step": 90,
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "greedy_start": false,
+   "worker_fallback": false,
+   "start_ratio": 0.55
+  },
+  "why": "v2t0 delta +0.0375"
+ }
+]

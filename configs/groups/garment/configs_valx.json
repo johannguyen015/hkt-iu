@@ -1,0 +1,70 @@
+[
+ {
+  "id": "garment-v2t0-sr80-t3-free",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8
+  },
+  "why": "v2t0 delta +0.0283"
+ },
+ {
+  "id": "garment-v2t0-sr85-t3-free-pairs",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.85,
+   "pairs": true
+  },
+  "why": "v2t0 delta +0.0203"
+ },
+ {
+  "id": "garment-v2t0-sr85-t3-free-small30",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.85,
+   "sp_small_step": 30
+  },
+  "why": "v2t0 delta +0.0176"
+ },
+ {
+  "id": "garment-v2t0-sr85-t3-free-nopb",
+  "options": {
+   "tries": 3,
+   "prebuffer": false,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.85
+  },
+  "why": "v2t0 delta +0.0138"
+ },
+ {
+  "id": "garment-v2t0-sr85-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.85
+  },
+  "why": "v2t0 delta +0.0104"
+ },
+ {
+  "id": "garment-v2t0-sr80-t2-free",
+  "options": {
+   "tries": 2,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.8
+  },
+  "why": "v2t0 delta +0.0030"
+ }
+]
