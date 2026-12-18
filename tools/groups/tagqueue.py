@@ -1089,7 +1089,7 @@ def runCollect(args):
     board = queue.board(fresh=True)
     for group in QUEUE_GROUPS:
         for tier in ALL_TIERS:
-            if not board.done.get((group, tier)):
+            if not board.done.get((group, tier)) or (args.tiers and tier not in args.tiers):
                 continue
             rows = queue.doneRows(group, tier, board)
             path = Path(args.out) / group / f"queue_{group}_{tier}.csv"
@@ -1123,6 +1123,7 @@ def main(argv=None):
     p.add_argument("--all", action="store_true", help="also machines stopped more than 1 h ago")
     p = sub.add_parser("collect", help="write every result of the queue as CSVs (for report / merge_group)")
     p.add_argument("--out", required=True)
+    p.add_argument("--tiers", nargs="+", choices=ALL_TIERS, help="only these tiers (the others may be partly deleted)")
     p = sub.add_parser("watch", help="live screen of OVERALL + active machines, refreshed by itself")
     p.add_argument("--every", type=int, default=30, help="seconds between two reads")
     p.add_argument("--all", action="store_true", help="also list idle and lost machines")
