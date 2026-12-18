@@ -278,7 +278,9 @@ def test_snapshot_works_before_valx_is_planned(monkeypatch):
 def test_pick_beaters_only_valx_configs_above_the_original_val():
     per = {"g-g25": {"a": (50, 100), "b": (50, 100)}, "g-top": {"a": (60, 100), "b": (60, 100)},
            "g-new1": {"a": (70, 100), "b": (70, 100)}, "g-new2": {"a": (55, 100), "b": (55, 100)},
-           "g-half": {"a": (90, 100)}, "g-bad": {"a": (80, 100), "b": (80, 100)}}
-    src = {"g-g25": {"val"}, "g-top": {"val"}, "g-new1": {"valx"}, "g-new2": {"valx"}, "g-half": {"valx"},
+           "g-half": {"a": (90, 100)}, "g-late": {"a": (75, 100)}, "g-bad": {"a": (80, 100), "b": (80, 100)}}
+    src = {"g-g25": {"val"}, "g-top": {"val"}, "g-new1": {"valx"}, "g-new2": {"valx"}, "g-half": {"valx"}, "g-late": {"valx"},
            "g-bad": {"valx"}}
     assert tq.pickBeaters(per, src, 2, invalid={"g-bad"}) == [(0.7, "g-new1")]
+    # one file of two is still missing (50 %): 0.8 needed; with 0.5 the config is compared on that file only
+    assert [c for _, c in tq.pickBeaters(per, src, 2, {"g-bad"}, min_share=0.5)] == ["g-half", "g-late", "g-new1"]

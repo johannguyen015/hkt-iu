@@ -1055,17 +1055,26 @@ def runOpen(args):
     return EXIT_DONE
 
 
-def pickBeaters(per, src, n_files, invalid=()):
-    """Configs that ran only in valx, on every val file, with a valid result and a Σn/Σn_max above the best config
-    of the original val. per = {config: {file: (n, n_max)}}, src = {config: set of tiers}. Returns [(ratio, config)]."""
-    def ratio(c):
-        return sum(n for n, _ in per[c].values()) / sum(m for _, m in per[c].values())
+def pickBeaters(per, src, n_files, invalid=(), min_share=0.8):
+    """Configs that ran only in valx, with a valid result, that beat the best config of the original val. Both are
+    compared on the val files the config ran (at least `min_share` of the val files; the last files of a group may
+    still be running). per = {config: {file: (n, n_max)}}, src = {config: set of tiers}.
+    Returns [(Σn/Σn_max of the config on those files, config)], best first."""
+    def ratio(c, files):
+        return sum(per[c][f][0] for f in files) / sum(per[c][f][1] for f in files)
     original = [c for c in per if "val" in src[c]]
     if not original:
         return []
-    top = max(ratio(c) for c in original)
-    found = [(ratio(c), c) for c in per if "val" not in src[c] and len(per[c]) >= n_files and c not in invalid
-             and ratio(c) > top]
+    found = []
+    for c in per:
+        if "val" in src[c] or c in invalid or len(per[c]) < min_share * n_files:
+            continue
+        files = [f for f in per[c] if all(f in per[o] for o in original)]
+        if not files:
+            continue
+        top = max(ratio(o, files) for o in original)
+        if ratio(c, files) > top:
+            found.append((ratio(c, files), c))
     return sorted(found, reverse=True)
 
 

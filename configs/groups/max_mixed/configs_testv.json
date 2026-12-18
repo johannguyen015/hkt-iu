@@ -1,0 +1,26 @@
+[
+ {
+  "id": "max_mixed-v2t0-sr70-t3-free-fill10",
+  "options": {
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "start_ratio": 0.7,
+   "fill_frac": 0.1
+  },
+  "why": "valx 0.7355 beats the original val"
+ },
+ {
+  "id": "max_mixed-v2t0-g25-seed1",
+  "options": {
+   "angle_step": 90,
+   "tries": 3,
+   "prebuffer": true,
+   "b_frac": 0.02,
+   "sp_expl_frac": 0.9,
+   "seed": 1
+  },
+  "why": "valx 0.7317 beats the original val"
+ }
+]
